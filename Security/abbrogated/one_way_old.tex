@@ -1,0 +1,517 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\xor}{\mathsf{xor}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\plog}{\mathsf{poly log}}
+\newcommand{\talpha}{\widetilde{\alpha}}
+\newcommand{\nice}{\textsc{nice}}
+
+\begin{document}
+
+\section{Bit and Phase Flips for Single Qubit Unitary Channels}
+Consider the single qubit channel $\mathcal{U}^{A\to B}$, where both $A$ and $B$ are single qubit systems and $\mathcal{U}$ is a unitary. Suppose Alice has the state:
+\[
+\sum\limits_{b\in \brak{0,1}}\frac{1}{2}\ketbra{b}^{X}\otimes \ketbra{b}^A.
+\]
+
+Alice then acts the unitary $\mathcal{U}$ on the system $A$. Bob receives the system $B$. We are interested in the event when a bit flip occured, i.e. we will analyze the expression:
+\[
+\frac{1}{2}\Tr\left[\ketbra{0}\cdot\mathcal{U}\ketbra{1}\mathcal{U}^{\dagger}+\ketbra{1}\cdot\mathcal{U}\ketbra{0}\mathcal{U}^{\dagger}\right]
+\]
+
+
+To do this, firstly, we will express $\mathcal{U}$ in terms of the Pauli matrix basis:
+\[
+\mathcal{U}= \lambda_1 \I+\lambda_2 Z+\lambda_3 X+\lambda_4 XZ,
+\]
+where $\lambda_1, \lambda_2, \lambda_3, \lambda_4 $ are complex numbers.
+
+
+\begin{claim}\label{claim:onequbitbitflip}
+    The probability of a bit flip is $\abs{\lambda_3}^2+\abs{\lambda_4}^2$.
+    \end{claim}
+
+
+    \begin{proof}
+Let us analyze the term 
+\[
+\bra{0}\mathcal{U}\ketbra{1}\mathcal{U}^{\dagger}\ket{0}.
+\]
+If we expand $\mathcal{U}$ along the Pauli basis, there will be $2$ kinds of terms:
+\begin{enumerate}
+    \item Terms of the form 
+    \[
+    \bra{0}\mathcal{O}\ketbra{1}\mathcal{O}^{\dagger}\ket{0},
+    \] where $\mathcal{O}\in \brak{\I, X, Z, XZ}$.
+    \item Terms of the form 
+    \[
+        \bra{0}\mathcal{O}\ketbra{1}\mathcal{O}'^{\dagger}\ket{0},
+    \]
+    where $\mathcal{O}\neq \mathcal{O}'$ and $\mathcal{O}, \mathcal{O}'\in \brak{\I, X, Z, XZ}$.
+\end{enumerate}
+For terms of the first kind, note that only the terms where $\mathcal{O}\in \brak{X, XZ}$ survive. Therefore, these terms contribute 
+\[
+\left(\abs{\lambda_3}^2+\abs{\lambda_4}^2\right)
+\]
+overall. For the terms of the second kind, we do a case by case analysis:
+
+\subsection*{Case I: $\mathcal{O}\in\brak{\I, Z}$}
+
+All terms in this case are $0$, since the term $\abs{\bra{0}\mathcal{O}\ket{1}}= \abs{\braket{0|1}}$.
+
+\subsection*{Case II: $\mathcal{O}=X, \mathcal{O}'\in\brak{\I, Z, XZ}$}
+
+By similar reasoning as in Case I, the terms where $\mathcal{O}'\in \brak{\I, Z}$ are $0$. The only non-zero term is:
+\[
+\bra{0}X\ketbra{1}ZX\ket{0},
+\]
+which contributes $-\lambda_3\overline{\lambda_4}$.
+
+\subsection*{Case III: $\mathcal{O}=XZ, \mathcal{O}'\in\brak{\I, X, Z }$}
+
+By similar reasoning as in Case II, the only non-zero term is:
+\[
+\bra{0}XZ\ketbra{1}X\ket{0},
+\]
+which contributes $-\overline{\lambda_3}\lambda_4$.
+
+    We can do a similar analsis for the term
+    \[
+    \bra{1}\mathcal{U}\ketbra{0}\mathcal{U}^{\dagger}\ket{1}.
+    \]
+    Note that this is equal to:
+    \[
+        \bra{0}\mathcal{U}^{\dagger}\ketbra{1}\mathcal{U}\ket{0}.
+    \]
+    We can then repeat the analysis we did before, by plugging in the expression:
+    \[
+        \mathcal{U}^{\dagger}= \overline{\lambda_1} \I+\overline{\lambda_2} Z+\overline{\lambda_3} X+\overline{\lambda_4} ZX.
+    \]
+    First, note that the contribution from terms of the type:
+    \[
+        \bra{0}\mathcal{O}^{\dagger}\ketbra{1}\mathcal{O}\ket{0},
+    \]
+    is again $\abs{\lambda_3}^2+\abs{\lambda_4}^2$. For the terms of the type:
+    \[
+        \bra{0}\mathcal{O}'^{\dagger}\ketbra{1}\mathcal{O}\ket{0},
+    \]
+    the two terms that are non-zero are $\bra{0}ZX\ketbra{1}X\ket{0}$ and $\bra{0}X\ketbra{1}XZ\ket{0}$. These two terms contribute $\lambda_3\overline{\lambda_4}$ and $\overline{\lambda_3}\lambda_4$ respectively. Therefore, adding up terms and dividing by $2$, we see that the probability of a bit flip is exactly:
+    \[
+    \abs{\lambda_3}^2+\abs{\lambda_4}^2.
+    \]
+    This concludes the proof.
+\end{proof}
+
+Next, we wish to account for the phase flip error. To do this, Alice modifies the states she has as follows:
+
+\[
+\sum\limits_{b\in \brak{0,1}}\frac{1}{2}\ketbra{b}^{X}\otimes H\ketbra{b}^AH.
+\]
+After the action of the channel, Bob also applies a Hadamard transform to his register and then measures in the computational basis. Collectively, this action amounts to measuring in the Hadamard basis. The state looks as follows:
+\[
+\sum\limits_{b\in \brak{0,1}}\frac{1}{2}\ketbra{b}^{X}\otimes H\mathcal{U}H\ketbra{b}^AH\mathcal{U}^{\dagger}H.
+\]
+
+We then define a new unitary operator $\mathcal{W}^{A\to B}$ as follows:
+\[
+\begin{aligned}
+    \mathcal{W} &\coloneqq H\mathcal{U}H \\
+    &= \lambda_1\I+\lambda_2 X+\lambda_3 Z + \lambda_4 HXZH \\
+    &= \lambda_1\I+\lambda_2 X+\lambda_3 Z + \lambda_4 ZX \\
+    &= \lambda_1\I+\lambda_2 X+\lambda_3 Z - \lambda_4 XZ \\
+    &= \lambda'_1\I+\lambda'_2 Z+ \lambda'_3 X + \lambda'_4 XZ ,
+\end{aligned}
+\] 
+where we define:
+\begin{align*}
+    & \lambda'_1\gets \lambda_1 \\
+    & \lambda'_2\gets \lambda_3 \\
+    & \lambda'_3\gets \lambda_2 \\
+    & \lambda'_4\gets -\lambda_4.
+\end{align*}
+
+We can then claim the following result, the proof of which is a direct consequence of Claim \ref{claim:onequbitbitflip}.
+
+\begin{claim}\label{claim:onequbitphaseflip}
+    The probability of a phase flip is $\abs{\lambda_3'}^2+\abs{\lambda_4'}^2= \abs{\lambda_2}^2+\abs{\lambda_4}^2$.
+\end{claim}
+
+We will require the following claim, which characterizes which hints at a quantum to classical reduction.
+
+\begin{claim}
+    The distribution of a bit flip can be induced by measuring the $B$ register of the state\[
+    \sum\limits_{b\in \brak{0,1}}\frac{1}{2}\ketbra{b}^X\otimes \sum\limits_{i\in [4]} \abs{\lambda_i}^2\mathcal{O}_i\ketbra{b}\mathcal{O}_i^{\dagger},
+    \]
+    where $\mathcal{O}_1= \I, \mathcal{O}_2=Z, \mathcal{O}_3=X, \mathcal{O}_4=XZ$.
+\end{claim}
+\begin{proof}
+    First, recall that:
+    \[
+        \mathcal{U}= \lambda_1 \I+\lambda_2 Z+\lambda_3 X+\lambda_4 XZ.
+    \]
+    We claim that $\sum\limits_{i\in [4]}\abs{\lambda_i}^2=1$. To see this, first note that:
+    \begin{align*}
+\mathcal{U}^{\dagger}\mathcal{U} &= \I \\
+&= \sum\limits_{i,j\in [4]} \overline{\lambda_i}\lambda_j \mathcal{O}_i^{\dagger}O_j
+    \end{align*}
+Now, note that for all $i\neq j$, $\mathcal{O}_i^{\dagger}\mathcal{O}_j\in \brak{\pm X, \pm Z, \pm XZ}$. This immediately implies that:
+\begin{align*}
+    \Tr\left[\I\right] &= \Tr\left[\sum\limits_{i, j}\overline{\lambda_i}\lambda_j \mathcal{O}_i^{\dagger}O_j\right] \\
+    &= 2\sum\limits_{i}\abs{\lambda_i}^2.
+\end{align*}
+This directly implies that $\sum\limits_{i\in [4]}\abs{\lambda_i}^2=1$. This means that $\brak{\abs{\lambda_i}^2}$ is a distribution. Therefore, via Claim \ref{claim:onequbitbitflip}, we can say that:
+\begin{align*}
+    \Pr\left[\#\textup{ bit flips }= 0\right] &=1- \left(\abs{\lambda_3}^2+\abs{\lambda_4}^2\right) \\
+    &= \abs{\lambda_1}^2+\abs{\lambda_2}^2\\
+&= \frac{1}{2}\sum\limits_{b\in \brak{0,1}}\bra{b} \left(\sum\limits_{i\in [4]} \abs{\lambda_i}^2\mathcal{O}_i\ketbra{b}\mathcal{O}_i^{\dagger}\right)\ket{b}
+\end{align*}
+This concludes the proof.
+\end{proof}
+
+
+
+\section{General Isometric Channels}
+
+In this section we will analyze general isometric channels of the form:
+\[
+\mathcal{U}^{AA_0\to BE},
+\]
+where $A_0$ is an ancilla system and $E$ belongs to the purifying environment. In our context, we always assume that the ancilla system is always initialized with $\ketbra{0}$, and that the adversary has full access to the $E$ register. We also assume that $AA_0\cong BE$, and $A_0\cong E$.
+
+\begin{claim}\label{claim:isometryExpansion}
+    Let $A\cong B$ be $n$-qubit systems. Let $A_0\cong E$ be finite dimensional systems of arbbitrary size. The operator $\mathcal{U}^{AA_0\to BE}$ can be written as:
+    \[
+    \mathcal{U}^{AA_0\to BE}= \sum\limits_{i\in [4^n]}\lambda_i \mathcal{W}^{A\to B}_i\otimes M_i^{A_0\to E},
+    \]
+    where for each $i\in [4^n]$, $M_i$ is some matrix mapping $A_0\to E$ and 
+    \[
+    \mathcal{W}_i= \bigotimes\limits_{j\in [n]} P_{i,j},
+    \]
+    where for all $j\in [n]$, $P_{i,j}\in \brak{\I, X, Z, XZ}$. It also holds that:
+    \[
+    \sum\limits_{i\in [4^n]}\abs{\lambda_i}^2=1.
+    \]
+\end{claim}
+
+\begin{proof}
+    First, let we note that there exist complex numbers $\gamma_{k}$ such that:
+    \[
+    \mathcal{U}= \sum\limits_{k\in \left[4^{\abs{BE}}\right]}\gamma_k \mathcal{S}_k^{AA_0\to BE},
+    \]
+    where for each $k$, it holds that:
+    \[
+    \mathcal{S}_k= \bigotimes\limits_{\ell\in [\abs{BE}]}P_{k, \ell},
+    \]
+    where for all $\ell$, $P_{k,\ell}\in \brak{\I, X, Z, XZ}$. This is because $\brak{\I, X, Z, XZ}^{\otimes \abs{BE}}$ forms an orthonornmal basis of the vector space $\mathbb{C}^{\abs{BE}\times \abs{BE}}$. It is easy to see that:
+    \[
+    \begin{aligned}
+    &\Tr\left[\mathcal{S}^{\dagger}_{k'}\mathcal{S}_k\right] &=0~~\textup{ for } k\neq k', \\
+    & &=2^{\abs{BE}} \textup{ otherwise }.
+    \end{aligned}
+    \]
+    This implies that:
+    \begin{align*}
+        \Tr\left[\mathcal{U}^{\dagger}\mathcal{U}\right] &= \Tr\left[\I^{BE}\right] \\
+        &= 2^{\abs{BE}}\sum\limits_{k}\abs{\gamma_k}^{2}.
+    \end{align*}
+    This implies that 
+    \[
+    \sum\limits_{k\in \left[4^{\abs{BE}}\right]}\abs{\gamma_k}^{2}=1.
+    \]
+Note that for every $\mathcal{S}_k$, there exists an $i\in [4^n]$ such that:
+\[
+\mathcal{S}_k= \mathcal{W}_i^{A\to B}\otimes \mathcal{V}_{i,k}^{A_0\to E},
+\]
+where $\mathcal{V}_{i,k}$ is a product of Pauli matrices.  Then:
+\begin{align*}
+    \mathcal{U} &= \sum\limits_{k\in \left[4^{\abs{BE}}\right]}\gamma_k \mathcal{S}_k^{AA_0\to BE} \\
+    &= \sum\limits_{i\in [4^n]}\sum\limits_{k\in S(\mathcal{W}_i)}\gamma_k \mathcal{W}_i^{A\to B}\otimes \mathcal{V}_{i,k}^{A_0\to E} \\
+    &\coloneqq \sum\limits_{i\in [4^n]} \lambda_i \mathcal{W}_i^{A\to B}\otimes M_i^{A_0\to E},
+\end{align*}
+where
+\begin{align*}
+    &S(\mathcal{W}_i)\coloneqq \brak{k\in [4^{\abs{BE}}]~|~\mathcal{S}_k\Big\lvert_{A}=\mathcal{W}_i}, \\
+    &\lambda_i\coloneqq \sqrt{\sum\limits_{k\in S(\mathcal{W}_i)}\abs{\gamma_k}^2}, \\
+    &M^{A_0\to E}_i\coloneqq \sum\limits_{k\in S(\mathcal{W}_i)}\frac{\gamma_k}{\lambda_i} \mathcal{V}_{i,k}^{A_0\to E}.
+\end{align*}
+Finally, note that:
+\begin{align*}
+    \sum\limits_{i\in [4^n]}\abs{\lambda_i}^2 &= \sum\limits_{i\in [4^n]}\sum\limits_{k\in S(\mathcal{W}_i)}\abs{\gamma_k}^2 \\
+    &\overset{(a)}{=} \sum\limits_{k\in [4^{\abs{BE}}]}\abs{\gamma_k}^2\\
+    &=1,
+\end{align*}
+where $(a)$ holds since $\brak{S(\mathcal{W}_i)~|~i\in [4^n]}$ forms a partition of $[4^{\abs{BE}}]$. This concludes the proof.
+\end{proof}.
+
+\begin{claim}\label{claim:traceClaim}
+    Given the setting of Claim \ref{claim:isometryExpansion}, it holds that:
+    \[
+    \sum\limits_{i\in [4^n]}\abs{\lambda_i}^2\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]=1.
+    \]
+\end{claim}
+
+\begin{proof}
+    Let $\pi^{A}$ denote the maximally mixed state in the system $A$. Note that:
+    \[
+    \Tr\left[\mathcal{U}\left(\pi^A\otimes \ketbra{0}^{A_0}\right)\mathcal{U}^{\dagger}\right]=1,
+    \]
+    since $\mathcal{U}^{AA_0\to BE}$ is a unitary operator. Now using the expansion in Claim \ref{claim:isometryExpansion}, we see that:
+    \begin{align*}
+         \Tr\left[\sum\limits_{i, i'}\lambda_i\overline{\lambda}_{i'}\mathcal{W}_i\pi^A\mathcal{W}_{i'}\otimes M_i\ketbra{0}M_{i'}^{\dagger}\right]=1.
+    \end{align*}
+    Note that in the above expression, for any $i\neq i'$, it holds that:
+    \[
+    \Tr\left[\mathcal{W}_i\pi^A\mathcal{W}_{i'}\right]=0,
+    \]
+    since there is at least one position $j\in [n]$ where $\mathcal{W}_i$ and $\mathcal{W}_{i'}$ disagree, and at that position the operator inside the trace is in the set $\brak{X, Z, XZ}$, all of which have trace $0$. Furthermore, for all $i\in [4^n]$,
+    \[
+        \Tr\left[\mathcal{W}_i\pi^A\mathcal{W}_{i}\right]=1.
+    \]
+    Therefore, it holds that:
+    \[
+    \sum\limits_{i\in [4^n]}\abs{\lambda_i}^2 \Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]=1.
+    \]
+    This concludes the proof.
+\end{proof}
+
+Before we move on to the next claim, we will need to define some notation. For some string $h\in \brak{0,1}^n$, we define $H^{h}$ as the operator $H^{h(1)}\otimes H^{h(2)}\otimes \ldots H^{h(n)}$. Suppose, for some fixed $h\in \brak{0,1}^n$, that Alice creates the state:
+\[
+\frac{1}{2^n}\sum\limits_{x\in \brak{0,1}^n}\ketbra{x}^{X}\otimes H^{h} \ketbra{x}^AH^h.
+\]
+After Alice sends the system $A$ to Bob, the global state looks like:
+\[
+    \frac{1}{2^n}\sum\limits_{x\in \brak{0,1}^n}\ketbra{x}^{X}\otimes \mathcal{U}\left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right).
+\]
+Finally, Bob applies the operator $H^h$ on his system $B$ and then measures the system $B$ in the computational basis. He stores the outcome of the measurement in a classical register $Y$. The state then looks like:
+
+\[
+    \rho^{XYE}(h)\coloneqq \frac{1}{2^n}\sum\limits_{x,y\in \brak{0,1}^n}\ketbra{x}^{X}\otimes \left(\bra{y}^BH^h\otimes I^E\right)\cdot\mathcal{U}\left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\otimes \ketbra{y}^Y.
+\]
+For the ease of analysis, we imagine a further isometry $U_{\xor}^{XY\to XF}$ acting on the systems $XY$ such that:
+\[
+U_{\xor}^{XY\to XF}: \ket{x}^X\ket{y}^Y\to \ket{x}^X\ket{x\oplus y}^F.
+\]
+We then define the state:
+\[
+\rho_{global}^{XEF}(h)\coloneqq U_{\xor}^{XY\to XF}(\rho^{XYE}(h)).
+\]
+Note that the following holds, simply by recognizing that for any fixed pair $(x, f)$, $y=x\oplus f$, and then substituting variables accordingly:
+\[
+    \rho^{XFE}(h)\coloneqq \frac{1}{2^n}\sum\limits_{x,f\in \brak{0,1}^n}\ketbra{x}^{X}\otimes \left(\bra{x\oplus f}^BH^h\otimes I^E\right)\cdot\mathcal{U}\left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\otimes \ketbra{f}^F.
+\]
+We also define the notation $\rho_{global}(f)$, for some $f\in \brak{0,1}^n$, to be the normalised state $\rho^{XEF}_{global}$, with the contents of the $F$ register fixed to $f$.
+
+\begin{claim}\label{claim:quantumToClassical}
+For any fixed $h\in \brak{0,1}^n$, the state $\rho^{EF}_{global}(h)$ looks as follows:
+\[
+\rho^{EF}_{global}(h)= \sum\limits_{f\in \brak{0,1}^n}\ketbra{f}^F\otimes \left(\sum\limits_{i\in [4^n]}\alpha_{f,h}(i) \ketbra{\varphi_i}\right)^E,
+\]
+where 
+\[
+    \alpha_{f,h}(i)\coloneqq \beta_{f, h}(i)\Tr\left[M_i\ketbra{0}^{A_0}M_i^{\dagger}\right]
+\]
+where
+\[
+\beta_{f,h}(i)\coloneqq \abs{\lambda_i}^2 \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bra{x\oplus f}^BH^h\mathcal{W}_iH^h\right)\cdot \ketbra{x}^A,
+\]
+and 
+\[
+\ket{\varphi_i}\coloneqq \frac{1}{\sqrt{M_i\ketbra{0}M_i^{\dagger}}}M_i\ket{0}^{A_0}.
+\]
+\end{claim}
+
+\begin{proof}
+    Let us first fix an $f\in \brak{0,1}^n$. For any $x\in \brak{0,1}^n$, expanding $U$ according to Claim \ref{claim:isometryExpansion}, we get:
+    \[
+    \frac{1}{2^n}\left(\bra{x\oplus f}^BH^h\otimes I^E\right)\cdot \left(\sum\limits_{i, i'}\lambda_i\overline{\lambda_{i'}}\mathcal{W}_i\otimes M_i\left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\mathcal{W}^{\dagger}_{i'}\otimes M^{\dagger}_{i'}\right)
+    \]
+    Let us fix $(i, i')$ such that $i\neq i'$. The corresponding term, for each $x$, is as follows:
+\[
+\frac{\lambda_i\overline{\lambda_{i'}}}{2^n}\left(\bra{x\oplus f}^BH^h\otimes I^E\right)\cdot \left(\mathcal{W}_i\otimes M_i\left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\mathcal{W}^{\dagger}_{i'}\otimes M^{\dagger}_{i'}\right).
+\]
+Our analysis will only be concerned with the first $n$ qubits. Suppose $\ell\in [n]$ is the first coordinate where $\mathcal{W}_i$ and $\mathcal{W}_{i'}$ disagree. For now we assume that $h(\ell)=0$. The analysis for $h(\ell)=1$ is similar. We do a case analysis based on the setting of $f(\ell)$:
+
+\subsection*{Case I :$f(\ell)=0$}
+There are two cases of interest:
+\begin{align*}
+    & \mathcal{W}_i(\ell)= Z, \mathcal{W}_{i'}(\ell)=I, \\
+    & \mathcal{W}_i(\ell)= I, \mathcal{W}_{i'}(\ell)=Z.
+\end{align*}
+For any other setting of $\mathcal{W}_{i}(\ell), \mathcal{W}_{i'}(\ell)$ (such that they disagree), the entire expression vanishes. To see this, note that at the $\ell$-th coordinate, the inner product looks like:
+\[
+\bra{x(\ell)}\mathcal{W}_i(\ell)\ketbra{x(\ell)}\mathcal{W}_{i'}^{\dagger}(\ell)\ket{x(\ell)}.
+\]
+Let us consider the case $\mathcal{W}_i(\ell)= Z, \mathcal{W}_{i'}(\ell)=I$. The analysis for the other case is similar. Then the term of interest is as follows:
+\begin{align*}
+    &\frac{\lambda_i\overline{\lambda_{i'}}}{2^n}\sum\limits_{x\in \brak{0,1}^n}\left(\bra{x\oplus f}^BH^h\otimes I^E\right)\cdot \left[\left(\mathcal{W}_i\otimes M_i\right) \left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\mathcal{W}^{\dagger}_{i'}\otimes M^{\dagger}_{i'}\right]\\
+    =& \frac{\lambda_i\overline{\lambda_{i'}}}{2^n}\left(\sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)}^{B(\ell)}\cdot \mathcal{W}_i(\ell)\ketbra{x(\ell)}^{A(\ell)}\mathcal{W}_{i'}^{\dagger}(\ell)\right)\times\\
+    & \left(\sum\limits_{x_{-\ell}\in \brak{0,1}^{n-1}}\left(\bra{x_{-\ell}\oplus f_{-\ell}}^{B_{-\ell}}H^{h_{-\ell}}\otimes I^E\right)\cdot\right. \\
+    & \left.\left(\mathcal{W}_i(-\ell)\otimes M_i\right)\left(H^{h_{-\ell}} \ketbra{x_{-\ell}}^{A_{-\ell}}H^{h_{-\ell}}\otimes \ketbra{0}^{A_0}\right)\mathcal{W}_{i'}^{\dagger}(-\ell)\otimes M_{i'}^{\dagger}\right),
+\end{align*}
+where, for any operator,string or register, we use the notation $-\ell$ to denote the restriction of that operator (or string or register) on all indices other than $\ell$. Now, note that:
+\[
+\begin{aligned}
+    &\sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)}^{B(\ell)}\cdot \mathcal{W}_i(\ell)\ketbra{x(\ell)}^{A(\ell)}\mathcal{W}_{i'}^{\dagger}(\ell)\\ 
+    = & \sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)}^{B(\ell)}\cdot Z\ketbra{x(\ell)}^{A(\ell)} \\
+    = &~ 0.
+\end{aligned}
+\]
+Note that this analysis shows that, for any setting of $\mathcal{W}_i$ and $\mathcal{W}_{i'}$, the important expression to consider is 
+\[
+\sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)\oplus f(\ell)}^{B(\ell)} H^{h(\ell)}\cdot \left(\mathcal{W}_{i}(\ell)H^{h(\ell)}\ketbra{x(\ell)}^{A(\ell)}H^{h(\ell)}\mathcal{W}_{i'}^{\dagger}(\ell)\right).
+\]
+We will be using this observation heavily for the other cases.
+
+\subsection*{Case II: $f(\ell)=1$}
+
+The cases of interest are:
+\[
+\begin{aligned}
+& \mathcal{W}_i(\ell)= XZ, \mathcal{W}_{i'}(\ell)=X, \\
+& \mathcal{W}_i(\ell)= X, \mathcal{W}_{i'}(\ell)=XZ.
+\end{aligned}
+\]
+To see why, note that the $\ell$-th expression looks like:
+\[
+\bra{\overline{x(\ell)}}\mathcal{W}_i(\ell)\ketbra{x(\ell)}\mathcal{W}_{i'}^{\dagger}(\ell)\ket{\overline{x(\ell)}},
+\]
+which is $0$ for any setting of $\mathcal{W}_i(\ell), \mathcal{W}_{i'}(\ell)$ (such that they disagree) other than the ones considered above. Let us consider the case $\mathcal{W}_i(\ell)= XZ, \mathcal{W}_{i'}(\ell)=X$. Then again, the expression of interest is as follows:
+\begin{align*}
+    & \sum\limits_{x(\ell)\in \brak{0,1}}\bra{\overline{x(\ell)}}\mathcal{W}_i(\ell)\ketbra{x(\ell)}\mathcal{W}_{i'}^{\dagger}(\ell)\ket{\overline{x(\ell)}} \\
+    =& \sum\limits_{x(\ell)\in \brak{0,1}}\bra{\overline{x(\ell)}}XZ\ketbra{x(\ell)}X\ket{\overline{x(\ell)}}\\
+    =& ~0.
+\end{align*}
+As we noted previously, the cases when $h(\ell)=1$ can be dealt withthe exact same reasoning as above, by setting $\mathcal{W}_i(\ell)\gets H\mathcal{W}_i(\ell)H$ and $\mathcal{W}_{i'}(\ell)\gets H\mathcal{W}_{i'}(\ell)H$. We have thus shown the result, that for any fixed $f\in \brak{0,1}^n$:
+\begin{align*}
+    &\sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bra{x\oplus f}^BH^h\otimes I^E\right)\cdot \left(\sum\limits_{i, i'}\lambda_i\overline{\lambda_{i'}}\mathcal{W}_i\otimes M_i\left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\mathcal{W}^{\dagger}_{i'}\otimes M^{\dagger}_{i'}\right) \\
+    =~& \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bra{x\oplus f}^BH^h\otimes I^E\right)\cdot \left(\sum\limits_{i}\abs{\lambda_i}^2\left(\mathcal{W}_i\otimes M_i\right)\cdot \left(H^{h} \ketbra{x}^AH^h\otimes \ketbra{0}^{A_0}\right)\right) \\
+    =~& \sum\limits_{i}\beta_{f, h}(i) M_i\ketbra{0}^{A_0}M_i^{\dagger},
+\end{align*}
+where we define:
+\[
+\beta_{f,h}(i)\coloneqq \abs{\lambda_i}^2 \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bra{x\oplus f}^BH^h\mathcal{W}_iH^h\right)\cdot \ketbra{x}^A.
+\]
+It then holds that:
+\[
+\Pr\left[F=f\right]_h= \sum\limits_{i}\beta_{f, h}(i)\Tr\left[M_i\ketbra{0}^{A_0}M_i^{\dagger}\right].
+\]
+We further define:
+\[
+\begin{aligned}
+&\alpha_{f, h}(i)\coloneqq \beta_{f, h}(i)\Tr\left[M_i\ketbra{0}^{A_0}M_i^{\dagger}\right], \\
+& \ket{\varphi_i}^E\coloneqq \frac{1}{\sqrt{M_i\ketbra{0}M_i^{\dagger}}}M_i\ket{0}^{A_0}.
+\end{aligned}
+\]
+We thus see that:
+\[
+\rho^{EF}_{global}(h)= \sum\limits_{f\in \brak{0,1}^n}\ketbra{f}^F\otimes \left(\sum\limits_{i\in [4^n]}\alpha_{f, h}(i) \ketbra{\varphi_i}\right)^E.
+\]
+This concludes the proof.
+\end{proof}
+
+\section{Testing and Classical Analysis}
+
+For this section we will assume that $\plog(n)$ is a fixed polynomial of $\log(n)$ of degree $\geq 4$, and does not refer to the family of polynomials of $\log (n)$ (as is more standard). Suppose the vector $h$ is sampled from the following distribution:
+\\ \vspace{1mm} \\ 
+\begin{figure}
+\textsf{SampleH}
+\begin{enumerate}
+    \item Choose a subset $S_{test}$ of $[n]$ by picking each coordinate in $[n]$ by flipping a coin with bias $\frac{\plog(n)}{n}$.
+    \item Choose $r\xleftarrow{R} \brak{0,1}^{\plog(n)}$.
+    \item Set $h\Big\vert_{S_{test}}\gets r$ and $h\Big\vert_{S^c_{test}}\gets \mathbf{0}^{\abs{S^c_{test}}}$.
+\end{enumerate}
+\caption{$\textsf{SampleH}$}
+\end{figure}
+
+We define $\beta_f(i), \alpha_f(i)$ and $\rho^{EF}_{global}$ as follows:
+\begin{align*}
+    & \beta_f(i)\coloneqq \E\limits_{h}\left[\beta_{f,h}(i)\right], \\
+    & \alpha_{f}(i)\coloneqq \E\limits_{h}\left[\alpha_{f,h}(i)\right], \\
+    & \rho^{EF}(global)\coloneqq \E\limits_{h}\left[\rho^{EF}_{global}(h)\right].
+\end{align*}
+
+We will also use the shorthand, that for any string $\mathsf{string}\in \brak{0,1}^n$, its restriction to the set $S_{test}$, i.e. $\mathsf{string}\Big\vert_{S_{test}}$, will simply be denoted by $\mathsf{string}_{test}$. The following definition will be useful:
+
+\[
+\rho^{EF}_{global}= \sum\limits_{f\in \brak{0,1}^n}\Pr\left[F=f\right]\ketbra{f}^F\otimes \left(\sum\limits_{i\in \left[4^n\right]}\talpha_f(i)\ketbra{\varphi_i}\right)^E,
+\]
+
+where we define:
+\[
+\begin{aligned}
+    &\talpha_f(i)\coloneqq \frac{\alpha_f(i)}{\sum\limits_{i\in \left[4^n\right]}\alpha_f(i)}, \\
+    &\Pr\left[F=f\right]= \sum\limits_{i\in \left[4^n\right]}\alpha_f(i).
+\end{aligned}
+\]
+
+\begin{claim}\label{claim:boundingWeights}
+    For the setting of Claim \ref{claim:quantumToClassical}, fix an $f\in \brak{0,1}^n$ is such that
+    \[
+    \wt(f)\leq pn,
+    \]
+    and fix $i\in [4^n]$ such that
+    \[
+    \wt_X(\mathcal{W}_i)= qn ~\bigvee~ \wt_Z(\mathcal{W}_i)= qn.
+    \]
+    If 
+    \[
+    p<q/2,
+    \]
+    then, 
+    \[
+    \beta_{f}(i)\leq \abs{\lambda_i}^2\negl(n).
+    \]
+\end{claim}
+
+\begin{proof}
+    First, recall that:
+    \[
+        \beta_{f}(i)= \E\limits_h\left[\abs{\lambda_i}^2 \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bra{x\oplus f}^BH^h\mathcal{W}_iH^h\right)\cdot \ketbra{x}^A\right].
+    \]
+    \subsection*{Case I: $\wt_Z\left(\mathcal{W}_i\right)>2pn$}
+
+    First note that there exist at least $pn$ coordinates where $\mathcal{W}_i$ is $Z$ and $f$ is $0$. Let us call these the mismatched coordinates. Then, by the Chernoff bound, with probability at least $1-\exp\left(-O\left(\plog(n)\right)\right)$, $S_{test}$ contains at least $(1-\eps)p\plog (n)$ mismatched coordinates. We will call these coordinates `red'. Again, with probability at least $1-\exp\left(-O\left(\plog(n)\right)\right)$, the random vector $r$ is $1$ at at least $(1-2\eps)\frac{p}{2}\plog (n)$ of the red coordinates. Note that, by definition, at a red coordinate $\ell$ where $r$ is $1$, the expression of interest is:
+    \[
+    \bra{x(\ell)\oplus f(\ell)}HZH\ket{x(\ell)}= \bra{x(\ell)}X\ket{x(\ell)}=0.
+    \]
+    This implies that $\beta_f(i)\leq \abs{\lambda_i}^2\negl(n)$.
+
+    \subsection*{Case II: $\wt_X\left(\mathcal{W}_i\right)>2pn$}
+    By the Chernoff bound, with probability $1-\exp\left(-O\left(\plog(n)\right)\right)$, at most $(1+4\eps)\frac{q}{2}\plog (n)$ coordinates are such that they are contained in $S_{test}$, that $\mathcal{W}_i$ at these coordinates is $X$ and also the random vector $r$ at these coordinates is $1$. However, note that by asumption there are at least $2pn$ coordinates where $\mathcal{W}_i$ is $X$. Therefore, there are at least $2pn(1-o(1))$ coordinates remaining where $\mathcal{W}_i$ is still $X$. Recall that the weight of $f$ is $pn$. Therefore, there exist at least $pn(1-o(1))$ coordinates where $\mathcal{W}_i$ is $X$, the vector $h$ at that coordinate is $0$ and $f$ at that coordinate is $0$. Then, the expression of interest at such a coordinate $\ell'$, for $\beta_f(i)$ is 
+    \[
+    \bra{x(\ell')\oplus f(\ell')}X\ket{x(\ell')}= \bra{x(\ell')}X\ket{x(\ell')}= 0.
+    \]
+
+    Therefore, $\beta_f(i)\leq \abs{\lambda_i}^2\negl(n)$. This concludes the proof.
+\end{proof}
+
+\begin{claim}
+    For the setting of Claim \ref{claim:quantumToClassical}, for any fixed $f\in \brak{0,1}^n$ and $i\in [4^n]$, 
+    \[
+    \beta_f(i)>0\implies \wt_{XZ}(\mathcal{W}_i)\leq \wt(f).
+    \]
+\end{claim}
+
+\begin{proof}
+    Let $\ell$ be a coordinate where $\mathcal{W}_i$ is $XZ$. Now since $HXZH=ZX=-XZ$, whether $\ell$ is chosen in $S_{test}$ or not is irrelevant (the negative disappears in the expression for $\beta_f(i)$). Therefore, the expression of interest is:
+    \[
+    \bra{x(\ell)\oplus f(\ell)}XZ\ket{x(\ell)}=(-1)^{x(\ell)}\bra{x(\ell)\oplus f(\ell)}X\ket{x(\ell)}.
+    \]
+    Since $\beta_f(i)$ is non-zero by assumption, that means the above inner product must also be non-zero, which is only possible if $f(\ell)=1$. Therefore, a necessary condition for $\beta_f(i)$ to be non-zero is that $f$ is $1$ whereever $\mathcal{W}_i$ is $XZ$, which implies that:
+    \[
+    \wt_{XZ}(\mathcal{W}_i)\leq \wt(f).
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{definition}
+    We define the set $\good\subseteq [4^n]$, as the set of those indices $i$, such that:
+    \[
+    \wt_X(\mathcal{W}_i)\leq 2pn \wedge \wt_Z(\mathcal{W}_i)\leq 2pn .
+    \]
+\end{definition}
+
+
+\end{document}

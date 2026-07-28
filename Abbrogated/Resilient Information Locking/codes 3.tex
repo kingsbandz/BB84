@@ -1,0 +1,442 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}{Assumption}[theorem]
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+
+\begin{document}
+\section{List Decoding and List Recovery}
+\begin{definition}[{\bf List Decoding}]
+Given a $0\leq \rho \leq 1$ and $L\geq 1$, we say that a code $C\subseteq \Sigma^{n}$ is $(\rho, L)$ list decodable, if for all $y\in \Sigma^n$ it holds that:
+\[
+\abs{\brak{c\in C~|~d_H(c,y)\leq \rho n}}\leq L.
+\]
+\end{definition}
+\begin{definition}[{\bf List Recovery}]
+    Let $L\geq \ell\geq 1$ and $\rho\in [0,1]$. We say that a code $C\subseteq \Sigma^n$ is $(\rho, \ell, L)$ list recoverable if for all $S_1, S_2, \ldots, S_n\subseteq \Sigma^n$ with $\abs{S_i}\leq \ell$ for all $i$, it holds that there are at most $L$ codewords $c\in C$ such that
+    \[
+    \abs{\brak{i\in [n]~|~c_i\notin S_i}}\leq \rho n.
+    \]
+\end{definition}
+\begin{fact}
+    There exists an $[n, k, \rho]_2$ binary linear code which is $(\rho, L)$ list decodable, where:
+    \begin{align*}
+        &r\coloneqq \frac{k}{n}= 1-H(\rho)-\eps,\\
+        &L = O\left(\frac{1}{\eps}\right),
+    \end{align*}
+    which can be constructed in time $2^{O(n)}$.
+\end{fact}
+For the following, suppose that $C$ is an $[n,k]_{\mathbb{F}}$ Reed-Solomon code with evaluation points $\left(1,\gamma, \ldots, \gamma^{n-1}\right)$, where $\gamma$ is a generator of the multiplicative group $\mathbb{F}^*$ of the non-zero elements of $\mathbb{F}$.
+\begin{definition}[{\bf $m$-Folded Reed-Solomon Code}]
+    The $m$-folded version of a Reed-Solomon code $C$ is a code of block length $N=\frac{n}{m}$ over $\mathbb{F}^m$, where we assume that $n\leq \abs{\mathbb{F}}-1$ is divisible by $m$. The encoding of the message $f(X)$, a polynomial over $\mathbb{F}$ of degree at most $k$, has as its $j$th symbol, for $0\leq j< n/m$, the $m$-tuple $\left(f(\gamma^{jm}), f(\gamma^{jm+1}), \ldots, f(\gamma^{jm+m-1})\right)$.
+\end{definition}
+
+\begin{fact}[{\bf List Recovery via Folded Reed-Solomon Codes}]
+    For every constant $\ell\geq 1$ and for all $R$ such that $0<R<1$, and constant $\eps>0$, there exists an explicit family of folded Reed-Solomon codes over fields of characteristic $2$ that have rate $R$ and which can be $(1-R-\eps, \ell)$ list recovered in polynomial time. The folding parameter $m$ satisfies $m= O\left(\frac{\log \ell}{(1-R)\eps^2}\right)$, and the alphabet size of the code of block length $N$ is $\left(N/\eps^2\right)^{O\left(\eps^{-2}\log \ell/(1-R)\right)}$.
+
+    The time taken for the list recovery operation is given by 
+\end{fact}
+\subsection{Linear Binary List Decodable Codes via Concatenation}
+In this section we present the Guruswami-Rudra construction for linear binary list decodable codes. The construction proceeds via the concatenation of two codes $C_{inner}$ and $C_{outer}$ which we describe below:
+
+We set $C_{outer}$ to be an $m$-folded Reed-Solomon code over a field of characteristic $2$ which can be $\left(1-R-\eps, \ell\right)$ list recovered in polynomial time. We instantiate $C_{outer}$ with the following parameters:
+\begin{align*}
+    & \textup{Rate}= R, \\
+    & \textup{Block Length}= N_{out}, \\
+    &\ell = \frac{10}{\eps}, \\
+    &m = O\left(\frac{\log \ell}{(1-R)\eps^2}\right)= O\left(\frac{1}{\eps^2}\log \frac{1}{\eps}\right)\\
+    & \textup{Alphabet Size}= \left(N_{out}/\eps^2\right)^{O\left(\eps^{-2}\log \ell/(1-R)\right)}= \left(N_{out}/\eps^2\right)^{O\left(\eps^{-2}\log \frac{1}{\eps}\right)}.
+\end{align*}
+The log of the alphabet size of the outer code has to be the dimension of the inner code. To that end, we ensure that $C_{inner}$ is a $(\rho, \ell)$ list decodable binary linear code with the following parameters:
+\begin{align*}
+    &k_{in}= O\left(\frac{1}{\eps^2}\log \frac{1}{\eps}\log \left(N_{out}/\eps^2\right)\right), \\
+    & \textup{Rate}= r, \\
+    & \rho = H^{-1}\left(1-r-\eps\right).
+\end{align*}
+\begin{observation}
+    Since the folded Reed-Solomon code is defined over $\mathbb{F}_2$, it is $\mathbb{F}_2$ linear, and hence when it is concatenated with a binary linear inner code, it results in a binary linear code.
+\end{observation}
+\begin{observation}
+    The inner code $C_{inner}$ can be constructed in time $2^{O(k_{in}/r)}=2^{O\left(\frac{1}{\eps^2}\log \frac{1}{\eps}\log \left(N_{out}/\eps^2\right)\right)}$, which is $\left(N_{out}/\eps^2\right)^{O\left(\frac{1}{\eps^2}\log\frac{1}{\eps}\right)}$.
+\end{observation}
+\begin{observation}
+    The inner code can be list decoded in polynomial time by brute force search. This is because the size of the entire search space, for any received word is at most $2^{H(\rho)k_{in}/r}\leq \left(N_{out}/\eps^2\right)^{O\left(\frac{1}{\eps^2}\log\frac{1}{\eps}\right)}$.
+\end{observation}
+\begin{observation}
+    The rate of the code is $R\cdot r$.
+\end{observation}
+\subsection{The Random Permutation}
+According to the notation we used during the description of our protocol, we see that:
+\[
+\begin{aligned}
+n &= N_{out}\cdot \frac{k_{in}}{r} \\
+  &\coloneqq N_{out}\cdot \left(c(\eps)\log \left(N_{out}/\eps^2\right)\right),
+\end{aligned}
+\]
+where $c(\eps)$ is a function of $\eps$. Note that for constant $\eps$, $c(\eps)$ is also a constant, i.e. independent of $N_{out}$. Let us suppose that the received word has the error pattern $x\in \brak{0,1}^n$ with the property that $\wt(x)= \delta n$. 
+
+\begin{definition}
+    Let $\sigma$ be a permutation on $[n]$ and let $x\in \brak{0,1}^n$ be such that $\wt(x)\leq \delta n$. Consider the string $\sigma(x)$, which is the string $x$ with the bit positions permuted according to the permutation $\sigma$. For $i\in [N_{out}]$, we denote by $\sigma(x)\big\lvert_i$ the restriction of $\sigma(x)$ to the block $i$. We say that a block $i$ is bad if $\wt\left(\sigma(x)\big\lvert_i\right)\geq (1+\epsbin)\delta c(\eps)\log \left(N_{out}/\eps^2\right)$, where $\epsbin$ is a very small constant.
+\end{definition}
+
+\begin{lemma}\label{lem:badblocks}
+    Let $\sigma\xleftarrow{R}S_n$ and let $x\in \brak{0,1}^n$ such that $\wt(x)=\delta n$. We divide the string $\sigma(x)$ into $N_{out}$ blocks, each of size $c(\eps)\log \left(N_{out}/\eps^2\right)$. Then the probability over choice of $\sigma$ that the fraction of bad blocks exceeds $\frac{2}{N_{out}^{\gamma}}=o(1)$ (where $\gamma< 1/2$), is $\negl(n)$.
+\end{lemma}
+
+The proof of this lemma can be found in Section \ref{sec:doob}.
+
+\subsection{Concentration Bounds}\label{sec:doob}
+
+\begin{definition}
+    Given any random variables $A, Z_1, Z_2, \ldots, Z_n$, the following is a martingale with respect to $Z_1, Z_2, \ldots Z_n$:
+    \[
+    X_t\coloneqq \E\left[A~|~Z_1 Z_2\ldots Z_t\right].
+    \]
+\end{definition}
+
+\begin{fact}[{\bf Azuma-Hoeffding}]
+    Let $(X_t)$ be a martingale with respect to some filtration. Then, if for all $t\in [n]$ it holds that $\abs{X_t-X_{t+1}}\leq c_t$:
+    \[
+    \Pr\left[\abs{X_n-X_0}\geq \lambda\right] \leq \exp\left(-\frac{\lambda^2}{2\sum\limits_{t=1}^n c_t^2}\right).
+    \]
+\end{fact}
+
+Consider the following experiment:
+\begin{enumerate}
+    \item Fix a binary string from $\mathsf{string}\in\brak{0,1}^n$. Let $\mathsf{string}$ have $\delta n$ $1$'s.
+    \item Sample $\sigma\xleftarrow{R} S_n$, where $S_n$ is the set of all permutations on $[n]$.
+    \item Compute $W\coloneqq \sigma(\mathsf{string})$.
+\end{enumerate}
+For our pursposes it will be beneficial to define:
+\[
+n= n_1\cdot \left(c_1 \log c_2 n_1\right).
+\]
+We divide $W$ into blocks of length $c_1 \log c_2 n_1$. Define $W(i,j)$ to be the $j$-th entry in the $i$-th block. Let $I_i\coloneqq \one\brak{\sum\limits_{j}W(i,j)\geq (1+\epsbin)\delta c_1 \log c_2 n_1}$. We define the Doob martingale, for $t\in [n]$ :
+\[
+X_t \coloneqq \E\left[\sum\limits_{i\in \left[n_1\right]} I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t)\right].
+\]
+ Note that for any fixed $i$ the random variable $\sum\limits_{j}W(i,j)$ follows the hypergeometric distribution. It is not hard to see that $\E\left[\sum\limits_{j}W(i,j)\right]=\delta c_1 \log c_2 n_1$. Then, the following claim follows by the fact that the Chernoff bound holds for hypergeometric random variables (\red{see Dubhashi}):
+\begin{claim}\label{claim:hpergeometric}
+    It holds that
+    \[
+    \Pr\left[\sum\limits_{j}W(i,j)\geq (1+\epsbin)\delta c_1 \log c_2 n_1\right] \leq \exp(-\frac{\epsbin^2}{3}\delta c_1 \log c_2 n_1) \leq\frac{1}{n^{\gamma}_1},
+    \]
+    for some $\gamma<1$, for small enough $\epsbin$. This also implies that:
+    \[
+    \Pr\left[I_i=1\right]\leq \frac{1}{n^{\gamma}_1}.
+    \]
+\end{claim}
+\begin{remark}
+    Due to reasons that will become clear, we will choose $\epsbin$ small enough such that $\gamma < \frac{1}{2}$.
+\end{remark}
+\begin{claim}\label{claim:boundeddifference}
+    It holds that
+    \[
+    \abs{X_t-X_{t+1}}\leq 2.
+    \]
+\end{claim}
+\begin{proof}
+    Let us fix $\sigma(1) \sigma(2) \ldots \sigma(t)$. Then by definition:
+    \begin{align*}
+        X_{t} (\sigma(1), \sigma(2), \ldots \sigma(t)) &= \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t)\right] \\
+        &= \sum\limits_{\sigma(t+1)\ldots \sigma(n)} \Pr\left[\sigma(t+1)\ldots \sigma(n)~|~\sigma(1)\ldots \sigma(t)\right]\cdot \sum\limits_{i} I_i (\sigma, \mathsf{string}) \\
+        &= \sum\limits_{\sigma(t+1)} \Pr\left[\sigma(t+1)~|~\sigma(1)\ldots \sigma(t)\right] \\ &~\left(\sum\limits_{\sigma(t+2)\ldots \sigma(n)} \Pr\left[\sigma(t+2)\ldots \sigma(n)~|~\sigma(1)\ldots \sigma(t)\sigma(t+1)\right]\cdot \sum\limits_{i} I_i (\sigma, \mathsf{string})\right)\\
+        &= \sum\limits_{\sigma(t+1)} \Pr\left[\sigma(t+1)~|~\sigma(1)\ldots \sigma(t)\right] \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t),\sigma(t+1)\right] \\
+        &= \sum\limits_{\sigma(t+1)}\frac{1}{n-t} \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t),\sigma(t+1)\right] \\
+        &= \sum\limits_{\sigma(t+1)}\frac{1}{n-t}X_{t+1}(\sigma(1)\ldots \sigma(t+1)).
+    \end{align*}
+    Suppose after fixing $\sigma(1)\ldots \sigma(t)$, the set of indices which haven't been occupied yet are $S\subseteq [n]$. Suppose $\sigma(t+1)=s$. Then it holds that:
+    \begin{align*}
+        X_t-X_{t+1} &= \sum\limits_{s'\in S}\frac{1}{n-t}\left(X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')-X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s)\right).
+    \end{align*}
+    Define two permutations $\tau$ and $\tau'$ to be brothers if:
+    \begin{enumerate}
+        \item Both $\tau$ and $\tau'$ agree with $\sigma(1)\ldots \sigma(t)$.
+        \item Let $\tau(t+1)=s$ and $\tau(t')=s'$. Then $\tau'(t+1)=s'$ and $\tau'(t')=s$.
+        \item $\tau$ and $\tau'$ agree on $S\setminus \brak{t, t'}$.
+    \end{enumerate}
+    Recall that by definition:
+    \[
+    X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s)= \sum\limits_{\tau} \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)=s\right]\cdot \sum\limits_{i}I_i(\tau, \mathsf{string}).
+    \]
+    For every $\tau$ in the above expression, there exists a \emph{unique} corresponding brother $\tau'$ in the analogous expansion of $X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')$ for a fixed $s'$. It is also not hard to see that (since the permutations are sampled from the uniform distribution on $S_n$):
+    \[
+    \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)\right]=\Pr\left[\tau'~|~\sigma(1)\ldots \sigma(t+1)\right].
+    \]
+    Therefore, for fixed $s$ and $s'$,
+    \[\begin{aligned}
+    &X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')-X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s) \\
+    =~& \sum\limits_{\tau} \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)=s\right]\cdot \left(\sum\limits_{i}I_i(\tau, \mathsf{string})-\sum\limits_{i}I_i(\tau', \mathsf{string})\right).
+    \end{aligned}
+    \]
+Now, since $\tau$ and $\tau'$ are brothers, the count $\sum\limits_{i}I_i(\tau, \mathsf{string})$ can differ from the corresponding count with $tau'$ by at most $2$. Therefore, this implies that:
+\begin{align*}
+    \abs{X_t-X_{t+1}} &\leq \sum\limits_{s'\in S}\frac{2}{n-t}\\
+    &=2,
+\end{align*}
+where the last equality is due to the fact that $\abs{S}=n-t$. Note that this result is true for any arbitrary fixing $\sigma(1), \sigma(2)\ldots \sigma(t)$. Therefore it holds that \[
+\abs{X_t-X_{t+1}}\leq 2
+\]
+is true always. This concludes the proof.
+\end{proof}
+
+\begin{lemma}
+    For a fixed $\mathsf{string}\in \brak{0,1}^n$, it holds that
+    \[
+    \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq 2 n^{1-\gamma}_1\right]\leq \exp\left(-\frac{n^{1-2\gamma}_1}{8 c_1 \log c_2 n_1}\right).
+    \]
+\end{lemma}
+
+\begin{proof}
+    First note from Claim \ref{claim:hpergeometric} it holds that:
+    \[
+    \E\left[\sum\limits_{i}I_i\right]\leq n_1^{1-\gamma}.
+    \]
+    Also note that, given the Doob martingale $X_t= \E\left[\sum\limits_{i}I_i~|~\sigma(1)\ldots \sigma(t)\right]$:
+    \[
+    \begin{aligned}
+    X_n &= \E\left[\sum\limits_{i}I_i~|~\sigma(1)\ldots \sigma(n)\right] \\
+    &= \sum\limits_{i}I_i.
+    \end{aligned}
+    \]
+    This is due to the fact that $\sum\limits_{i}I_i$ is determined once $\sigma$ is fixed (and $\mathsf{string}$ is given), Then, by the Azuma-Hoeffding inequality we get:
+    \begin{align*}
+        \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq 2 n^{1-\gamma}_1\right] &\leq \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq  n^{1-\gamma}_1+\E\left[\sum\limits_{i}I_i\right]\right] \\
+        &= \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq  n^{1-\gamma}_1+X_0\right] \\
+        &\leq \exp\left(-\frac{n^{2-2\gamma}_1}{8 n}\right),
+    \end{align*}
+    where we set $\lambda= n^{1-\gamma}_1$ and we have used Claim \ref{claim:boundeddifference} to bound the sum of differences:
+    \begin{align*}
+        \sum\limits_{t\in [n]}c_t^2 &= \sum\limits_{t\in [n]} \abs{X_t-X_{t+1}}^2 \\
+        &\leq 4n.
+    \end{align*}
+    Plugging in the relation that $n=n_1\cdot \left( c_1\log c_2 n_1\right)$, we see that:
+    \[
+    \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq 2 n^{1-\gamma}_1\right] \leq \exp\left(-\frac{n^{1-2\gamma}_1}{8 c_1 \log c_2 n_1}\right).
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{lem:badblocks}]
+Set $n_1\gets N_{out}$ and $c_1\log c_2 n_1\gets c(\eps)\log \left(N_{out}/\eps^2\right)$ It is not hard to see that for large enough $n$, $n_1> \sqrt{n}$. The, since $\gamma< \frac{1}{2}$, the above statement implies that the probability that the fraction of blocks where $I_i=1$ exceeds $\frac{2}{n_1^{\gamma}}=o(1)$  is $\negl(n)$. This concludes the proof.
+\end{proof}
+
+\subsection{Decoding}
+
+Recall that protocol proceeds in the following way:
+\begin{enumerate}
+    \item Alice samples a uniformly random string $C_{out}$, and performs a unitary encoding using the shared secret key $k_1$. Alice sends the encoding to Bob.
+    \item Bob receives a state in his register, and performs the inverse of Alice's encoding while using the shared secret key $k_1$. He then measures the states in the computational basis to get a string $D_{out}$.
+    \item Alice samples $\sigma\xleftarrow{R} S_n$ and sends it to Bob. Alice also computes $C'_{in}= \sigma^{-1}(C_{out})$.
+    \item Bob computes $D_{in}= \sigma^{-1}(D_{out})$.
+\end{enumerate}
+\begin{definition}[{Error Pattern}]
+    We define the error pattern $X$ as follows:
+    \[
+    X\coloneqq D_{out}\oplus C_{out}
+    \]
+\end{definition}
+\begin{remark}
+    Note that the above definition of an error pattern is general. This is because for any prepare and measure protocol, at some point in the protocol Alice and Bob possess strings (like $C_{out}$ and $D_{out}$) on which they wish to perform error correction such that they agree upon some raw key.
+\end{remark}
+Now, note that we consider $C'_{in}$ to be the codeword of a linear error correcting code, shifted by the affine shift $\aff= [0^k ~\coset] \barG$, where $\barG$ is the invertible extension of the generator matrix $G$. In the actual protocol, Alice and can compute $\coset$ simply by looking at the last $n-k$ bits of the string $\left(C'_{in}\right)^{T}\barG^{-1}$. Alice then sends $\coset$ to Bob. Bob's decoding operation is then as follows:
+
+\begin{enumerate}
+    \item Bob first computes:
+    \[
+    \begin{aligned}
+        D_{in} &= \sigma^{-1}\left(D_{out}\right)\\
+               &= \sigma^{-1}\left(C_{out} \oplus X \right) \\
+               &= C'_{in}\oplus \sigma^{-1}\left(X\right).
+    \end{aligned}
+    \]
+    The above holds since $\sigma$ permutes the bit positions of the string.
+    \item Bob computes $\aff$ from $\coset$ and runs the decoder $\dec\left(D_{in}\oplus \aff\right)$, at which point he obtains a list of codewords $\listdec$. Bob then shifts all codewords in $\listdec$ by $\aff$.
+\end{enumerate}
+We will now describe the $\dec$ subroutine in detail.
+
+\SetKwComment{Comment}{/* }{ */}
+\begin{algorithm}
+    \caption{$\dec$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Received word $\mathbf{y}$}
+\KwOut{$\listdec$}
+Divide $\mathbf{y}$ into blocks of size $\frac{k_{in}}{r}$, wrt $C_{inner}$ \Comment*{Total $N_{out}$ blocks.}
+\For{$i\in [N_{out}]$}
+{Find all $c\in C_{inner}$ such that $d_H(c, \mathbf{y}\big\lvert_{i})\leq \rho \cdot (k_{in}/r)$\;
+Set $S_i$ to be the set of all such $c$~\;
+}
+$\listdec\gets$ List Recovery for $C_{outer}$ using $\left(S_1, S_2, \ldots, S_{N_{out}}\right)$ as input\;
+\KwRet{$\listdec$}
+\end{algorithm}
+\begin{observation}
+    Since $C_{inner}$ is $\left(\rho, \ell=O\left(1/\eps\right)\right)$ list decodable, it holds for all $i\in [N_{out}]$ that $\abs{S_i}\leq \ell$. Further, each iteration of the for loop takes $\poly(N_{out})$ time (for constant $\eps$), which is $\poly(n)$.
+\end{observation}
+\begin{observation}
+    The for loop in $\dec$ runs in $N_{out}\cdot \poly(n)$, which is also $\poly(n)$. The list recover step takes $\poly(n)$ time by Guruswami-Rudra.
+\end{observation}
+Finally, Alice and Bob perform the following procedure:
+\begin{enumerate}
+    \item Alice samples $W_1, W_2, \ldots, W_{\sqrt{n}}$ uniformly at random from $\brak{0,1}^n$. She then computes $G_i=\left\langle C'_{in}, W_i\right\rangle_2$ for all $i\in [\sqrt{n}]$.
+    \item She sends $\left(W_1^{\sqrt{n}}, G_1^{\sqrt{n}}\right)$ to Bob.
+    \item Bob sets $\widehat{C}'_{in}\gets\find{\listdec, W_1^{\sqrt{n}}, G_1^{\sqrt{n}}}$.
+    \item If $\widehat{C}'_{in}=\bot$ Bob sets the Abort flag. Else he runs the extractor on $\widehat{C}'_{in}$.
+\end{enumerate}
+\pagebreak
+We describe the $\find{}$ operation in detail below:
+\begin{algorithm}
+    \caption{$\mathsf{Find}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{$\listdec, W_1^{\sqrt{n}}, G_1^{\sqrt{n}}$}
+\KwOut{$\mathrm{word}\in C_{outer}\circ C_{inner}\bigcup \brak{\bot}$}
+\For{$c\in \listdec$}
+{
+\eIf{$G_i=\left\langle c, W_i\right\rangle_2$ for all $i\in [\sqrt{n}]$}
+{
+ $\mathrm{word}\gets c$\;
+}
+{
+$\mathrm{word}\gets \bot$\;
+}
+\If{$\mathrm{word}\neq \bot$}
+{
+break\;
+}
+}
+\KwRet{$\mathrm{word}$}
+\end{algorithm}
+\section{Resilience}
+Recall that the completeness of a protocol implies that in the absence of an Eve, the protocol aborts with negligible probability. Here we define a stronger notion, which we call resilience, which quantifies how well the protocol perform when an Eve is present, but does not `mess up' the protocol too much.
+
+\begin{definition}[{\bf Resilience}]
+    Let $X$ be the error pattern. Let $\mathcal{E}$ be the event that the protocol does not abort. Suppose we are promised that the distribution of $X$, $P_X$ has $1-\negl(n)$ mass on those $x$'s which have weight at most $\delta n$. Then, we say that the protocol is $\delta$-resilient if $\Pr\left[\mathcal{E}\right]\geq 1-\negl(n)$. 
+\end{definition}
+
+\begin{theorem}\label{thm:resilience}
+    Our protocol is $\delta$-resilient where:
+    \[
+    (1+\epsbin)\delta= H^{-1}(1-r-\eps),
+    \]
+    where $r, \eps$ are (constant) parameters of the inner and outer codes, and $\epsbin$ is as set in the proof of Lemma \ref{lem:badblocks}.
+\end{theorem}
+
+We will need the following lemmas before moving on to the proof of Theorem \ref{thm:resilience}:
+
+\begin{lemma}\label{lem:sigmaindep}
+    Let $P_{S_AC_{out}X}$ be the joint distribution of $S_AC_{out}X$ generated during the protocol, where recall that $S_A$ holds the address for the permutation $\sigma$. Then it holds that:
+    \[
+    P_{S_AC_{out}X}\equiv \mathbf{Unif}[S_n]\otimes P_{C_{out}X}.
+    \]
+\end{lemma}
+
+\begin{proof}
+    Note that during the protocol, Alice samples $C_{out}$ uniformly at random, encodes it and sends her message to Bob. The error pattern $X$ appears after Bob performs his measurement. Therefore, $X$ is a randomised function of $C_{out}$. This implies that the following Markov Chain holds:
+    \[
+    S_A-C_{out}-X.
+    \]
+    However, note that the random permutation is sampled uniformly and independently of $C_{out}$. Therefore, because of the Markov Chain property, this implies that $S_A$ is independent of $C_{out}X$. Finally, since $S_A$ is sampled uniformly from $S_n$ (symmetric group), it holds that:
+    \[
+    P_{S_AC_{out}X}\equiv \mathbf{Unif}[S_n]\otimes P_{C_{out}X}.
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:nonabort}
+    Let $C_{out}=c$. Let the error pattern $X$ take the value $x\in\brak{0,1}^n$ be such that $\wt(x)\leq \delta n$, where $\delta$ satisfies the bound:
+    \[
+    (1+\epsbin)\delta=H^{-1}(1-r-\eps),
+    \]
+    where $\eps, r$ are parameters of the inner and outer codes, and $\epsbin$ is as defined in the proof of Lemma \ref{lem:badblocks}. Then it holds that:
+    \[
+    \Pr\left[\mathcal{E}~|~c, x\right]\geq 1-\negl(n),
+    \]
+    where $\mathcal{E}$ is the event that the protocol does not abort.
+\end{lemma}
+
+\begin{proof}
+    Let $\wt(x)=\delta_xn$. Firstly, note that the distribution of the permutation conditioned on the choice of $C_{out}X$ is uniform. This is because, by Lemma \ref{lem:sigmaindep}, we know that:
+    \[
+    P_{S_A|c,x}\equiv \mathbf{Unif}[S_n].
+    \]
+    Therefore we can write:
+    \begin{align*}
+        &\Pr\left[\mathcal{E}~|~c, x\right]\\
+        =& \sum\limits_{\sigma\in S_n}\frac{1}{n!}\Pr\left[\mathcal{E}~|~\sigma, c, x\right]
+    \end{align*}
+ Consider the string $\sigma^{-1}(x)$. We divide this string into $N_{out}$ blocks (as in the description of $\dec$). We will call a block $i\in [N_{out}]$ bad if the number of $\mathsf{1}$'s in $\sigma^{-1}(x)\big\lvert_i$ is larger than $(1+\epsbin)\delta_x$. We will now repeat the analysis in Lemma \ref{lem:badblocks} and Section \ref{sec:doob} for $\sigma^{-1}$ (instead of $\sigma$) by setting $\delta\gets \delta_x$ there. We then see that:
+    \[\label{eq:badevent}
+    \begin{aligned}
+    &\Pr\limits_{\sigma^{-1}\xleftarrow{R} S_n}\left[\textup{fraction of bad blocks}\geq \frac{2}{N_{out}^{\gamma}}\right] \\
+    =&\negl(n). 
+    \end{aligned}\tag{bad\_event}
+    \]
+    Here $\gamma<1/2$ and $\frac{2}{N_{out}^{\gamma}}=o(1)$ (see Section \ref{sec:doob}). Let $\good_x$ be the set of those $\sigma$ such that \[\sigma^{-1}\notin \brak{\textup{fraction of bad blocks}\geq \frac{2}{N_{out}^{\gamma}}}.\]
+    Note that the function which maps a permutation $\sigma \to \sigma^{-1}$ is one-one onto. This fact, along with Equation \ref{eq:badevent} tells us that:
+    \[
+    \Pr\limits_{\sigma\xleftarrow{R}S_n} \left[\good_x\right]\geq 1-\negl(n).
+    \]
+    Now, suppose that we fix a $\sigma\in \good_x$. Then, since $C_{out}$ and $X$ are also fixed, it holds that $\left(\coset, \aff, D_{in}\right)$ are also fixed. This is because all these variables are deterministic functions of $C_{out}, X$ and $\sigma$. This further implies that $\listdec$ is also fixed, since the input to $\dec$ is deterministic. Since $\sigma\in \good_x$, most ($1-o(1)$ fraction) inner blocks have at most $(1+\epsbin)\delta_x \leq (1+\epsbin)\delta= H^{-1}(1-r-\eps)$ errors. Therefore, the list decoding step for the inner blocks succeed at all of these block positions, and fail at the other $o(1)$ blocks. Recall that for the list recovery of the outer code to work, there can be at most $(1-R-\eps)$ fraction of inner blocks where the inner list decoding failed. For large enough $n$, clearly $o(1)<< 1-R-\eps$. Therefore, the full list decoding algorithm succeeds, in that $\sigma^{-1}(c)\in \listdec$.
+
+    Finally, note that in the above case, for fixed $\sigma\in \good_x, c$ and $x$, the expression $\Pr\left[\mathcal{E}~|~\sigma, c, x\right]$ depends on $\find{}$. Note that $\find{}$ only aborts when it cannot find a word $c'\in \listdec$ for which the checks $G_j=\left\langle c', W_j\right\rangle_2$ pass for all $j\in [\sqrt{n}]$. Recall here $G_j=\left\langle \sigma^{-1}(c), W_j\right\rangle_2$. However, by the above arguments, for our choice of $\sigma, c$ and $x$, we know that $\sigma^{-1}(c)\in \listdec$. Therefore, the protocol never aborts. Therefore we can write:
+    \begin{align*}
+        &\Pr\left[\mathcal{E}~|~c, x\right]\\
+        =& \sum\limits_{\sigma\in S_n}\frac{1}{n!}\Pr\left[\mathcal{E}~|~\sigma, c, x\right]\\
+        \geq & \frac{1}{n!}\sum\limits_{\sigma\in \good_x} \Pr\left[\mathcal{E}~|~\sigma, c, x\right] \\
+        =& \frac{\abs{\good_x}}{n!}\\
+        \geq & 1-\negl(n).
+    \end{align*}
+    This concludes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:resilience}]
+Consider the following:
+\begin{align*}
+    \Pr\left[\mathcal{E}\right] &= \sum\limits_{x, c} \Pr\left[C_{out}=c, X=x\right]\cdot \Pr\left[\mathcal{E}~|~c,x\right] \\
+    &\geq \sum\limits_{x: \wt(x)\leq \delta n}\Pr\left[x\right]\sum\limits_{c} \Pr\left[C_{out}=c~|~X=x\right]\cdot \Pr\left[\mathcal{E}~|~c, x\right].
+\end{align*}
+From Lemma \ref{lem:nonabort} we know that, for any $x$ such that $\wt(x)\leq \delta n$, and any $C_{out}=c$, it holds that:
+\[
+\Pr\left[\mathcal{E}~|~c, x\right]\geq 1-\negl(n).
+\]
+Therefore, we can write:
+\begin{align*}
+    \Pr\left[\mathcal{E}\right] &\geq (1-\negl(n))\cdot \left(\sum\limits_{x: \wt(x)\leq \delta n}\Pr\left[x\right]\right)\\
+    &\overset{(a)}{\geq} (1-\negl(n))\cdot (1-\negl(n))\\
+    &= 1-\negl(n),
+\end{align*}
+where $(a)$ holds since, by the definition of resilience, we assume that $P_X$ has $1-\negl(n)$ mass on those $x$'s such that $\wt(x)\leq \delta n$. This concludes the proof.
+\end{proof}
+
+\end{document}

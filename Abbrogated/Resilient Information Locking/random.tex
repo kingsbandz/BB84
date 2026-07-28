@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\wdh}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\poly}{\mathsf{poly}}
+
+\begin{document}
+Protocol: Alice applies the unitary equivalents of the following operations in the order in which we write: $P_{k_1}^{-1}$ then $C$ then $\sigma^{-1}$ then $V_{k_2}$. $\sigma$ is picked uniformly randomly from $S_n$.\\
+\vspace{1mm}\\
+We will set the erasure rate to $0$ for now and consider the distribution $P^{MEXS\wdh{M}}$, where $M$ is Alice's original message, $\wdh{M}$ is Bob's guess of the message after decoding, $E$ is Eve's measurement outcome, $X$ is the error pattern created after Bob's measurement and $S$ is the choice of $\sigma$. \\
+\vspace{1mm} \\
+We will assume here that any error pattern $x$ that Eve creates has weight at most $\delta n$. We can do this since otherwise the decoding will fail and the protocol aborts after the equality test. Note also, that a `good event' for us is the case when given an error pattern, the random permutation spreads around the $1$'s in it so that each $c\log n$ sized block contains (roughly) $\delta c \log n$ ones from the error pattern. If this happens then decoding goes through for all but a $o(n)$ number of blocks. These bad blocks can be taken care of by the outer code.\\
+\vspace{1mm}\\
+First, note that
+\[
+\norm{P^{MEXS}-\mathbf{Unif}[\sigma]\otimes P^{MEX}}_1\leq \negl(n).
+\]
+This happens due to the following observation:
+\[
+\norm{P^{MES}-\mathbf{Unif}[\sigma]\otimes P^{M}\otimes P^{E}}_1\leq \negl(n)
+\]
+and the fact that $X$ is entirely a (randomised) function of $E$ and the encoding of $M$.\\ \vspace{1mm}\\ {\bf We wish to show the following:}
+\[
+\norm{P^{MES\wdh{M}}-Q^{M\wdh{M}}\otimes \mathbf{Unif}[\sigma]\otimes P^E}_1\leq \negl(n),
+\]
+where the distribution $Q$ is \emph{some} distribution which is \emph{$\frac{1}{\poly(n)}$ close to} the uniform diagonal distribution on $(m,\wdh{m})$. This condition encapsulates the fact that Bob is allowed to make $\frac{1}{\poly(n)}$ error when decoding. However it is imperative that his joint distribution with Alice is \emph{almost} (negligibly close to) tensor with Eve.   Note that we use $X$ as an auxilliary random variable. Now consider the following:
+\begin{align*}
+    &\Pr\limits_{XS\wdh{M}~|~m, e}\left[\wdh{M}\neq m\right] \\
+    =~&\Pr\limits_{XS\wdh{M}~|~m, e}\left[\textup{decoding unsuccessfull}\right]\\
+    \leq~&\Pr\limits_{XS\wdh{M}~|~m, e}\left[\sigma \textup{ spreads the ones of } X\textup{ incorrectly}\right] \\
+    =~&\sum\limits_{x} \Pr\limits_{X~|~m,e}\left[X=x\right]\cdot \Pr\limits_{S\wdh{M}~|~x,m, e}\left[\sigma \textup{ spreads the ones of } X\textup{ incorrectly}\right] \\
+        =~&\sum\limits_{x} \Pr\limits_{X~|~m,e}\left[X=x\right]\cdot \Pr\limits_{S~|~x,m, e}\left[\sigma \textup{ spreads the ones of } X\textup{ incorrectly}\right] \\
+        \leq ~& \sum\limits_{x} \Pr\limits_{X~|~m,e} \frac{1}{\poly(n)} \\
+        =~& \frac{1}{\poly(n)}.
+\end{align*}
+This in turn implies that:
+\[
+\begin{aligned}
+&\Pr\limits_{S\wdh{M}~|~m, e}\left[\wdh{M}\neq m\right] \leq \frac{1}{\poly(n)} \\
+\implies ~&\Pr\limits_{S\wdh{M}M~|~ e}\left[\wdh{M}\neq M\right] \leq \frac{1}{\poly(n)}.
+\end{aligned}
+\]
+Now we know that $P^{SE}=P^S\otimes P^E$. This can be very easily proved by the fact that for any choice of $\sigma$, the distribution of the $n$-bit string that Alice encodes is uniform. Therefore it holds that
+Now, consider the following:
+\begin{align*}
+    &\norm{P^{MES\wdh{M}}-Q^{M\wdh{M}}\otimes \mathbf{Unif}[\sigma]\otimes P^E}_1 \\
+    \leq ~& \norm{P^{MES\wdh{M}}-P^{\wdh{M}~|~e, m, \sigma }\times \left(\mathbf{Unif}[m]\otimes\mathbf{Unif}[\sigma]\otimes P^E\right)}_1 \\
+    +~& \norm{P^{\wdh{M}~|~e, m, \sigma }\times \left(\mathbf{Unif}[m]\otimes\mathbf{Unif}[\sigma]\otimes P^E\right)-Q^{M\wdh{M}}\otimes \mathbf{Unif}[\sigma]\otimes P^E}_1
+\end{align*}
+The $\wdh{M}$ register can be traced out from thr first term in the hybrid to get
+\[
+\norm{P^{MES}-\left(\mathbf{Unif}[m]\otimes\mathbf{Unif}[\sigma]\otimes P^E\right)}_1 \leq \negl(n).
+\]
+\end{document}

@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage[ruled]{algorithm2e}
+
+\begin{document}
+\section{Description of the Walk}
+Let $G=(V, E)$ be a spectral expander with degree d and size n. Let the second eigenvalue be $\lambda$. Let $\delta n$ vertices of $G$ be red and the rest be white. We require the following subroutine $\mathtt{Walk}(v)$:
+\begin{algorithm}
+\caption{$\mathtt{Walk}(G, v)$}\label{alg:walk}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+    \KwIn{$G=(V, E), v\in V$}
+    \KwOut{$T\subseteq V$}
+    $T\gets v$\\
+    $w\gets v$\\
+    \For{$t\in [\sqrt{n}]$}
+    {
+$w\xleftarrow{R} N(w)$\\
+$T\gets T\bigcup \brak{w}$\\
+    }
+    \KwRet{$T$}
+\end{algorithm}
+
+We use the notation $G[S]$ for the induced subgraph of $G$ with respect to $S\subseteq V$. Then we can describe our walk as follows:
+\begin{algorithm}
+    \caption{$\mathtt{RandomWalk}$}\label{alg:bigwalk}
+    \SetKwInOut{KwIn}{Input}
+    \KwIn{$G=(V, E), k\in [\sqrt{n}]$}
+    \KwOut{$S_1, S_2, \ldots S_k$}
+    $G_1\gets G$\\
+    $V_1\gets V$\\
+   \For
+   {
+    $t\in [k]$ 
+   }
+{
+    $v_t\xleftarrow{R} V_{t}$\\
+$S_{t}\gets \mathtt{Walk}(G_t, v_t)$\\
+$V_{t+1}\gets V_t\setminus S_{t}$\\
+$G_{t+1}\gets G_t[V_{t+1}]$
+}
+\KwRet{$S_1, S_2, \ldots S_k$}
+\end{algorithm}
+
+\section{The Martingale}
+Let $\brak{w_1, \ldots w_{k\sqrt{n}}}$ be the vertices picked by $\mathtt{RandomWalk}$, possibly with repetition within each $S_{\ell}$ for $\ell\in [k]$. We define:
+\[
+\one_i\coloneqq \one\brak{w_i \textup{ is red}} \textup{ for } i\in [k\sqrt{n}].
+\]
+Then, we define the Doob martingale as follows:
+\[
+X_t \coloneq \E\left[\sum\limits_{i\in [k\sqrt{n}]}\one_i~\Big|~w_1\ldots w_{t}\right]
+\]
+\begin{lemma}
+    It holds that for all $t< [k\sqrt{n}]$,
+    \[
+    \abs{X_{t+1}-X_t}\leq O(\log^2 n).
+    \]
+\end{lemma}
+\end{document}

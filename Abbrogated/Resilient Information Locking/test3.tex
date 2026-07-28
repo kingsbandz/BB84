@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\newtheorem{assumption}{Assumption}[theorem]
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+
+
+\begin{document}
+\subsubsection*{Correctness}
+\begin{lemma}
+    The protocol is $\eps$-correct for $\eps=2^{-\polylog(n)}$.
+\end{lemma}
+\begin{proof}
+    Recall that to show that the protocol is correct, we have to show that:
+    \[
+    \Pr\left[Key_1\neq Key_2\right]\leq \eps.
+    \]
+    Suppose that $\mathcal{E}$ is the event that the parties do not abort. Thus if $\mathcal{E}^c$ holds, both parties output $\bot$. Therefore, it suffices to argue that:
+    \[
+        \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}\right]\leq \eps.
+    \]
+    Also note that for our protocol, $\mathcal{E}$ consists only of those instances when the equality test does passes. Thus, note that:
+    \begin{align*}
+        \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}\right] &= \sum\limits_{c\in \brak{0,1}^n} \Pr\left[C_{out}=c\right]\cdot \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c\right].
+    \end{align*}
+    Recall that the output of the decoder is $\widehat{C}_{out}$. For some fixed $C_{out}=c$, it holds that:
+    \[
+    \begin{aligned}
+    &\Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c\right]\\
+    &\overset{(a)}{=} \Pr\left[Key_1\neq Key_2~|~C_{out}=c, \widehat{C}_{out}=c, \mathcal{E}\right]\\
+    &\overset{(b)}{=}0,
+    \end{aligned}
+    \]
+    where $(a)$ holds due to the fact that in the space conditioned on the event $\brak{C_{out}=c, \widehat{C}_{out}=c}$, the equality test passes with probability $1$. To see that $(b)$ holds, note that if the equality test passes, Alice and Bob first perform the same deterministic operation to compute $C_{in}$ and $\widehat{C}_{in}$ respectively. This step, is followed by both parties using the \emph{same seed} ($K_2$) to compute the output of the extractor. Thus, if $C_{out}=\widehat{C}_{out}$ and the equality test passes, $\brak{Key_1=Key_2}$ happens with probability $1$. Given this discussion, we can write, for any fixed $c\in \brak{0,1}^n$:
+    \begin{align*}
+       & \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c\right]\\ &= \sum\limits_{c'\neq c} \Pr\left[\widehat{C}_{out}=c'~|~C_{out}=c\right]\cdot \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c'\right]
+    \end{align*}
+    Now, note that for any $c'\neq c$, it holds that:
+    \begin{align*}
+        &\Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c'\right] \\
+        &\leq \Pr\left[\mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c'\right] \\
+        &= \Pr\left[Test=0~|~C_{out}=c, \widehat{C}_{out}=c'\right] \\
+        &\overset{(c)}{\leq} 2^{-\sqrt{n}},
+    \end{align*}
+    where $(c)$ holds since, conditioned on $\brak{C_{out}=c, \widehat{C}_{out}=c'}$ where $c\neq c'$, the equality test passes with probability at most $2^{-\sqrt{n}}$. This is because for any fixed pair of distinct strings $(c, c')$, the testing strings $W_1, \ldots W_{\sqrt{n}} $ were sampled independently, and it is well known that in this case, all  the tests of whether $G_i= \widehat{G}_i$, for $i\in [\sqrt{n}]$, pass simultaneously with probability at most $2^{-\sqrt{n}}$. Collating all of these arguments, we see that:
+    \[
+    \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}\right]\leq \eps.
+    \]
+    This concludes the proof.
+\end{proof}
+
+\end{document}

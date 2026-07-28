@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newcommand{\wt}{{\bf wt}}
+\newcommand{\samp}{\mathsf{Samp}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\plog}{\textup{ plog}}
+\newcommand{\poly}{\textup{poly}}
+\newcommand{\age}{\textsc{age}}
+
+\begin{document}
+\section{Averaging Sampler}
+\begin{definition}\label{def:sampler}
+    A  function $\mathsf{Samp}:\brak{0,1}^r\to [n]^t$ is called a $(\mu, \theta, \gamma)$ Averaging Sampler if, for every function $f: [n]\to [0,1]$ such that $\frac{1}{n}\sum\limits_{i\in [n]}f(i)\geq \mu$, it holds that:
+    \[
+    \Pr\limits_{(i_1, i_2, \ldots, i_t)\gets \mathsf{Samp}(U_r)}\left[\frac{1}{t}\sum\limits_{j\in [t]}f(i_j)\leq \mu-\theta\right]\leq \gamma.
+    \]
+    $\mathsf{Samp}$ has distinct samples if for all $x\in \brak{0,1}^r$, the samples produced by $\mathsf{Samp}(x)$ are all distinct.
+\end{definition}
+
+\begin{observation}
+If there exists a sampler which satisfies Definition \ref{def:sampler} for any function $f$ and $\mu \in (0,1)$, then the concentration bound on the upper tail follows immediately for all functions $g: [n]\to [0,1]$ such that $\frac{1}{n}\sum\limits_{i\in [n]}g(i)\leq \mu'$ for some $\mu' \in (0,1)$.
+\end{observation}
+
+\begin{fact}[{\bf Lemma 8.4, Vadhan, \red{cite}}]\label{fact:sampler}
+For every $n\in \mathbb{N}$, $1>\mu>\theta>0$, $\gamma>0$ there is a $(\mu)$, there is a $(\mu, \theta, \gamma)$ averaging sampler $\mathsf{Samp}:\brak{0,1}^r\to [n]^t$ that outputs:
+\begin{enumerate}
+    \item $t$ distinct samples for any $t\in [t_0, n]$, where $t_0= O\left(\frac{1}{\theta^2}\log \frac{1}{\gamma}\right)$,
+    \item $r= \log (n/t)+\log(1/\gamma)\cdot \textup{poly}(1/\theta)$ random bits.
+\end{enumerate}
+
+\begin{observation}
+    The sampler designed in Vadhan's paper is actually \emph{universal} for all $\mu\in (0,1)$, given fixed values of $\theta$ and $\gamma$. What this means is that the construction of the sampler itself does not depend on the setting of $\mu$, and only the concentration inequality obtained after applying the sampler depends on $\mu$. This is important for our application.
+\end{observation}
+\end{fact}
+
+\begin{remark}[Notation]
+We use the notation $\plog(n)$ as a shorthand for $\textup{polylog}(n)$.    
+\end{remark}
+
+\section{Epochs and Sampling}
+We fix the parameters as follows:
+\[
+\gamma \coloneqq 2^{-\textup{plog}(n)}, ~ \theta \textup{ constant }.
+\]
+Given this setting of parameters, we assume that we have a family of samplers 
+\[
+\brak{\samp_k: \brak{0,1}^r\to [n-k\cdot \sqrt{n}\plog(n)]^{\sqrt{n}\plog(n)}~|~k\in \left[\frac{\sqrt{n}}{2\plog(n)}\right]},
+\] where each sampler in the family is given by Fact \ref{fact:sampler}. The value of $r$, the number of random bits required to run the sampler, can be computed by the formula in Fact \ref{fact:sampler}. In our case, it is $\textup{poylog}(n)$. Our procedure will run as follows:
+\begin{algorithm}[h]
+ \label{alg:samp}
+    \caption{Epoch Sampler}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{$U_r \in \brak{0,1}^r, k$}
+\KwOut{$S_k\subseteq [n-(k-1)\cdot \sqrt{n}\plog(n)], \abs{S_k}=\sqrt{n}\plog(n)$}
+Set  $S_k\gets \samp_k $.\\
+\KwRet($S_k$)
+\end{algorithm}
+
+We will consider a fixed string $x\in \brak{0,1}^n$ with $\wt(x)=pn$.  We define the notation:
+\[
+\begin{aligned}
+    Y_k&\coloneqq Y_{k-1}\setminus Y_{k-1}\big\lvert_{S_k} &&\textup{ for } k>0\\
+    &  \coloneqq x && \textup{ for } k=0.
+\end{aligned}
+\]
+\begin{remark}
+    An important point is that after the indices $S_k$ are removed from $Y_{k-1}$, the remaining indices are renamed so that they go from $1$ to $[n-k\cdot \sqrt{n}\plog(n)]$. However, we do not mention this explicitly in the notation for the sake of brevity.
+\end{remark}
+We define the random variable $Q_k\in [0,1]$ such that:
+\[
+\wt(Y_k)= Q_k\cdot (n-k\cdot \sqrt{n} \plog(n)).
+\]
+Given this notation, note that:
+\[
+Q_0=p.
+\]
+\begin{lemma}\label{lem:epochs}
+It holds that:
+\[
+\Pr\left[Q_k\notin \left(Q_{k-1}\pm \frac{\theta\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\right)\right]\leq \gamma.
+\]
+\end{lemma}
+\begin{proof}
+    Let us fix a value $q$ of $Q_{k-1}$ in its support. This means that the string $Y_{k-1}$ has the following property within this conditioned space:
+    \[
+    \wt(Y_{k-1})= q(n-(k-1)\sqrt{n}\plog(n)).
+    \]
+    Let $y$ be such a string in the support of the distribution of $Y_{k-1}$, conditioned on the setting of $Q_{k-1}=q$. Define the function:
+    \[
+        f(i) \coloneqq \one_{\brak{y(i)=1}} \textup{ for }i\in [n-(k-1)\cdot \sqrt{n}\plog(n)].
+    \]
+    Then, it holds that:
+    \[
+    \frac{1}{n-(k-1)\cdot \sqrt{n}\plog(n)}\sum f(i)= q.
+    \]
+    Then, by the properties of Vadhan's sampler, it holds that:
+    \[
+    \Pr\limits_{S_k}\left[\frac{1}{\sqrt{n}\plog(n)}\sum\limits_{j\in S_k}f(j)\notin (q\pm \theta)~\Big|~y, q\right] \leq \gamma.
+    \]
+    Now, note that for any $S_k$ which satisfies the event $\brak{\frac{1}{\sqrt{n}\plog(n)}\sum\limits_{j\in S_k}f(j)\in (q\pm \theta)}$ in the space conditioned on $(y, q)$, the string $Y_k$ we obtain by performing the operation $y\setminus y\big\lvert_{S_k}$ has the following properties:
+    \[
+    \begin{aligned} 
+    Q_k &\geq \frac{q(n-(k-1)\sqrt{n}\plog(n))-(q+\theta)\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\\
+    &= q - \frac{\theta \sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)},
+    \end{aligned}
+    \]
+    and
+    \[
+    \begin{aligned}
+       Q_k &\leq \frac{q(n-(k-1)\sqrt{n}\plog(n))+(q-\theta)\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\\
+    &= q + \frac{\theta \sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)} .
+    \end{aligned}
+    \]
+    This immediately implies that:
+    \[
+    \Pr\left[Q_k\notin \left(q\pm \frac{\theta\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\right)~\Big| y, q\right]\leq \gamma.
+    \]
+    Averaging over the distribution $Y_{k-1}Q_{k-1}$ on both sides then gives us the required result:
+    \[
+    \Pr\left[Q_k\notin \left(Q_{k-1}\pm \frac{\theta\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\right)\right]\leq \gamma.
+    \]
+    This concludes the proof.
+\end{proof}
+\begin{corollary}\label{corol:hpEventE}
+    For the setting of Lemma \ref{lem:epochs} it holds that:
+    \[
+    \Pr\left[\bigwedge\limits_{k\in [\sqrt{n}/(2\plog(n))]}\brak{Q_k \in \left(Q_{k-1}\pm \frac{\theta\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\right)}\right]\geq 1-(\sqrt{n}/(2\plog(n)))\gamma.
+    \]
+    \begin{proof}
+        The proof follows from the result of Lemma \ref{lem:epochs} and a union bound.
+    \end{proof}
+\end{corollary}
+As a shorthand, we define the event:
+\[
+E\coloneqq \bigwedge\limits_{k\in [\sqrt{n}/(2\plog(n))]}\brak{Q_k \in \left(Q_{k-1}\pm \frac{\theta\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\right)}.
+\]
+\begin{lemma}\label{lem:onecount}
+    With probability at least $1-\poly(n)\gamma$, for all $k\in [\sqrt{n}/(2\plog(n))]$, we have that:
+    \[
+    Q_k\in (p\pm \theta).
+    \]
+\end{lemma}
+
+\begin{proof}
+    Let us consider any $k\in [\sqrt{n}/(2\plog(n))]$. Let us first argue for $q_k \in \textup{supp}\left(P_{Q_k| E}\right)$. Then, by the definition of $E$:
+    \begin{align*}
+        Q_k &\geq Q_{k-1}-\frac{\theta\sqrt{n}\plog(n)}{n-k\cdot\sqrt{n}\plog(n)}\\
+        &\geq Q_0 - \sum\limits_{j\in [k]}\frac{\theta\sqrt{n}\plog(n)}{n-j\cdot \sqrt{n}\plog(n)}\\
+        &\geq p - \sum\limits_{j\in [(\sqrt{n}/2\plog(n))]}\frac{\theta\sqrt{n}\plog(n)}{n-j\cdot \sqrt{n}\plog(n)}\\
+        & \geq p - \sum\limits_{j\in [\sqrt{n}/(2\plog(n))]}\frac{\theta\sqrt{n}\plog(n)}{n/2}\\
+        &= p-\theta.
+    \end{align*}
+    It also holds that:
+    \begin{align*}
+        Q_k &\leq Q_{k-1}+\frac{\theta\sqrt{n}\plog(n)}{n-k\cdot \sqrt{n}\plog(n)}\\
+        &\leq p + \sum\limits_{j\in [\sqrt{n}/(2\plog(n))]} \frac{\theta\sqrt{n}\plog(n)}{n-j\cdot \sqrt{n}\plog(n)}\\
+        &\leq p+\theta.
+    \end{align*}
+    This implies that:
+    \[
+    \Pr\left[Q_k\in (p\pm \theta)~|~E\right]=1.
+    \]
+    Since this holds for all $k\in [\sqrt{n}/(2\plog(n))]$, the following holds:
+    \[
+    \Pr\left[\bigwedge\limits_{k\in [\sqrt{n}/(2\plog(n))]}Q_k\in (p\pm \theta)~|~E\right] =1.
+    \]
+    Therefore, by Corollary \ref{corol:hpEventE}:
+    \[
+    \begin{aligned}
+        \Pr\left[\bigwedge\limits_{k\in [\sqrt{n}/(2\plog(n))]}Q_k\in (p\pm \theta)\right] &\geq \Pr\left[\bigwedge\limits_{k\in [\sqrt{n}/(2\plog(n))]}Q_k\in (p\pm \theta)~|~E\right]\cdot \Pr\left[E\right]\\
+        &\geq 1-\poly(n)\gamma.
+    \end{aligned}
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{corollary}\label{corol:onesperepoch}
+    For all $k\in [\sqrt{n}/(2\plog(n))]$, the sampler captured $(p\pm 2\theta)\sqrt{n}\plog(n)$ $1$'s, with probability at least $1-\textup{poly}(n)\gamma$.
+\end{corollary}
+
+\begin{proof}
+    Define the events:
+    \[
+    \begin{aligned}
+        F_k &\coloneqq \brak{\frac{1}{\sqrt{n}\plog(n)}\sum\limits_{j\in S_k}f(j)\notin (Q_{k-1}\pm \theta)} \\
+        \wtt{F}_k &\coloneqq \brak{\frac{1}{\sqrt{n}\plog(n)}\sum\limits_{j\in S_k}f(j)\notin (p\pm 2\theta)}.
+    \end{aligned}
+    \]
+Now, note that:
+\[
+\begin{aligned}
+    \Pr\left[\wtt{F}_k~\Big| E\right] \leq \Pr\left[F_k~\Big| E\right],
+\end{aligned}
+\]
+by the definition of the event $E$. We also know from the analysis in the proof of Lemma \ref{lem:epochs} that:
+\[
+\Pr\left[F_k\right]\leq \gamma.
+\]
+By Corollary \ref{corol:hpEventE}, since 
+\[
+\Pr\left[E\right]\geq 1-\poly(n)\gamma,
+\]
+it holds that:
+\[
+\Pr\left[F_k~\Big| E\right]\leq 2\gamma.
+\]
+Therefore, by a union bound,
+\begin{align*}
+    \Pr\left[\bigcup\limits_{k\in [\sqrt{n}/(2\plog(n))]}\wtt{F}_k~\Big| E\right] &\leq \Pr\left[\bigcup\limits_{k\in [\sqrt{n}/(2\plog(n))]}F_k~\Big| E\right]\\
+    &\leq \textup{poly}(n)\gamma.
+\end{align*}
+Then, it holds that:
+\begin{align*}
+    &\Pr\left[\bigcup\limits_{k\in [\sqrt{n}/(2\plog(n))]}\wtt{F}_k\right]\\
+    \leq & \Pr\left[\bigcup\limits_{k\in [\sqrt{n}/(2\plog(n))]}\wtt{F}_k~\Big| E\right] + \Pr\left[E^c\right]\\
+    \leq & \textup{poly}(n)\gamma.
+\end{align*}
+
+Taking the compliment of the LHS implies the result. This concludes the proof.
+\end{proof}
+
+The above analysis implies the following (with high probability):
+\begin{enumerate}
+    \item After sampling $\sqrt{n}/(2\plog(n))$ epochs, the number of $1$'s still left in the remaining string is at most $(p+\theta)n/2$.
+    \item Each epoch has at most $(p+2\theta)\sqrt{n}\plog(n)$ $1$'s.
+\end{enumerate}
+We state  the above statement precisely below:
+
+\begin{lemma}\label{lem:ageOne}
+    Given the fixed string $x$ of weight $np$, run Algorithm \ref{alg:samp} $\frac{\sqrt{n}}{2\plog(n)}$ times, with inputs $k\in \left[\frac{\sqrt{n}}{2\plog(n)}\right]$. Let $Y$ be the string left after this process. Then with probability at least $1-\poly(n)\gamma$, the following holds:
+    \begin{enumerate}
+        \item $\wt(Y)\in (p\pm \theta)\frac{n}{2}$.
+        \item Each epoch of size $\sqrt{n}\plog(n)$ produced during the runs of Algorithm \ref{alg:samp} captures at most $(p+2\theta)\sqrt{n}\plog(n)$ $1$'s.
+    \end{enumerate}
+\end{lemma}
+
+\section{Ages}
+We define an age as follows:
+
+\begin{definition}[{\bf Age}]
+    For $\ell\in [\log n^{1/4}]$, $\age_{\ell}$ consists of $\frac{\sqrt{n}}{2^{\ell}\plog(n)}$ epochs, where each epoch is of size $\sqrt{n}\plog(n)$. We assume that for each age, we have access to a family of Vadhan samplers, with the following parameters:
+    \[
+    \begin{aligned}
+        &\gamma = 2^{-\plog(n)}, \theta_{\ell}\gets \frac{\theta}{2^{\frac{\ell}{2}}},\\
+        &\brak{\samp_{k_{\ell}}^{\ell}: \brak{0,1}^r\to [\frac{n}{2^{\ell-1}}-k\cdot \sqrt{n}\plog(n)]^{\sqrt{n}\plog(n)}~|~k_{\ell}\in \left[\frac{\sqrt{n}}{2^{\ell}\plog(n)}\right]}
+    \end{aligned}
+    \]
+\end{definition}
+
+We can now prove the following theorem:
+
+\begin{theorem}\label{thm:mostpoints}
+    The following conditions hold with probability at least $1-\poly(n)\gamma$, for all $\ell\in [\log{n^{1/4}}]$, for all $k_{\ell}\in \left[\frac{\sqrt{n}}{2^{\ell}\plog(n)}\right]$:
+    \begin{enumerate}
+        \item $\#1\textup{'s in epoch } k_{\ell} \textup{ in } \age_{\ell}\leq \left(p+2\theta\left(\sum\limits_{j\in [\ell]}\frac{1}{2^{\ell/2}}\right)\right)\sqrt{n}\plog(n)$.
+        \item After running the $\samp_{k_{\ell}}^{\ell}$ for $\ell\in [\log(n^{1/4})]$ and $k_{\ell}\in \left[\frac{\sqrt{n}}{2^{\ell}\plog(n)}\right]$, let the string left be $Z$. Then $Z$ is of length $n^{3/4}$ and $\wt(Z)\leq (p+5\theta)n^{3/4}$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    We use induction. We call the string left after every $\age_{\ell}$ as $W_{\ell}$. For the first age, the proof of Lemma \ref{lem:ageOne}, with the slight modification that we use $\theta\gets \frac{\theta}{\sqrt{2}}$, shows that with probability $1-\poly(n)\gamma$:
+    \begin{enumerate}
+        \item $\wt(W_{1})\leq (p+ \frac{\theta}{\sqrt{2}})\frac{n}{2}$.
+        \item Each epoch in $\age_1$ has at most $(p+\frac{2\theta}{\sqrt{2}})\sqrt{n}\plog(n)$ $1$'s.
+    \end{enumerate}
+    Define the events:
+    \begin{align*}
+E_{\ell}\coloneqq &\brak{\wt(W_{\ell})\leq \left(p+ \theta\left(\sum\limits_{j\in [\ell]}\frac{1}{2^{j/2}}\right)\right)\frac{n}{2^{\ell}}}\\
+&\bigcap \brak{\textup{ Each epoch in } \age_{\ell} \textup{ has at most } \left(p+2\theta \left(\sum\limits_{j\in [\ell]}\frac{1}{2^{j/2}}\right) \right)\sqrt{n}\plog(n) 1\textup{'s}},
+    \end{align*}
+    for all $\ell\in [\log n^{1/4}]$. The induction hypothesis is that, for some $1< \ell^*< \log n^{1/4}$:
+    \[
+    \Pr\left[\bigcap\limits_{j\in [\ell^*]}E_{j}\right]\geq 1- \poly(n)\gamma.
+    \]
+    We use the following notation as a shorthand:
+    \[
+    F\coloneqq \bigcap\limits_{j\in [\ell^*]}E_{j}.
+    \]
+    Let $P_{W_{\ell^*}|F}$ be the distribution of $W_{\ell^*}$ conditioned on $F$. Let $w_{\ell^*}$ be some string in the support of this distribution. Then, we can repeat the proofs of Lemma \ref{lem:onecount} and Corollary \ref{corol:onesperepoch} for the string $w_{\ell^*}$ and for $\age_{\ell^*+1}$, conditioned on $F$, with the following parameters:
+    \[
+    \begin{aligned}
+    &n\gets \frac{n}{2^{\ell^*}}\\
+    & \wt(w_{\ell^*})\coloneq p_{\ell^*}\frac{n}{2^{\ell^*}} \leq \left(p+ \theta\left(\sum\limits_{j\in [\ell^*]}\frac{1}{2^{\ell^*/2}}\right)\right)\frac{n}{2^{\ell^*}}\\
+    & \theta\gets \frac{\theta}{2^{\frac{\ell^*+1}{2}}}\\
+    & \# \textup{epochs}\gets \frac{\sqrt{n}}{2^{\ell^*+1}\plog(n)}.
+    \end{aligned}
+    \]
+    This tells us:
+    \begin{align*}
+        & \Pr\left[\bigwedge\limits_{k(\ell^*+1)\in \left[\frac{\sqrt{n}}{2^{\ell^*+1}\plog(n)}\right]} Q_{k(\ell^*+1)}\leq \left(p_{\ell^*}+ \frac{\theta}{2^{\frac{\ell^*+1}{2}}}\right)~|~w_{\ell^*}, F\right]\geq 1-\poly(n)\gamma\\
+        & \Pr\left[\textup{every epoch in }\age_{\ell^*+1} \textup{ has }\leq \left(p_{\ell^*}+\frac{2\theta}{2^{\frac{\ell^*+1}{2}}}\right)\sqrt{n}\plog(n) 1\textup{'s}~|~w_{\ell^*}, F\right]\geq 1-\poly(n)\gamma.
+    \end{align*}
+    It is easy to see that the above bounds hold when $p_{\ell^*}$ is replaced with the upper bound $p+ \theta\left(\sum\limits_{j\in [\ell^*]}\frac{1}{2^{\ell^*/2}}\right)$. Further, the upper bounds still hold after the expressions are averaged over the choice of $w_{\ell^*}\in\textup{supp}\left(P_{W_{\ell^*}|F}\right)$. Then, by a union bound, it holds that:
+    \[
+    \Pr\left[E_{\ell^*+1}~|~F\right]\geq 1-\poly(n)\gamma.
+    \]
+    Then, by the induction hypothesis, it holds that:
+    \[
+    \Pr\left[\bigcap\limits_{j\in [\ell^*+1]}E_{j}\right] \geq 1-\poly(n)\gamma.
+    \]
+    Since we repeat this procedure only $[\log n^{1/4}]$ times, it then holds that:
+    \[
+    \Pr\left[\bigcap\limits_{j\in [\log n^{1/4}]}E_j\right]\geq 1-\poly(n)\gamma.
+    \]
+    This implies the claim. In particular, it implies that with high probability,
+    \[
+    \begin{aligned}
+    \wt(W_{\log n^{1/4}}) &\leq \left(p+\theta\left(\sum\limits_{j\in [\log n^{1/4}]}\frac{1}{2^{j/2}}\right)\right)n^{3/4}\\
+    & < (p+5\theta)n^{3/4}.
+    \end{aligned}
+    \]
+    This concludes the proof.
+\end{proof}
+For the sake of brevity, we will refer to the event analysed in Theorem \ref{thm:mostpoints} as $E_{ages}$.
+\section{The Last $n^{3/4}$ Points}
+Suppose we are in the high probability space implied by Theorem \ref{thm:mostpoints}, i.e. the space conditioned on the event $E_{ages}$. We now run a new sampler on the remaining string $Z$ using the following parameters:
+\begin{align*}
+    &\abs{\textup{epoch}}\gets \sqrt{n}\plog(n)\\
+    &\# \textup{epochs} \gets (n^{1/4}-1)/\plog(n)\\
+    & \gamma \gets 2^{-\plog(n)}\\
+    &\theta \gets \frac{\theta}{n^{1/4}}.
+\end{align*}
+For this age, we use the notation $\age_{last}$ and $k_{last}\in [n^{1/4}-1]$ to refer to its epochs. Then, using similar techniques as in the preceding proofs, we see that the following holds:
+\[
+    \Pr\left[\bigwedge\limits_{k_{last}\in [n^{1/4}-1]}\brak{Q_{k_{last}} \in \left(Q_{k_{last}-1}\pm \frac{\theta}{n^{1/4}}\cdot\frac{\sqrt{n}\plog(n)}{n^{3/4}-k_{last}\cdot \sqrt{n}\plog(n)}\right)}~|~E_{ages}\right]\geq 1-\poly(n)\gamma.
+\]
+Then, in the space conditioned on $E_{ages}$ and the event in the above probability expression, it holds that for all $k_{last}\in [n^{1/4}-1]$:
+\begin{align*}
+    Q_{k_{last}} &\in \left(p+5\theta\pm \frac{\theta}{n^{1/4}}\cdot\frac{(n^{1/4}-1)\sqrt{n}}{n^{3/4}-(n^{1/4}-1)\cdot \sqrt{n}}\right)\\
+&\subseteq (p+4\theta, p+6\theta).
+\end{align*}
+Further, using arguments similar to those used in the proof of Corollary \ref{corol:onesperepoch}, one can show that each epoch has at most $(p+6\theta+\frac{\theta}{n^{1/4}})\sqrt{n}\plog(n)\leq (p+7\theta)\sqrt{n}\plog(n)$ $1$'s with probability $1-\poly(n)\gamma$. Then, using standard the total probability of these events along with $E_{test}$ is $1-\poly(n)\gamma$.
+
+\red{Section 4 seems unnecessary, simply because it requires $n^{3/4}\plog(n)$ randomness so we might as well leave it alone now and hit it with a random permutation later in the next phase when we mix things in each epoch.}
+
+\section{Randomness Used}
+
+\begin{lemma}\label{lem:randomness}
+    The total randomness used in the sampling procedure is
+\end{lemma}
+
+\begin{proof}
+    Our main tool for counting the total number of random bits used will be Fact \ref{fact:sampler}. First, note that for any epoch, we always use $\sqrt{n}\plog(n)$ samples, which is above the required minimum number of samples, for all values of the errors we use. Therefore, Fact \ref{fact:sampler} is applicable (\red{check the $\mu$ and $\theta$ values once, especially edge cases}). In $\age_{\ell}$ for any $\ell\in [\log n^{1/4}]$, the total number of epochs is $\frac{\sqrt{n}}{2^{\ell}\plog(n)}$ with error $\frac{\theta}{2^{\ell/2}}$. In any epoch in $\age_{\ell}$, the amount of randomness necessary to run $\samp_{k_{\ell}}^{\ell}$ is at most:
+    \[
+    r_{k_{\ell}}^{\ell}\coloneqq \plog(n)\cdot \frac{2^{\ell}}{\theta^2}.
+    \]
+    Therefore, the total number of random bits used in $\age_{\ell}$ is at most:
+    \[
+    \frac{\sqrt{n}\plog(n)}{\theta^2}.
+    \]
+    For the first $\log n^{1/4}$ ages, the total number of random bits necessary are $\sqrt{n}\plog(n)$. For the last age $\age_{last}$, there are $n^{1/4}-1$ epochs, with each epoch being $\sqrt{n}\plog(n)$ long, and the error parameter used to run the sampler being $\theta/n^{1/4}$. Therefore, the total number of random bits used in the last age in at most:
+    \[
+    n^{1/4}\cdot \sqrt{n}\plog(n)\leq n^{3/4}\plog (n).
+    \]
+\end{proof}
+
+\end{document}

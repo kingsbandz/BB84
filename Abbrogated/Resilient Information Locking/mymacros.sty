@@ -1,0 +1,51 @@
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+\RequirePackage{amssymb}
+\RequirePackage{amsfonts}
+\RequirePackage{mathtools}
+\RequirePackage{braket}
+\RequirePackage{accents}
+\RequirePackage{hyperref}
+\RequirePackage{times}
+\RequirePackage{xcolor}
+\RequirePackage[capitalize,nameinlink]{cleveref}
+\renewcommand{\eqref}[1]{\hyperref[#1]{(\ref*{#1})}}
+\RequirePackage{soul}
+\RequirePackage[margin=.7in]{geometry}
+\newcommand{\sub}[1]{\textsubscript{#1}}
+\setlength{\topmargin}{-1in}
+%%%% Theorem Environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+%\numberwithin{theorem}{section}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{subclaim}[theorem]{Subclaim}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{question}{Question}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newcounter{example}[section]
+\newenvironment{example}[1][]{\refstepcounter{example}\par\medskip
+   \noindent \textbf{Example~\theexample. #1} \rmfamily}{\medskip}
+
+%commands
+\renewcommand{\epsilon}{\varepsilon}
+\newcommand{\eps}{\epsilon}
+\newcommand{\brak}[1]{\left\{ #1 \right\}}
+\newcommand{\norm}[1]{\left \lVert #1 \right \rVert}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclareMathOperator*{\Otimes}{\text{\raisebox{0.25ex}{\scalebox{0.8}{$\bigotimes$}}}}
+\newcommand{\ketbra}[1]{\ket{#1}\bra{#1}}
+\newcommand{\red}[1]{\color{red}#1\color{black}}
+\newcommand{\op}{\textup{op}}
+\newcommand{\E}{\mathop{\mathbb{E}}}
+\newcommand{\gol}[1]{{\accentset{\circ}{#1}}}
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\one}{\leavevmode\hbox{\small1\kern-3.8pt\normalsize1}}

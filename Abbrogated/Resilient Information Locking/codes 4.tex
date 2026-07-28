@@ -1,0 +1,922 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}[theorem]{Assumption}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+\newcommand{\perm}{\mathbf{perm}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\epsout}{\varepsilon_{\textup{out}}}
+\newcommand{\delout}{\delta_{\textup{out}}}
+
+
+\begin{document}
+\section{Forney Style Codes}
+\subsection{The Expurgation Issue}
+ We will denote these codes as $[c_n, c_k]_2$ codes.
+\begin{lemma}[Expurgation Lemma]
+\label{lem:expurgation}
+    Suppose we are given some communication channel $\mathcal{N}$ and a $[c_n, c_k]$ code with  encoder and decoder $\enc, \dec$ with the promise that:
+    \[
+    \frac{1}{2^{c_k}}\sum\limits_{m\in\brak{0,1}^{c_k}} \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right] \leq \eps.
+    \]
+    Then, there exists a subset $\good\subseteq \brak{0,1}^{c_k}$ such that
+    \[
+    \abs{\good}\geq \left(1-\sqrt{\eps}\right) 2^{c_k},
+    \]
+    and for all $m\in \good$ it holds that:
+    \[
+    \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right]\leq \sqrt{\eps}.
+    \]
+\end{lemma}
+\begin{proof}
+    The proof follows from a simple application of Markov's inequality. This concludes the proof.
+\end{proof}
+
+Suppose we are given a linear $[c_n, c_k]$ code with the promise that the average decoding error is at most $\eps$, with respect to some fixed communication channel. We can then use Lemma \ref{lem:expurgation} to throw away $1-\sqrt{\eps}$ of the messages in the message space of the code to get worst case guarantees. However, this expurgated code is no longer linear. The following observation is useful. For the purposes of the following lemma, we will refer to this code as $C'$ and the original code as $C$. We rename the set $\good$ as $\good(C)$.
+
+\begin{definition}[Expurgated Code]\label{def:expurgatedCode}
+Given a linear code $[c_n, c_k]$ and a channel $\mathcal{N}$ such that 
+\[
+\frac{1}{2^{c_k}}\sum\limits_{m\in\brak{0,1}^{c_k}} \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right] \leq \eps,
+\]
+let $C'$ be the expurgated code such that, for all $m\in \good(C)$ (as defined in Lemma \ref{lem:expurgation}), it holds that:
+\[
+    \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right]\leq \sqrt{\eps}.
+    \]
+\end{definition}
+\begin{lemma}
+    Given $C$ and $C'$ as in Definition \ref{def:expurgatedCode},  there exists a subset $\brak{0, x_1, x_2, \ldots, x_{\ell}}\subseteq \brak{0,1}^{c_k}$, such that for all $m\in \good(C')$, there exists an $x\in \brak{0, x_1, x_2, \ldots, x_{\ell}}$, where $\ell> 2c_k$, such that:
+    \[
+    m\oplus x\in \good(C').
+    \]
+\end{lemma}
+\begin{proof}
+    Suppose $m\in \good(C')$. Then trivially,
+    \[
+    m\oplus 0 \in \good(C').
+    \]
+    Then let us assume that $m\notin \good(C')$. Let $\brak{X_1, X_2, \ldots, X_{\ell}}$ be a set such where each $X$ is chosen randomly iid from $\brak{0,1}^{c_k}$. For some fixed $i\in [\ell]$, it holds that:
+    \[
+    \Pr\left[m\oplus X_i\notin \good(C')\right]\leq \sqrt{\eps},
+    \]
+    since $m\oplus X_i$ is a random string and the conclusions of Lemma \ref{lem:expurgation}. Then, since each $X_i$ is chosen iid, it holds that:
+    \[
+    \Pr\left[\forall i \in [\ell], m\oplus X_i\notin \good(C')\right]\leq \eps^{\ell/2}.
+    \]
+    Then, taking a union bound, it holds that:
+    \[
+    \Pr\left[\exists m\in \brak{0,1}^{c_k} \textup{ s.t. }\forall i \in [\ell], m\oplus X_i\notin \good(C') \right] \leq 2^{c_k}\eps^{\ell/2}.
+    \]
+    Therefore, assuming $\eps<1/2$, as long as $\ell/2>c_k$, the conclusion holds. This completes the proof.
+\end{proof}
+\subsection{Concentration Bounds}
+\begin{definition}
+    Given any random variables $A, Z_1, Z_2, \ldots, Z_n$, the following is a martingale with respect to $Z_1, Z_2, \ldots Z_n$:
+    \[
+    X_t\coloneqq \E\left[A~|~Z_1 Z_2\ldots Z_t\right].
+    \]
+\end{definition}
+
+\begin{fact}[{\bf Azuma-Hoeffding}]
+    Let $(X_t)$ be a martingale with respect to some filtration. Then, if for all $t\in [n]$ it holds that $\abs{X_t-X_{t+1}}\leq c_t$:
+    \[
+    \Pr\left[\abs{X_n-X_0}\geq \lambda\right] \leq \exp\left(-\frac{\lambda^2}{2\sum\limits_{t=1}^n c_t^2}\right).
+    \]
+\end{fact}
+
+Let us imagine a situation where $n/c_n$ codewords from the $[c_k, c_n]$ code are concatenated. For this code, one can imagine that a message is a concatenated string $\bb{m}_1 \bb{m}_2 \ldots \bb{m}_{n/c_n}$, where each $\bb{m}_i, i\in [n/c_n]$ is from $\brak{0,1}^{c_k}$. Let us fix some string of fixed weight, say $\delta n$, and call it $\mathsf{string}\in \brak{0,1}^n$. Let $\sigma\xleftarrow{R} S_n$ be a random permutation sampled from $S_n$.
+\begin{assumption}\label{assumption:expectation}
+    Consider the substring $\sigma(\mathsf{string})\big\lvert_{i}$ for $i\in [n/c_n]$. We assume that the $[c_k, c_n]$ code is such that it has the property that, for all $\bb{m}_i\in \good(C')$ and for all $i\in [n/c_n]$, it holds that:
+    \[
+    \Pr\left[\bb{m}_i\neq \dec\left(\enc(\bb{m}_i)\oplus \sigma(\mathsf{string})\big\lvert_i\right)\right]\leq \sqrt{\eps}.
+    \]
+\end{assumption}
+\begin{definition}
+    For the fixed message $\bb{m}_1 \bb{m}_2 \ldots \bb{m}_{n/c_n}$ where each message belongs to $\good(C')$, and fixed $\mathsf{string}\in \brak{0,1}^{n}$ we define 
+    \[
+    I_i\coloneqq \one\brak{\bb{m}_i\neq \dec\left(\enc(\bb{m}_i)\oplus \sigma(\mathsf{string})\big\lvert_i\right)},
+    \]
+    where $\sigma\xleftarrow{R}S_n$, where $i\in [n/c_n]$.
+\end{definition}
+Then, Assumption \ref{assumption:expectation} implies that:
+\[
+\E\left[\sum\limits_{i\in [n/c_n]}I_i\right] \leq \sqrt{\eps}n/c_n.
+\]
+\begin{definition} We define the Doob martingale, for $t\in [n]$ :
+\[
+X_t \coloneqq \E\left[\sum\limits_{i\in \left[n/c_n\right]} I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t)\right].
+\]
+\end{definition}
+
+\begin{claim}\label{claim:boundeddifference}
+    It holds that
+    \[
+    \abs{X_t-X_{t+1}}\leq 2.
+    \]
+\end{claim}
+\begin{proof}
+    Let us fix $\sigma(1) \sigma(2) \ldots \sigma(t)$. Then by definition:
+    \begin{align*}
+        X_{t} (\sigma(1), \sigma(2), \ldots \sigma(t)) &= \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t)\right] \\
+        &= \sum\limits_{\sigma(t+1)\ldots \sigma(n)} \Pr\left[\sigma(t+1)\ldots \sigma(n)~|~\sigma(1)\ldots \sigma(t)\right]\cdot \sum\limits_{i} I_i (\sigma, \mathsf{string}) \\
+        &= \sum\limits_{\sigma(t+1)} \Pr\left[\sigma(t+1)~|~\sigma(1)\ldots \sigma(t)\right] \\ &~\left(\sum\limits_{\sigma(t+2)\ldots \sigma(n)} \Pr\left[\sigma(t+2)\ldots \sigma(n)~|~\sigma(1)\ldots \sigma(t)\sigma(t+1)\right]\cdot \sum\limits_{i} I_i (\sigma, \mathsf{string})\right)\\
+        &= \sum\limits_{\sigma(t+1)} \Pr\left[\sigma(t+1)~|~\sigma(1)\ldots \sigma(t)\right] \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t),\sigma(t+1)\right] \\
+        &= \sum\limits_{\sigma(t+1)}\frac{1}{n-t} \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t),\sigma(t+1)\right] \\
+        &= \sum\limits_{\sigma(t+1)}\frac{1}{n-t}X_{t+1}(\sigma(1)\ldots \sigma(t+1)).
+    \end{align*}
+    Suppose after fixing $\sigma(1)\ldots \sigma(t)$, the set of indices which haven't been occupied yet are $S\subseteq [n]$. Suppose $\sigma(t+1)=s$. Then it holds that:
+    \begin{align*}
+        X_t-X_{t+1} &= \sum\limits_{s'\in S}\frac{1}{n-t}\left(X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')-X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s)\right).
+    \end{align*}
+    Define two permutations $\tau$ and $\tau'$ to be brothers if:
+    \begin{enumerate}
+        \item Both $\tau$ and $\tau'$ agree with $\sigma(1)\ldots \sigma(t)$.
+        \item Let $\tau(t+1)=s$ and $\tau(t')=s'$. Then $\tau'(t+1)=s'$ and $\tau'(t')=s$.
+        \item $\tau$ and $\tau'$ agree on $S\setminus \brak{t, t'}$.
+    \end{enumerate}
+    Recall that by definition:
+    \[
+    X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s)= \sum\limits_{\tau} \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)=s\right]\cdot \sum\limits_{i}I_i(\tau, \mathsf{string}).
+    \]
+    For every $\tau$ in the above expression, there exists a \emph{unique} corresponding brother $\tau'$ in the analogous expansion of $X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')$ for a fixed $s'$. It is also not hard to see that (since the permutations are sampled from the uniform distribution on $S_n$):
+    \[
+    \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)\right]=\Pr\left[\tau'~|~\sigma(1)\ldots \sigma(t+1)\right].
+    \]
+    Therefore, for fixed $s$ and $s'$,
+    \[\begin{aligned}
+    &X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')-X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s) \\
+    =~& \sum\limits_{\tau} \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)=s\right]\cdot \left(\sum\limits_{i}I_i(\tau, \mathsf{string})-\sum\limits_{i}I_i(\tau', \mathsf{string})\right).
+    \end{aligned}
+    \]
+Now, since $\tau$ and $\tau'$ are brothers, the count $\sum\limits_{i}I_i(\tau, \mathsf{string})$ can differ from the corresponding count with $tau'$ by at most $2$. Therefore, this implies that:
+\begin{align*}
+    \abs{X_t-X_{t+1}} &\leq \sum\limits_{s'\in S}\frac{2}{n-t}\\
+    &=2,
+\end{align*}
+where the last equality is due to the fact that $\abs{S}=n-t$. Note that this result is true for any arbitrary fixing $\sigma(1), \sigma(2)\ldots \sigma(t)$. Therefore it holds that \[
+\abs{X_t-X_{t+1}}\leq 2
+\]
+is true always. This concludes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:concbounds}
+    For a fixed $\mathsf{string}\in \brak{0,1}^n$, it holds that
+    \[
+    \Pr\left[\sum\limits_{i\in \left[n/c_n\right]}I_i\geq 2 \sqrt{\eps}n/c_n\right]\leq \exp\left(-\frac{\eps^2 n}{8c_n^2}\right).
+    \]
+\end{lemma}
+
+\begin{proof}
+    First note that, as observed previously:
+    \[
+    \E\left[\sum\limits_{i}I_i\right]\leq \sqrt{\eps}n/c_n.
+    \]
+    Also note that, given the Doob martingale $X_t= \E\left[\sum\limits_{i}I_i~|~\sigma(1)\ldots \sigma(t)\right]$:
+    \[
+    \begin{aligned}
+    X_n &= \E\left[\sum\limits_{i}I_i~|~\sigma(1)\ldots \sigma(n)\right] \\
+    &= \sum\limits_{i}I_i.
+    \end{aligned}
+    \]
+    This is due to the fact that $\sum\limits_{i}I_i$ is determined once $\sigma$ is fixed (and $\mathsf{string}$ is given), Then, by the Azuma-Hoeffding inequality we get:
+    \begin{align*}
+        \Pr\left[\sum\limits_{i\in \left[n/c_n\right]}I_i\geq 2 \sqrt{\eps}n/c_n\right] &\leq \Pr\left[\sum\limits_{i\in \left[n/c_n\right]}I_i\geq  \sqrt{\eps}n/c_n+\E\left[\sum\limits_{i}I_i\right]\right] \\
+        &= \Pr\left[\sum\limits_{i\in \left[n/c_n\right]}I_i\geq  \sqrt{\eps}n/c_n+X_0\right] \\
+        &\leq \exp\left(-\frac{\eps n^2}{c_n^2 8 n}\right)\\
+        &= \exp\left(-\frac{\eps^2 n}{8c_n^2}\right),
+    \end{align*}
+    where we set $\lambda= \sqrt{\eps}n/c_n$ and we have used Claim \ref{claim:boundeddifference} to bound the sum of differences:
+    \begin{align*}
+        \sum\limits_{t\in [n]}c_t^2 &= \sum\limits_{t\in [n]} \abs{X_t-X_{t+1}}^2 \\
+        &\leq 4n.
+    \end{align*}
+    This concludes the proof.
+\end{proof}
+\subsection{Inner code}\label{sec:innercode}
+Let us first fix a string of weight $\delta n$, and as before call it $\mathsf{string}\in \brak{0,1}^n$. Let $\sigma\xleftarrow{R}S_n$ be a random permutation of $[n]$. We will design a code $[c_k, c_n]_2$. Fix a block $i\in [n/c_n]$ of size $c_n$ and consider the sub-string $\sigma(\mathsf{string})\big\lvert_{i}$ which is the restriction of $\sigma(\mathsf{string})$ to the $i$th block. 
+
+\begin{definition}
+    We will use \[\mathbf{e}\coloneqq \sigma(\mathsf{string})\big\lvert_i\] to denote the error pattern (on the $i$th block), where $\mathsf{string}\in \brak{0,1}^n$ is a string of weight $\delta n$ and $\sigma\xleftarrow{R} S_n$ is a random permutation on $[n]$. We denote the distribution of error patterns, as a function of the weight of $\mathsf{string}$, as $\perm(\delta)$.
+\end{definition}
+
+Note that our notation seems to suggest that $\perm(\delta)$ is  invariant with respect to the choice of $\mathsf{string}$ itself, and only depends on the weight of the string. This is indeed true, as we show in the following lemma:
+\begin{lemma}\label{lem:perminvariant}
+    The distribution $\perm(\delta)$ is invariant with respect to the choice of strings $\mathsf{string}\in \brak{0,1}^n$ of the same weight. on which the random permutation acts.
+\end{lemma}
+\begin{proof}
+ Let us assume the contrary. Then let $\mathsf{string}_1$ and $\mathsf{string}_2$ be two strings of the same weight. Let these two strings correspond to two different distributions $\perm_1$ and $\perm_2$. However, there exists some permutation $\sigma\in S_n$ such that \[\mathsf{string}_1=\sigma(\mathsf{string}_2).\] Note also, that $\perm_1$ and $\perm_2$ are push forward measures on the space of error vectors of the normalised counting measure on $S_n$. This implies that, for any event (collection of error vectors ) $E$ in the support of $\perm_1$, there exists a set of permutations in $2^{S_n}$, say $T_1$, such that 
+    \[\tau\in T_1 \iff \tau(\mathsf{string}_1)\big\lvert_{i}\in E.\]
+   However,  note that $E$ is also an event in the support of $\perm_2$. Therefore, there exists a subset $T_2\subseteq S_n$ such that:
+   \[
+   \tau'\in T_2 \iff \tau'(\mathsf{string}_2)\big\lvert_{i}\in E.
+   \]
+   We will show that 
+   \[
+   \abs{T_1}=\abs{T_2}.
+   \]
+    To see this, note that for all $\tau\in T_1$, $\tau\circ \sigma\in T_2$. Since $(\cdot)\circ \sigma$ is a one-one onto map, this implies that $\abs{T_1}\leq \abs{T_2}$. One can then use a similar argument to show that $\abs{T_2}\leq \abs{T_1}$ using $\sigma^{-1}$ and $\tau'$. This immediately implies that $\abs{T_1}=\abs{T_2}$. To finish the argument, note that:
+    \[
+    \begin{aligned}
+    &\Pr\limits_{\perm_1}\left[E_1\right] \\ &= \Pr_{\#}\left[T_1\right] \\
+    &= \Pr_{\#}\left[T_2\right] \\
+    &= \Pr\limits_{\perm_2}\left[E_1\right].
+    \end{aligned}
+    \]
+\end{proof}
+\begin{corollary}\label{cor:perminvariant}
+Given the setting of Lemma \ref{lem:perminvariant}, and an event $E$ in the support of $\perm(\delta)$, it holds that the conditional distribution $\perm(\delta)|E$ is invariant with respect to the choice of $\mathsf{string}$.
+\end{corollary}
+\begin{proof}
+    Let $F$ be an event in the support of $\perm(\delta)$. Then, $F\cap E$ is also an event in the support of this distribution, and its probability is invariant to the choice of $\mathsf{string}$, by Lemma \ref{lem:perminvariant}. Then,
+    \begin{align*}
+        \Pr\limits_{\perm(\delta)|E}\left[F~|~E\right] &= \frac{\Pr\limits_{\perm(\delta)}\left[F\cap E\right]}{\Pr\limits_{\perm(\delta)}\left[E\right]}.
+    \end{align*}
+    Since both the numerator and the denominator are invariant under the choice of $\mathsf{string}$, so is the entire expression. This concludes the proof.
+\end{proof}
+\begin{definition}
+    Define $W(i,j)\in \brak{0,1}$ to be the $j$th entry in the $i$th block. 
+\end{definition}
+\begin{observation}
+It holds that 
+\[
+\E\left[\sum\limits_{j\in [c_n]}W(i,j)\right]=\delta c_n.
+\]
+\end{observation}
+\begin{claim}\label{claim:concofhypergeom}
+    It holds that
+    \[
+    \Pr\left[\sum\limits_{j\in [c_n]}W(i,j)\geq (\delta+\epsbin)c_n\right]\leq \exp(-2\epsbin^2c_n).
+    \]
+\end{claim}
+\begin{proof}
+    \red{See Matthew Skala (arxiv) for concentration of hypergeometric random variables.}
+\end{proof}
+Consider a random $[c_k, c_n]_2$ linear code, that is a random binary $c_k \times c_n$ generator matrix.  We will show that with  high probability, this random code can decode from the distribution of errors on the $i$th block induced by the random permutation. To see this, we will repeat the analysis of Guruswami, Rudra and Sudan (\red{cite Essential Coding theory}). For our analysis we will always use a maximum likelihood decoder, i.e. if the received word is $\mathbf{y}$, then the decoder will output the nearest codeword. Then, consider the following:
+\begin{lemma}\label{lem:innercodeonavg}
+    There exists a linear code $[c_k, c_n]_2$ such that:
+    \[
+\frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm(\delta)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right] \leq \eps
+\]
+where $\eps$ can be chosen to be an arbitrarily small constant, as long as the rate of the code $r_{in}$ obeys the following relation:
+\[
+r_{in}< 1-H(\delta+\epsbin),
+\]
+where:
+\[
+\epsbin= \frac{1}{\sqrt{2c_n}}\left(\log \frac{2}{\eps}\right)^{1/2}.
+\]
+\end{lemma}
+\begin{proof}
+For a fixed message $\mathbf{m}\in \brak{0,1}^{c_k}$, a fixed encoding $\mathsf{Enc}(\bb{m})\in \brak{0,1}^{c_n}$ (i.e. for a fixed setting of the generator matrix $G_{in}$ of the code) and received word $\bb{y}=\mathsf{Enc}(m)+\bb{e}$:
+\[
+\begin{aligned}
+    \Pr\limits_{\bb{e}\gets \perm(\delta)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] &= \sum\limits_{\bb{y}\notin B\left(\mathsf{Enc}(\bb{m}), (\delta+\epsbin)c_n\right)}\Pr\left[\bb{y}~|~G_{in}\right]\cdot \one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}}} \\
+    &+ \sum\limits_{\bb{y}\in B\left(\mathsf{Enc}(\bb{m}), (\delta+\epsbin)c_n\right)}\Pr\left[\bb{y}~|~G_{in}\right]\cdot \one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}}}
+\end{aligned}
+\]
+The first term in the RHS can be upper bounded as follows:
+\[
+\begin{aligned}
+    \sum\limits_{\bb{y}\notin B\left(\mathsf{Enc}(\bb{m}), (\delta+\epsbin)c_n\right)}\Pr\left[\bb{y}~|~G_{in}\right]\cdot \one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}}} &\leq \sum\limits_{\bb{y}\notin B\left(\mathsf{Enc}(\bb{m}), (\delta+\epsbin)c_n\right)}\Pr\left[\bb{y}~|~G_{in}\right]\cdot \\
+    &= \Pr\left[\bb{wt}\left(\bb{e}\right)> (\delta+\epsbin  )c_n\right]\\
+    &\overset{(a)}{\leq} \exp(-2\epsbin^2c_n),
+\end{aligned}
+\]
+where $(a)$ is due to Claim \ref{claim:concofhypergeom}, and the fact that the distributions of $G_{in}$ and $\bb{e}$ are independent. To simplify the second term, note that we can rewrite it as (again using the independence of $G_{in}$ and $\bb{e}$):
+\[
+\begin{aligned}
+    &\sum\limits_{\bb{y}\in B\left(\mathsf{Enc}(\bb{m}), (\delta+\epsbin)c_n\right)}\Pr\left[\bb{y}~|~G_{in}\right]\cdot \one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}}}\\
+    =& \sum\limits_{ \bb{wt}(\bb{e})\leq (\delta+\epsbin)c_n}\Pr\left[\bb{e}\right]\cdot \one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}~|~\bb{e}}},
+\end{aligned}
+\]
+where we use the shorthand $\brak{\cdot ~|~\bb{e}}$ to denote that the error pattern $\bb{e}$ is fixed in the description of that event. Now, for a fixed setting of $\bb{e}$ such that $\bb{wt}(\bb{e})\in (\delta+\epsbin)c_n$, we will analyse the term $\E\limits_{G_{in}}\left[\one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}~|~\bb{e}}}\right]$. To that end, note that:
+\[
+\begin{aligned}
+    &\E\limits_{G_{in}}\left[\one_{\brak{\mathsf{Dec}(\bb{y})\neq \bb{m}~|~\bb{e}}}\right] \\
+    &\leq  \Pr\left[\exists \bb{m'}\neq \bb{m}\in \brak{0,1}^{c_n} \textup{ s.t. } D_H(\bb{m'}G_{in}, \bb{m}G_{in}+\bb{e})\leq (\delta+\epsbin)c_n~|~\bb{e}\right]\\
+    &\leq \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H(\bb{m'}G_{in}, \bb{m}G_{in}+\bb{e})\leq  (\delta+\epsbin)c_n~|~\bb{e}\right]\\
+    &< 2^{r_{in}c_n}\cdot 2^{-c_n(1-H(\delta+\epsbin))}.
+\end{aligned}
+\]
+This argument, along with a further expectation over the choice of message $\bb{m}\xleftarrow{R} \brak{0,1}^{c_k}$, shows that a good $[c_k, c_n]_2$ code exists with the property that:
+\[
+\label{eq:decerror}
+\E\limits_{\bb{m}, G_{in}}\left[\Pr\limits_{\bb{e}\gets \perm}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right]\right] \leq  \exp(-2\epsbin^2c_n)+\exp(-c_n(1-H(\delta+\epsbin)-r_{in})). \tag{dec\_error}
+\]
+Therefore, for large enough $c_n$, we bound the RHS by any arbitrary constant $\eps$, and also show that ther exists a $G_{in}$ such that:
+\[
+\frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \eps.
+\]
+\end{proof}
+\begin{observation}\label{obs:Markovmessage}
+This again immediately  implies that there exists a subset $\good\subseteq \brak{0,1}^{c_k}$ such that 
+\[
+\abs{\good}\geq \left(1-\sqrt{\eps}\right)\cdot 2^{c_k},
+\]
+and for all $\bb{m}\in \good$ it holds that:
+\[
+\Pr\limits_{\bb{e}\gets \perm}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \sqrt{\eps}.
+\]    
+\end{observation}
+
+
+
+\begin{claim}\label{claim:markovperblock}
+    The code $[c_k, c_n]_2$ has the property that for all $\bb{m}\in \good$,
+    \[
+    \Pr\limits_{\bb{e}\gets \perm(p)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq O(\sqrt{\eps}),
+    \]
+    where the distribution $\perm(p)$ is induced by the action of a random permutation on a string of weight $pn$, for any $p\in [0,\delta]$.
+\end{claim}
+\begin{proof}
+    % First fix a message $\bb{m}\in \good$. Then note that:
+    % \[
+    % \Pr\limits_{\perm(p)}\left[\bb{wt}(\bb{e})>(p+\epsbin)c_n\right]\leq \exp(-2\epsbin^2c_n)
+    % \]
+    % where we have omitted the conditioning on $G_{in}$ for the sake of easing the notation. We also define:
+    % \[
+    % \mathcal{E}\coloneqq \brak{\bb{wt}(\bb{e})>(p+\epsbin)c_n}.
+    % \]
+    For the sake of argument, let us fix two strings, $\mathsf{string}_1$ and $\mathsf{string}_2$, such that:
+    \[
+    \begin{aligned}
+        &\mathsf{string}_1\preceq \mathsf{string}_2 \\
+        & \bb{wt}(\mathsf{string}_1)=pn\\
+        &\bb{wt}(\mathsf{string}_2)=\delta n.
+    \end{aligned}
+    \]
+    Let $\perm(p)$ and $\perm(\delta)$ be induced by the action of the random permutations on $\mathsf{string}_1$ and $\mathsf{string}_2$ respectively. Of course, as argued before, these distributions do not depend on the strings themselves. However, the set of permutations corresponding to the events under these distributions do depend on the strings. Since we will argue with respect to the normalized counting measure on $S_n$, we need to fix the strings for concreteness. 
+
+    % To that end, let $E(p, \mathsf{string}_1)$ be the set of permutations in $S_n$ which correspond to $\mathcal{E}$ under the $\perm(p)$ distribution induced from $\mathsf{string}_1$.  Note that by our previous concentration bound at the beginning of the proof that $E(p, \mathsf{string}_1)$ contains at least $1-\exp(-2\epsbin^2c_n)$ fraction of all permutations in $S_n$.   
+    
+    \noindent Note that, by Claim \ref{claim:mldmonotone}, it holds that for all $\sigma\in S_n$:
+   \[
+   \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) \leq \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2)).
+   \]
+    That is, if the LHS is $1$, then the RHS must also be $1$. Now, consider the expression:
+   \[
+   \begin{aligned}
+       &\frac{1}{\abs{S_n}}\sum\limits_{\sigma\in E} \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1))\\
+       \leq &\frac{1}{\abs{S_n}}\sum\limits_{\sigma\in E} \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2)) 
+       % \\ = & \frac{\abs{S_n}}{\abs{E}}\cdot \frac{1}{\abs{S_n}}\sum\limits_{\sigma\in E}\one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))\\
+       % \leq & \frac{\abs{S_n}}{\abs{E}}\cdot  \frac{1}{\abs{S_n}}\sum\limits_{\sigma\in S_n}\one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))
+   \end{aligned}
+   \]
+   Now note that the expression
+   \[
+   \frac{1}{\abs{S_n}}\sum\limits_{\sigma\in E_2}\one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))
+   \]
+   is exactly the probability:
+   \[
+   \Pr\limits_{\bb{e}\gets \perm(\delta)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right] \leq \sqrt{\eps}.
+   \]
+   where we have used Lemma \ref{lem:perminvariant}.  
+   
+   % The fraction $\frac{\abs{S_n}}{\abs{E}}$ is at most $2$, since $E$ is a high probability event. Again, we can use the arguments in the proof of Corollary \ref{cor:perminvariant} to see that:
+   % \[
+   % \begin{aligned}
+   % \Pr\limits_{\bb{e}\gets \perm(p)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~\mathcal{E}\right] &= \Pr\limits_{\#}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\neq \bb{m}~|~E\right] \\
+   % &= \frac{1}{\abs{E}}\sum\limits_{\sigma\in E} \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)).
+   % \end{aligned}
+   % \]
+  \noindent Finally, using the fact that that $\bb{m}\in \good$ we see that:
+   \[
+   \begin{aligned}
+       &\Pr\limits_{\bb{e}\gets \perm(p)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right] \\
+       = &  \frac{1}{\abs{S_n}}\sum\limits_{\sigma\in E} \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1))\\
+       \leq & \Pr\limits_{\bb{e}\gets \perm(\delta)}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right] \\
+       \leq & \sqrt{\eps}.
+   \end{aligned}
+   \]
+   This concludes the proof.
+\end{proof}
+\subsection{Outer Code}
+We will choose the outer code to be a binary code or rate $1-\epsout$, which is on the Zyablov bound. Although this code is binary code, we will  view it as a code on the alphabet $\mathbb{F}_{2^{c_k}}$, where recall $c_k$ is the dimension of the inner code.
+\begin{observation}
+    Note that the folding operation does not change the rate of the code. To see this, suppose that the outer code is specified by $[N, K]_2$. The folded version of this code, will be specified by $[N/2^{c_k}, K/2^{c_k}]_{\mathbb{F}_{2^{c_k}}}$, and the generator matrix can be then thought of as being comprised of $K/2^{c_k}\times K/2^{c_k}$ blocks, each block representing a symbol in $F_{2^{c_k}}$, its action being that of multiplication over this field. The full generator matrix is then $K/2^{c_k}\times N/2^{c_k}$ over $\mathbb{F}_{2^{c_k}}$.
+\end{observation}
+
+\begin{observation}
+    Suppose the original outer code could correct $\delout$ fraction of errors. The folded code has this same property. To see this, first assume that the received word $\bb{y}'\in \mathbb{F}_{2^{c_k}}^{N/2^{c_k}}$ has $\delout$ fraction of errors. Note that each 'symbol block', i.e. each $2^{c_k}$ sized block over $\mathbb{F}_{2^{c_k}}$, can have at most $2^{c_k}$ errors. Therefore, the total number of errors that the unfolded binary word $\bb{y}\in \brak{0,1}^{N}$ can have is at most
+    \[
+    \delout\cdot \frac{N}{2^{c_k}}\cdot 2^{c_k} = \delout\cdot N.
+    \]
+    Then, this unfolded binary word can be corrected using the decoding algorithm of the binary code.
+\end{observation}
+We need to set the value of $\delout$ as a function of the rate of the outer code and also with respect to the number of inner code blocks that can go bad according to our error model. Note that `block going bad' means that the inner codeword fails to be decoded. 
+
+Suppose that the concatenated code is denoted by $[n,k]_2$. Note that the concatenation will work as follows:
+\begin{enumerate}
+    \item The string $\bb{m}_{input}\in \brak{0,1}^{k}$ will be divided into blocks of size $c_k$, where each block will be treated as a symbol from $\mathbb{F}_{2^{c_k}}$. There are $k/c_k$ symbols in all.
+    \item The outer code will now act on these symbols, and produce a string $\bb{m}_1\bb{m}_2\ldots \bb{m}_{k/c_k\cdot 1/R}$, where $R$ is the rate of the outer code. Note that since the total rate of the code is $Rr_{in}$, it follows that 
+    \[
+    \frac{k}{Rc_k} =  \frac{n}{c_n}.
+    \]
+    \item For now, we will assume that each symbol in the string $\bb{m}_1\bb{m}_2\ldots \bb{m}_{n/c_n}$ belongs to $\good\subseteq \brak{0,1}^{2^{c_k}}$, where the set $\good$ is defined in Observation \ref{obs:Markovmessage}.  \red{We will describe later how we ensure that this situation always occurs.}
+    \item Each $\bb{m}_i$, for $i\in [n/c_n]$, is then encoded by the inner code given by Lemma \ref{lem:innercodeonavg}.
+    \item After the action of the noise and the inner code decoder on each of the inner blocks $[n/c_n]$, and since we made sure that all the requirements in the statement of Lemma \ref{lem:concbounds} holds, we can use this lemma to say that the recovered codeword $\hat{\bb{m}}_1 \hat{\bb{m}}_2 \ldots \hat{\bb{m}}_{n/c_n}$ differs from $\bb{m}_1\bb{m}_2\ldots \bb{m}_{n/c_n}$ at at most $2\sqrt{\eps}$ indices with probability at least $1-\negl(n)$.
+\end{enumerate}
+Therefore, as long as the outer code has design distance at least $4\sqrt{\eps}$ (since the standard GMD algorithm is able to correct half the design distance fraction of a concatenated code), it will be able to recover the original message $\bb{m}_{input}$ with probability at least $1-\negl(n)$. Note that this $\eps$ can be set to be an arbitrarily small constant, as shown in Lemma \ref{lem:innercodeonavg}.
+
+Since the outer is on the Zyablov bound and has constant rate $R=1-\epsout$, we will use \red{Theorem 14.3.3 of Guruswami, Rudra and Sudan } to say that there exists an explicit linear binary code on the Zyablov bound, which can be decoded to half it's design distance in polynomial time. We simply make sure that the design distance of this code is at least $4\sqrt{\eps}$, for some small choice of $\eps$. 
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+       Rate  &  $1-H(\delta+\epsbin)$\\
+       \hline
+       Decoding Error (for good messages)  & $\sqrt{\eps}$ \\
+       \hline
+       Works Against & $\perm(p)$ for all $p\in [0, \delta]$\\
+       \hline
+       Rate requirement & $\approx .76$\\
+       \hline
+    \end{tabular}
+    \caption{Inner Code}
+    \label{tab:innercode}
+\end{table}
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+       Rate  &  $1-\epsout$\\
+       \hline
+       Decoding Error (in our case)  & $1-\negl(n)$ \\
+       \hline
+       Works Against & Worst Case\\
+       \hline
+       Rate requirement & $\geq .99$\\
+       \hline
+       Distance requirement & $4\sqrt{\eps}$\\
+       \hline
+    \end{tabular}
+    \caption{Outer Code}
+    \label{tab:outercode}
+\end{table}
+Since we can make $\eps$ any arbitrary small constant, we first compute the distance of the outer code from its rate requirement and then take $\eps$ small enough. This can be done by taking $c_n$ large enough in Equation \ref{eq:decerror}.
+
+\section{The Protocol}
+
+\begin{enumerate}
+    \item Alice and Bob share uniformly distributed $\polylog(n)$ sized secret keys in the registers $K_AK_B$. Each register is divided into two parts $K_A^1K_A^2$ and $K_B^1K_B^2$ contain the pairs $(k_1,k_2)$. The state on the $K_A^1K_B^1$ and $K_A^2K_B^2$ registers is maximally correlated, i.e.,
+    \[
+    \left( \sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\ketbra{k_1}^{K_A^1}\otimes \ketbra{k_1}^{K_B^1}\right)\otimes \left( \sum\limits_{k_2\in [K_2]}\frac{1}{K_2}\ketbra{k_2}^{K_A^2}\otimes \ketbra{k_2}^{K_B^2}\right).
+    \]
+    \item The parties also agree upon a $(1/2-\delta)$-approximate MUB $\brak{V_0, \ldots, V_{K_1-1}}$ of size $K_1=\frac{2}{\eps^2}$, where $\eps=2^{-\polylog(n)}$. 
+    \item The parties agree upon a linear efficiently decodable error correcting code. Let $\barG$ be the extended generator matrix of this code. 
+\end{enumerate}
+
+\subsubsection*{Quantum Step}
+\begin{enumerate}
+    \item Alice possesses the state 
+    \[
+    \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}.
+    \]
+    \item Alice creates the state:
+    \[
+    \sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\ketbra{k_1}^{K_A^1}\otimes \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}\otimes \left(V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\right)^{B}.
+    \]
+    \item Alice sends the $B$ register to Bob.
+    \item Upon receiving Alice's message, Bob raises a flag indicating this.
+    \item Bob performs the controlled unitary operation 
+    \[
+    \sum\limits_{k\in [K_1]}\ketbra{k_1}^{K_B^1}\otimes {V_{k_1}^{\dagger}}^B,
+    \]
+    on the systems $K_BB$.
+    \item Bob then measures the system $B$ in the computational basis and stores the outcome in the register $D_{out}$.
+\end{enumerate}
+
+\subsubsection*{Classical Post Processing for Alice}
+\begin{enumerate}
+    \item Alice computes the string:
+    \[
+    C_{word}\coloneqq \sigma^{-1}(C_{out})\oplus C_{rand},
+    \]
+    where $\sigma\xleftarrow{R} S_n$, $S_n$ is the set of permutations of $[n]$ and $C_{rand}\xleftarrow{R}\brak{0,1}^{n}$ .
+    \item Alice then computes the string $C_{in}$ where:
+    \[
+    C_{in}^T\coloneqq (C_{word})^T~\barG^{-1}.
+    \]
+    \item Define the variable $\coset\in \brak{0,1}^{n-k}$ as the last $n-k$ bits of $C_{in}$. 
+    \item Let $\mathbf{G}_{out}$ be the generator matrix of the outer code. Alice computes 
+    \[
+    C_{in}^T\big\lvert_{k}\mathbf{G}_{out},
+    \]
+    and divides the string into blocks of size $c_k$. Let the resultant string be referred to as $\bb{m}_1 \bb{m}_2 \ldots \bb{m}_{n/c_n}$, where recall that we have shown earlier that the number of blocks is $n/c_n$.
+    \item For each $i\in [n/c_n]$, Alice picks out the first index $j(i)$, such that:
+    \[
+    \bb{m}_i\oplus x_{j(i)}\in \good,
+    \]
+    where $x_{j(i)}\in \brak{x_0, x_1, \ldots, x_{\ell}}$. Recall that the existence and size of such a set of of $x$'s was proven in Lemma \ref{lem:expurgation}.
+    \item Alice sends Bob $(\sigma, \coset, C_{rand}, x_{j(1)}, x_{j(2)}, \ldots, x_{j(n/c_n)})$.
+     \item Alice samples $W_1, W_2, \ldots, W_{\sqrt{n}}$ independently and uar from the set $\brak{0,1}^n$. For each $i\in [\sqrt{n}]$, let:
+    \[
+    G_i\coloneqq \langle C_{out}, W_i\rangle_2.
+    \]
+    Alice sends $\left(W,G\right)\coloneqq \left(W_1,W_2, \ldots, W_{\sqrt{n}}, G_1, G_2, \ldots,  G_{\sqrt{n}}\right)$ to Bob.
+    \item Alice computes:
+    \[
+    Key_1\gets\ext\left(C_{out}, K_2\right).
+    \]
+    \item Alice checks if Bob has set the \textsf{Abort} flag. If yes, Alice outputs $\bot$, else Alice outputs $Key_1$.
+   \end{enumerate} 
+   \subsubsection*{Classical Post Processing for Bob}
+\begin{enumerate}
+    \item After receiving $\left(\sigma, \coset\right)$ from Alice, Bob computes:
+    \[
+    \begin{aligned}
+            D_{in} &\coloneqq \sigma^{-1}(D_{out}) \\
+            &= \sigma^{-1}(C_{out})\oplus \sigma^{-1}(X),
+    \end{aligned}
+    \]
+    where $X$ is the error pattern introduced by Eve/the transmission. Note the above holds because $D_{out}=C_{out}\oplus X$ and $\sigma$ is a permutation of $[n]$.
+    \item Bob computes:
+    \[
+    \begin{aligned}
+            \aff^T\coloneqq \left(\bb{0}^k~\coset\right)^T \barG 
+    \end{aligned}
+    \]
+    and
+    \[
+    \bb{x}_{shift}^T\coloneqq(x_{j(1)} x_{j(2)}\ldots x_{j(n/c_n)})^T\bb{G}_{in}.
+    \]
+    \item Bob computes: 
+    \begin{align*}
+        &D_{in}\oplus \aff \oplus \bb{x}_{shift}\oplus C_{rand} \\ =~& C_{word}\oplus \aff \oplus \bb{x}_{shift}\oplus \sigma^{-1}(X).
+    \end{align*}
+    Note that:
+    \[
+    C_{word}^T= (\bb{m}_1 \bb{m}_2\ldots \bb{m}_{n/c_n})^T \bb{G}_{in}\oplus (\bb{0}^{k} \coset)^T \barG.
+    \]
+    Therefore it holds that:
+    \[
+    \begin{aligned}
+        &(C_{word}\oplus \aff \oplus \bb{x}_{shift})^T\\
+        =~& (\bb{m}_1\oplus x_{j(1)}, \bb{m}_2\oplus x_{j(2)}, \ldots \bb{m}_{n/c_n}\oplus x_{j(n/c_n)})^T\bb{G}_{in}\\
+        \coloneqq ~& C_{shift}^T.
+    \end{aligned}
+    \]
+    \item Bob computes 
+    \[
+    \widehat{C}_{shift}\coloneqq \mathsf{Dec}(C_{shift}\oplus \sigma^{-1}(X)).
+    \]
+    \item Bob computes 
+    \[
+    \widehat{C}_{word}\coloneqq \mathsf{Dec}(C_{shift}\oplus \sigma^{-1}(X)).
+    \]
+    We describe the procedure $\mathsf{Dec}$ in detail below. Suffice it to say, for now, that $
+    \widehat{C}_{word}$ is Bob's guess for $C_{word}$.
+    \item Finally, Bob computes,
+    \[
+    \widehat{C}_{out}\coloneqq \sigma(\widehat{C}_{word}\oplus C_{rand}).
+    \]
+    \item Bob runs the $\mathsf{Test}(\widehat{C}_{out}, W_1^{\sqrt{n}}, G_1^{\sqrt{n}})$ algorithm. If $Test=1$ then Bob raises the \textsf{Abort} flag and outputs $\bot$. Else Bob sets 
+    \[
+    Key_2\gets \ext\left(\widehat{C}_{out}, K_2\right)
+    \]
+and outputs $Key_2$.
+    \end{enumerate}
+
+    
+    \begin{algorithm}[h]
+    \caption{$\mathsf{Test}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{$\widehat{C}_{out}, W_1^{\sqrt{n}}, G_1^{\sqrt{n}}$}
+\KwOut{$Test\in \brak{0,1}$}
+$i\gets 1, Test\gets 0$\;
+\While{$i\leq \sqrt{n}$}
+{
+\eIf{$G_i\neq\left\langle \widehat{C}_{out}, W_i\right\rangle_2$}
+{
+ $Test\gets 1$\;
+ break\;
+}
+{
+$i++$\;
+}
+}
+
+\KwRet{$Test$}
+\end{algorithm}
+
+\subsubsection*{Description of Bob's Decoder}
+Bob's decoder works as follows:
+\begin{enumerate}
+    \item Bob runs the maximum likelihood decoder (see Algorithm \ref{alg:mld}) for the inner code on every inner block of size $c_n$. This step outputs $[n/c_n]$ vectors, each of which is either a member of $\brak{0,1}^{c_k}$ or $\bot$. If the MLD outputs $\bot$ for any index, Bob simply puts a random string sampled from $\brak{0,1}^{c_k}$ in its place. We denote these vectors by
+    \[
+    \left(\bb{w}_1\bb{w}_2\ldots \bb{w}_{n/c_n}\right),
+    \]
+    where, $\bb{w}_i$ is a \emph{guess} for $\bb{m}_i\oplus x_{j(i)}$, for $i\in [n/c_n]$.
+    \item Bob shifts each $\bb{w}_i$ by $x_{j(i)}$ to produce the string $\widehat{\bb{m}}_1\widehat{\bb{m}}_2\ldots\widehat{\bb{m}}_{n/c_n}$ where:
+    \[
+    \widehat{\bb{m}}_i\coloneqq \bb{w}_i\oplus x_{j(i)}.
+    \]
+    \item Bob runs the decoder for the outer code on $\widehat{\bb{m}}_1\widehat{\bb{m}}_2\ldots\widehat{\bb{m}}_{n/c_n}$ to get $\widehat{C}_{in}\big\lvert_k$.
+    \item Bob then computes:
+    \[
+    \widehat{C}_{word}^T\coloneqq \left(\widehat{C}_{in}\big\lvert_k\right)^T\bb{G}\oplus \aff^T.
+    \]
+\end{enumerate}
+    \section{Resilience}
+Recall that the completeness of a protocol implies that in the absence of an Eve, the protocol aborts with negligible probability. Here we define a stronger notion, which we call resilience, which quantifies how well the protocol perform when an Eve is present, but does not `mess up' the protocol too much.
+
+\begin{definition}[{\bf Resilience}]
+    Let $X$ be the error pattern. Let $\mathcal{E}$ be the event that the protocol does not abort. Suppose we are promised that the distribution of $X$, $P_X$ has mass $q_{thresh}(\delta)$ on those $x$'s which have weight at most $\delta n$. Then, we say that the protocol is $\delta$-resilient if $\Pr\left[\mathcal{E}\right]\geq (1-\negl(n))\cdot q_{thresh}(\delta)$. 
+\end{definition}
+
+\begin{theorem}\label{thm:resilience}
+    Our protocol is $\delta$-resilient where:
+    \[
+    \delta+\epsbin= H^{-1}(1-r-\eps'),
+    \]
+    where $\eps'$ can be set to be an arbitrarily small constant.
+\end{theorem}
+
+We will need the following lemmas before moving on to the proof of Theorem \ref{thm:resilience}:
+
+\begin{lemma}\label{lem:sigmaindep}
+    Let $P_{C_{rand}S_AC_{out}X}$ be the joint distribution of $C_{rand}S_AC_{out}X$ generated during the protocol, where recall that $S_A$ holds the address for the permutation $\sigma$. Then it holds that:
+    \[
+    P_{C_{rand}S_AC_{out}X}\equiv \mathbf{Unif}\brak{0,1}^n\otimes \mathbf{Unif}[S_n]\otimes P_{C_{out}X}.
+    \]
+\end{lemma}
+
+\begin{proof}
+    Note that during the protocol, Alice samples $C_{out}$ uniformly at random, encodes it and sends her message to Bob. The error pattern $X$ appears after Bob performs his measurement. Therefore, $X$ is a randomised function of $C_{out}$. This implies that the following Markov Chain holds:
+    \[
+    C_{rand}S_A-C_{out}-X.
+    \]
+    However, note that the random permutation is sampled uniformly and independently of $C_{out}$. Therefore, because of the Markov Chain property, this implies that $C_{rand}S_A$ is independent of $C_{out}X$. Finally, since $C_{rand}$ and $S_A$ are sampled uniformly and independently from $\brak{0,1}^n$ and $S_n$ (symmetric group), it holds that:
+    \[
+    P_{C_{rand}S_AC_{out}X}\equiv \mathbf{Unif}\brak{0,1}^n\otimes  \mathbf{Unif}[S_n]\otimes P_{C_{out}X}.
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:nonabort}
+    Let $C_{out}=c$. Let the error pattern $X$ take the value $x\in\brak{0,1}^n$ be such that $\wt(x)\leq \delta n$, where $\delta$ satisfies the bound:
+    \[
+    \delta+\epsbin=H^{-1}(1-r-\eps'),
+    \]
+    where \red{parameters set later}. Then it holds that:
+    \[
+    \Pr\left[\mathcal{E}~|~c, x\right]\geq 1-\negl(n),
+    \]
+    where $\mathcal{E}$ is the event that the protocol does not abort.
+\end{lemma}
+
+\begin{proof}
+    First suppose that $\bb{x}=pn$, for some $p\in [0,\delta]$. Note that:
+    \begin{align*}
+        \Pr\left[\mathcal{E}~|~c,x\right] &= \Pr\left[Test=0~|~c,x\right] \\&\geq \Pr\left[\brak{ \widehat{C}_{out}= c}\bigwedge Test=0~|~x, c\right] \\
+        &= \Pr\left[\brak{\widehat{C}_{out}=c}~|~c, x\right].
+    \end{align*}
+    We can now use Lemma \ref{lem:sigmaindep} to write:
+    \begin{align*}
+        \Pr\left[\brak{\widehat{C}_{out}=c}~|~c, x\right] &= \sum\limits_{\sigma\in S_n}\frac{1}{n!}\sum\limits_{c_{rand}\in \brak{0,1}^n}\frac{1}{2^n} \Pr\left[\brak{\widehat{C}_{out}=c}~|~C_{rand}=c_{rand}, \sigma, c, x\right]  
+    \end{align*}
+    First, recall that Alice sends Bob the settings of $\sigma, c_{rand}$ along with some extra information which allows Bob to compute $\aff$ and $\bb{x}_{shift}$.  Recall also that by the notation used in the protocol,
+    \[
+    c_{word}=\sigma^{-1}(c)\oplus c_{rand}.
+    \]
+    This implies that if Bob can find $C_{out}$ correctly he can deterministically compute the setting of $C_{word}$, and vice-versa, since the relation between the set of values of $C_{word}$ and $C_{out}$ is one-one onto for fixed $\sigma, c_{rand}$. Therefore, we can write:
+    \begin{align*}
+        \Pr\left[\brak{\widehat{C}_{out}=c}~|~c, x\right] &= \sum\limits_{\sigma\in S_n}\frac{1}{n!}\sum\limits_{c_{rand}\in \brak{0,1}^n}\frac{1}{2^n} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~C_{rand}=c_{rand}, \sigma, c, x\right]  
+    \end{align*}
+    From the protocol, we know that Bob feeds the following string into his decoder:
+    \[
+    c_{word} \oplus \sigma^{-1}(x) \oplus (\bb{x}_{shift} \oplus \aff).
+    \]
+    Note that, for a fixed setting of $\sigma\in S_n$, there $2^n$ settings of $c_{word}$, each setting corresponding to some value of $c_{rand}\in \brak{0,1}^n$. We can then change the order of summation in the above probability expression, and collect $n!$ different terms for each setting of $\sigma$, all corresponding to the same value of $c_{word}$. That is, we can rewrite:
+   \begin{align*}
+        \Pr\left[\brak{\widehat{C}_{out}=c}~|~c, x\right] &= \sum\limits_{\sigma\in S_n}\frac{1}{n!}\sum\limits_{c_{rand}\in \brak{0,1}^n}\frac{1}{2^n} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~C_{rand}=c_{rand}, \sigma, c, x\right]  \\
+        &= \sum\limits_{\sigma\in S_n}\frac{1}{n!}\sum\limits_{c_{word}\in \brak{0,1}^n}\frac{1}{2^n} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~c_{word},  \sigma, c, x\right] \\
+        &= \sum\limits_{c_{word}\in \brak{0,1}^n}\frac{1}{2^n}\sum\limits_{\sigma\in S_n}\frac{1}{n!} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~c_{word}, \sigma, c, x\right].
+    \end{align*}
+    Note that we omit the $c_{rand}$ in the conditioning since it is a deterministic and one-one onto function of $c_{word}, c$ and $\sigma$. We will analyze the term:
+    \[
+    \sum\limits_{\sigma\in S_n}\frac{1}{n!} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~c_{word}, \sigma, c, x\right].
+    \]
+    A few important observations need to be made:
+    \begin{enumerate}
+        \item The expression above corresponds to a classical communication channel from Alice to Bob, where Alice sends the string $c_{word}$ and Bob receives the string $c_{word}\oplus \sigma^{-1}(x)$ (after some appropriate post processing), where $\sigma$ is a random permutation.
+        \item Each inner block of size $c_n$ in $\sigma^{-1}(x)$ ( where $c_n$ is the constant from the description of the inner code in Section \ref{sec:innercode}) has the $\perm(pn)$ distribution which we had defined earlier.
+    \end{enumerate}
+    We can then write:
+    \[
+    \begin{aligned}
+    &\sum\limits_{\sigma\in S_n}\frac{1}{n!} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~c_{word}, \sigma, c, x\right]\\= & \Pr\limits_{\sigma\xleftarrow{R} S_n}\left[\mathsf{Dec}(c_{word}\oplus \aff\oplus \bb{x}_{shift} \oplus \sigma^{-1}(x))=c_{word}\right] \\
+    = & \Pr\limits_{\sigma\xleftarrow{R} S_n}\left[\mathsf{Dec}(c_{word}\oplus \aff\oplus \bb{x}_{shift} \oplus \sigma(x))=c_{word}\right].
+    \end{aligned}
+    \]
+    Recall that $\aff$ and $\bb{x}_{shift}$ are known to Bob from side information sent by Alice. $\aff$ is essentially the affine shift of the space of codewords of our code $\left(\bb{0}^k \coset\right)^T\barG$. Correcting the received codeword by $\aff$ allows the decoder to search in the canonical codespace, and not the affine shifted space, i.e.:
+    \[
+    \left(c_{word}\oplus \aff\right)^T= \left(c_{in}\big\lvert_{k}\right)^T \bb{G},
+    \]
+    where $c_{in}^T= c_{word}^T\barG^{-1}$. Next, recall that we use the notation:
+    \[
+    \left(\bb{m}_1\bb{m}_2\ldots \bb{m}_{n/c_n}\right)^T = \left(c_{in}\big\lvert_{k}\right)^T\bb{G}_{out}.
+    \]
+    We need the guarantee that $\bb{m}_i\in \good$ for each $i\in [n/c_n]$ for the guarantees on our code to hold. This is why Alice computes the shifts $x_{j(i)}$ and sends them to Bob. Each shift ensures that input message to the inner code in the $i$th block is a member of the set $\good$. Bob then adds the string 
+    \[
+    \bb{x}_{shift}^T=\left(x_{j(1)}x_{j(2)}\ldots x_{j(n/c_n)}\right)^T \bb{G}_{in}
+    \]
+    to $c_{word}\oplus \aff$. This has the effect:
+    \begin{align*}
+        & c_{word}\oplus \aff \oplus \bb{x}_{shift}^T\\
+        & = \left(c_{in}\big\lvert_{k}\right)^T \bb{G} \oplus \bb{x}_{shift}^T \\
+        &= \left(c_{in}\big\lvert_{k}\right)^T \bb{G}_{out}\bb{G}_{in} \oplus \bb{x}_{shift}^T \\
+        &= (\bb{m}_1\oplus x_{j(1)}, \bb{m}_2\oplus x_{j(2)}, \ldots \bb{m}_{n/c_n}\oplus x_{j(n/c_n)})^T\bb{G}_{in}.
+    \end{align*}
+    Bob first uses the maximum likelihood decoder for the inner code on each inner block. The following facts then holds:
+    \begin{enumerate}
+        \item The distribution on each inner block is $\perm(pn)$, where $p\in [0,\delta]$.
+        \item The input message corresponding to each inner block, i.e. $\bb{m}\oplus x_{j(i)}$, is in $\good$.
+        \item The conditions required for Claim \ref{claim:markovperblock} hold, and thus the inner decoder can decode $\bb{m}_i\oplus x_{j(i)}$ with probability at least $1-\sqrt{\eps}$.
+        \item The implication of Claim \ref{claim:markovperblock} is that Assumption \ref{assumption:expectation} holds.
+    \end{enumerate}
+    Therefore, we can use Lemma \ref{lem:concbounds} and say that Bob's inner decoder fails to decode the input messages to the inner code for at most $2\sqrt{\eps}n/c_n$ blocks with probability $1-\negl(n)$. Bob then adds the shifts $x_{j(i)}$ to each of the recovered messages, to get the string:
+    \[
+    \widehat{\bb{m}}_1\widehat{\bb{m}}_2\ldots \widehat{\bb{m}}_{n/c_n}.
+    \]
+    Our arguments so far imply that at most $2\sqrt{\eps}$ fraction of these messages $\widehat{\bb{m}}_i$ are not equal to their corresponding $\bb{m}_i$'s. Now recall that we view the outer code as a linear code over the alphabet $\mathbb{F}_{2^{c_k}}$. Our construction of the code ensured that the code could correct at least $2\sqrt{\eps}$ errors over this alphabet. Since we have ensured with probability $1-\negl(n)$ that there are at most $2\sqrt{n}$ fraction of errors in the word fed to the decoder for the outer code, this implies that the decoder for the outer code succeeds in recovering $c_{word}\oplus \aff$ with probability $1-\negl(n)$. Finally, Bob can simply add $\aff$ to his recovered codeword to complete the decoding procedure. These arguments imply that:
+    \[
+    \sum\limits_{\sigma\in S_n}\frac{1}{n!} \Pr\left[\brak{\widehat{C}_{word}=c_{word}}~|~c_{word}, \sigma, c, x\right]\geq 1-\negl(n),
+    \]
+    which in turn implies that:
+    \[
+    \Pr\left[\mathcal{E}~|~c,x\right]\geq 1-\negl(n).
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:resilience}]
+Consider the following:
+\begin{align*}
+    \Pr\left[\mathcal{E}\right] &= \sum\limits_{x, c} \Pr\left[C_{out}=c, X=x\right]\cdot \Pr\left[\mathcal{E}~|~c,x\right] \\
+    &\geq \sum\limits_{x: \wt(x)\leq \delta n}\Pr\left[x\right]\sum\limits_{c} \Pr\left[C_{out}=c~|~X=x\right]\cdot \Pr\left[\mathcal{E}~|~c, x\right].
+\end{align*}
+From Lemma \ref{lem:nonabort} we know that, for any $x$ such that $\wt(x)\leq \delta n$, and any $C_{out}=c$, it holds that:
+\[
+\Pr\left[\mathcal{E}~|~c, x\right]\geq 1-\negl(n).
+\]
+Therefore, we can write:
+\begin{align*}
+    \Pr\left[\mathcal{E}\right] &\geq (1-\negl(n))\cdot \left(\sum\limits_{x: \wt(x)\leq \delta n}\Pr\left[x\right]\right)\\
+    &\overset{(a)}{=} (1-\negl(n))\cdot q_{thresh}(\delta),
+\end{align*}
+where $(a)$ holds since, by the definition of resilience, we assume that $P_X$ has $q_{thresh}(\delta)$ mass on those $x$'s such that $\wt(x)\leq \delta n$. This concludes the proof.
+\end{proof}
+
+\begin{corollary}
+    Theorem \ref{thm:resilience} implies that our protocol is $\negl(n)$-complete.
+\end{corollary}
+
+\begin{proof}
+    First, recall that to show that the protocol is $\negl(n)$-complete, one has to show that the protocol aborts with probability at most $\negl(n)$ in the absence of Eve. In the absence of Eve, it holds that:
+    \[
+    q_{thresh}(\delta)=q_{thresh}(0)=1.
+    \]
+    This is because, in this case Bob receives the $B$ register in the state
+    \[
+     \sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\ketbra{k_1}^{K_A^1}\otimes \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}\otimes \left(V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\right)^{B}
+    \]
+    undisturbed. Then, after he performs the controlled unitary $  \sum\limits_{k\in [K_1]}\ketbra{k_1}^{K_B^1}\otimes {V_{k_1}^{\dagger}}^B$. the joint state in the $C_{out}D_{out}$ registers looks like:
+    \[
+    \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}\otimes \ketbra{c}^{D_{out}}.
+    \]
+    Therefore, by Theorem \ref{thm:resilience}, it holds that:
+    \[
+    \Pr\left[\mathcal{E}\right]\geq 1-\negl(n).
+    \]
+    This concludes the proof. 
+\end{proof}
+
+\appendix
+\section{Miscellaneous Useful Claims}
+
+\begin{claim}\label{claim:mldmonotone}
+    For $\mathsf{string}_1\preceq \mathsf{string}_2$ and any fixed permutation $\sigma\in S_n$, it holds that:
+    \[
+   \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) \leq \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2)).
+   \]
+\end{claim}
+
+\begin{proof}
+ To see that this holds, first note that since $\mathsf{string}_1\preceq \mathsf{string}_2$, it holds that
+ \[\label{eq:dom}
+ \sigma(\mathsf{string}_1)\big\lvert_i\preceq \sigma(\mathsf{string}_2)\big\lvert_i.\tag{domination}
+ \]
+The only case we need to argue about is when the LHS in the statement of the claim is $1$. We will show that in that case RHS must also be $1$. To that end, suppose that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) =1.
+ \]
+ This implies that $\exists \bb{m}'\neq \bb{m}$  such that:
+ \[d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\leq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right).\]
+
+Suppose, for contradiction, that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))=0.
+ \]
+ This means that (for all $\bb{m}'\neq \bb{m}$):
+ \[
+     d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right) < d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i \right).\]
+ We will need to define some notation:
+ \begin{enumerate}
+     \item $d_1\coloneqq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)$
+     \item $d_2\coloneqq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+     \item $d_{12}\coloneqq d_H\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i,  \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+     \item $d'_1\coloneqq d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)$
+     \item $d'_2\coloneqq d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+ \end{enumerate}
+ By the triangle inequality:
+ \[
+ d_2'\leq d_1'+d_{12}.
+ \]
+ However, we know that:
+ \[
+ d_1' \leq  d_1.
+ \]
+ This implies that:
+ \[
+ d_2' \leq d_1+d_{12}.
+ \]
+ Now, observe that due to Equation \ref{eq:dom}, 
+ \[
+ d_2= d_1+d_{12}.
+ \]
+ Collating all these arguments, we see that:
+ \[
+ d_2'\leq d_2.
+ \]
+ This is a contradiction. Therefore, it must be that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))=1.
+ \]
+ \end{proof}
+ \section{Miscellaneous Useful Algorithms}
+In this section we give a rigorous description of the maximum likelihood decoder. This decoder is the same as the one described in \red{Guruswami, Rudra and Sudan} with slight modifications for edge cases and ou particular setting.
+
+ \begin{algorithm}[h]
+ \label{alg:mld}
+    \caption{$\mathsf{Maximum~Likelihood~Decoder}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Received word $\mathbf{y}\in \brak{0,1}^{c_n}$}
+\KwOut{$\mathsf{Dec}(\mathbf{y})$}
+For some arbitrary $\mathsf{c}\in [c_k, c_n]_2$, $\mathsf{Dec}(\mathbf{y})\gets \mathsf{c}$ \;
+\For{
+$\mathsf{c}'\in[c_k, c_n]_2,~\mathsf{c}\neq \mathsf{c}'$ 
+}
+{
+\If{
+$d_H(\mathsf{c}', \mathbf{y})< d_H(\mathsf{c}, \mathbf{y})$
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \mathsf{c}'$\;
+}
+}
+\If
+{
+$\abs{\brak{\mathsf{c}'~|~d_H(\mathsf{c}', \mathbf{y})= d_H(\mathsf{Dec}(\mathbf{y}), \mathbf{y})}}>1$
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \bot$
+}
+\KwRet{$\mathsf{Dec}(\mathbf{y})$}
+\end{algorithm}
+
+
+\end{document}

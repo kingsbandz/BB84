@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\avg}{\mathsf{avg}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\out}{\textsf{out}}
+\newcommand{\inn}{\textsf{in}}
+\newcommand{\rd}{\mathsf{red}}
+
+\begin{document}
+
+
+ \section{Quantum to Classical Reduction}
+ We consider the case when Alice and Eve share the cq state $\rho^{XE}$. First note that:
+ \[
+ 2^{-\hmin^{\eps}(X|E)_{\rho}}= \min\limits_{\substack{\trho^{XE}\overset{\eps}{\approx}\rho^{XE}\\ \trho^{XE} \textup{ is cq }\\ \trho^X\rho^X=\rho^X\trho^X}}\max\limits_{\brak{M_x^E}_x}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right].
+ \]
+ In the interest of brevity, we will abbreviate the minimisation of $\trho^{XE}$ as simply $\min\limits_{\trho}$. Consider the following derivation:
+ \begin{align*}
+     2^{-\hmin^{\eps}(X|E)_{\rho}} &= \min\limits_{\trho}\max\limits_{\brak{M_x^E}_x}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right] \\
+     &\overset{\textbf{Sion's minimax}}{=} \max\limits_{\brak{M_x^E}_x}\min\limits_{\trho}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right].
+ \end{align*}
+ We could apply Sion's minimax theorem here because:
+ \begin{enumerate}
+     \item The set of all POVMs of the form $\brak{M_x}_x$ for a fixed set of outcome $\mathcal{X}$ is convex.
+     \item The set of cq states over which $\trho$ is optimised is compact and convex, since this is the set of all cq states whos $X$ marginal commutes with $\rho^X$.
+     \item The function $\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right]$ is linear in $\trho$ as well as $\brak{M_x}_x$.
+ \end{enumerate}
+
+ \section{Reduced POVMs}
+
+ \begin{claim}\label{claim:reducedpovm}
+     Given a system $EW$ and an orthonormal basis $\brak{\ket{\varphi_{ew}}^{EW}}$, consider a system $E_c$ such that $\abs{E_c}=\abs{EW}$. Let $f: [\abs{EW}]\to [\abs{E_c}]$ be a bijection. Then,  the set of operators $\brak{a_{e_c}\ketbra{\varphi_{e_c}}^E}_{e_c}$ forms a POVM on the system $E$, where:
+     \begin{align*}
+         &\sqrt{a_{f(ew)}}\ket{\varphi_{f(ew)}}^E\coloneqq \left(\I^E\otimes \bra{0}^W\right) \ket{\varphi_{ew}}^{EW} \\
+         \intertext{ and }
+         &a_{f(ew)} = \Tr\left[\left(\I^E\otimes \ketbra{0}^W\right)\ketbra{\varphi_{ew}}^{EW}\right].
+     \end{align*}
+ \end{claim}
+ \begin{proof}
+     Note that:
+     \begin{align*}
+         \sum\limits_{e_c} a_{e_c}\ketbra{\varphi_{e_c}}^E &= \sum\limits_{f(ew)} a_{f(ew)}\ketbra{\varphi_{f(ew)}}^E \\
+         &= \sum\limits_{ew} \left(\I^E\otimes \bra{0}^W\right)\cdot \ketbra{\varphi_{ew}}^{EW} \\
+         &= \left(\I^E\otimes \bra{0}^W\right)\cdot \left(\I^{E}\otimes \I^W\right) \\
+         &= \I^E.
+     \end{align*}
+     This concludes the proof.
+ \end{proof}
+
+ \begin{definition}
+Given the setting of Claim \ref{claim:reducedpovm}, we call $\brak{a_{e_c}\ketbra{\varphi_{e_c}}^{E}}$ to be the reduced POVM of $\braket{\ketbra{\varphi_{ew}}^{EW}}$ on the system $E$.
+ \end{definition}
+
+ \section{Corrections}
+ \begin{proof}
+    It will be helpful for the proof to rewrite $P_{XE_c}$ as follows:
+    \[
+    P_{XE_c}=\sum\limits_{e}\frac{a_{e_c}}{2^n}~\ketbra{e_c}^{E_c}\otimes\left(\sum\limits_{k}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)
+    \]
+    Fix an $e_c$. Then, for the corresponding set $\good_{\varphi_{e_c}^{\rd}}$ given by Fact \ref{fact:senhaydenfawzi}, we have:
+    \[
+    \begin{aligned}
+        &\Tr\left[\left(\sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)\right] \\
+        =&~ \sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right] \\
+        =&~\sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K} \Tr\left[V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\right] \\
+        =&~\sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K} \\
+        \leq &~ \eps.
+    \end{aligned}
+    \]
+Now define:
+\[
+P_{XE_c}^1\coloneqq \sum\limits_{e}\frac{a_{e_c}}{2^n}~\ketbra{e_c}^{E_c}\otimes\left(\sum\limits_{k\in\good_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)
+\]
+It is not hard to see that:
+\[
+\norm{P_{XE_c}-P_{XE_c}^1}_1\leq \eps.
+\]
+Again, fix $e_c$ and $k\in \good_{\varphi_{e_c}^{\rd}}$. Then, for the corresponding set $\good_{\varphi_{e_c}^{\rd}, k}$, by Fact \ref{fact:senhaydenfawzi},
+\begin{align*}
+    &\Tr\left[\sum\limits_{x\in \overline{\good}_{\varphi_{e_c}^{\rd}, k}}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right] \\
+    =&~ \Pr\limits_{\mathcal{M}(V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k)}\left[\overline{\good}_{\varphi_{e_c}^{\rd}, k}\right] \\
+    \leq&~ \eps.
+\end{align*}
+Therefore, we can define:
+\[
+\widetilde{P}_{XE_c}\coloneqq \sum\limits_{e}\frac{a_{e_c}}{2^n}~\ketbra{e_c}^{E_c}\otimes\left(\sum\limits_{k\in \good_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\good_{\varphi_{e_c}^{\rd}, k}}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)
+\]
+It is again not hard to see that:
+\[
+\norm{P_{XE_c}^1-\widetilde{P}_{XE_c}}_1\leq \eps.
+\]
+Therefore, by the triangle inequality, it holds that:
+\[
+\norm{P_{XE_c}-\widetilde{P}_{XE_c}}_1\leq 2\eps.
+\]
+Note that, by Fact \ref{fact:senhaydenfawzi} it also holds that, for all $e_c$, anf for any $k\in \good_{\varphi_{e_c}^{\rd}}$,
+\[
+\left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\leq O(2^{-n/4}).
+\]
+To compute $\widetilde{P}_{X|e_c}$, we simply sum up the terms $\left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]$ over all settings of $k\in \good_{\varphi_{e_c}^{\rd}}$. This term is clearly maximised when $x\in \good_{\varphi_{e_c}^{\rd}, k}$ for all $k\in \good_{\varphi_{e_c}^{\rd}}$. Therefore,
+\[
+\begin{aligned}
+\widetilde{P}_{X|e_c}(x) &\leq \sum\limits_{k\in \good_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\cdot O(2^{-n/4}) \\
+&\leq O(2^{-n/4}).
+\end{aligned}
+\]
+This completes the proof.
+\end{proof}
+\subsection*{Construction}
+Recall that for us:
+\[
+\rho^{XE}= \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{x}^X\otimes \left(\sum\limits_{k}\frac{1}{K}V_k\ketbra{x}V_k^{\dagger}\right)^E
+\]
+and 
+\[
+ \varrho^{XEW}\coloneqq \rho^{XE}\otimes \ketbra{0}^W
+ \]
+where $\abs{W}=\abs{X}$. Also recall that for any fixed $\brak{\ketbra{\varphi_{ew}}^{EW}}_{ew}$ and its reduced POVM $\brak{a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}^E}_{e_c}$, we know that for all $e_c$, and for all matrices $M^E$:
+ \[
+ \Tr\left[\ketbra{\varphi}_{f^{-1}(e_c)}^{EW}\left(M^{E}\otimes \ketbra{0}^{W}\right)\right]= \Tr\left[a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}M^E\right],
+ \]
+where $f$ is a fixed bijection between $[\abs{EW}]$ and $[\abs{E_c}]$. We call an element $\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}$ bad for a fixed $(k, x)$ if:
+ \[
+ \begin{aligned}
+\brak{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}} \bigvee \left\{k\in \good_{\varphi_{e_c}^{\rd}} \wedge x\in \overline{\good}_{\varphi_{e_c}^{\rd}, k}\right\}
+ \end{aligned}
+ \]
+ We define the set $\textsc{bad}(k,x)$ to be the subset of those indices $e_c$ for which the elements $\ketbra{\varphi_{f^{-1}(e_c)}^{EW}}$ are bad for that fixed $(k,x)$. We define:
+ \[
+ \ketbra{\psi(k,x)}^{EW}\coloneqq \left(\I^{EW}-\sum\limits_{e\in \textsc{Bad}(k,x)}\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}\right)\cdot \left({V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W\right).
+ \]
+ We further define:
+ \[
+ \widetilde{\rho}^{XEW}\coloneqq \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{x}^X\otimes \left(\sum\limits_{k}\frac{1}{K}\ketbra{\psi(k,x)}^{EW}\right).
+ \]
+ \begin{lemma}
+     It holds that:
+     \begin{align*}
+         &\Pi^{EW\to E_c}\left(\widetilde{\rho}^{XEW}\right)= \widetilde{P}_{XE_c}, \\
+         \intertext{ and }
+         & \norm{\rho^{XEW}-\widetilde{\rho}^{XEW}}_1 \leq O(\eps^{1/4}).
+     \end{align*}
+ \end{lemma}
+ \begin{proof}
+     For the first claim, note that when $EW$ is measured with $\brak{\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}}_{f^{-1}(e_c)}$, only those $e_c$'s survive the measurement for whom:
+     \[
+     k\in \good_{\varphi_{e_c}^{\rd}}\bigwedge x\in \good_{\varphi_{e_c}^{\rd}, k}.
+     \]
+    Also, we can see that for an $e_c\notin \textsc{bad}(k,x)$:
+     \[
+     \Tr\left[\ketbra{\varphi_{f^{-1}(e_c)}} \ketbra{\psi(k,x)}^{EW}\right]= \Tr\left[a_{e_c}\ketbra{\varphi}_e V_k\ketbra{x}V_k^{\dagger}\right].
+     \]
+     Collating these arguments together, we see that :
+     \[
+     \Pi^{EW\to E_c}\left(\widetilde{\rho}^{XEW}\right)= \widetilde{P}_{XE_c}.
+     \]
+     For the second claim, note that $\Pi^{EW\to E_C}(\cdot)$ is a CPTP map, and therefore does not change the trace of $\widetilde{\rho}^{XEW}$. Now, from the fact that $\widetilde{P}_{XE_c}\overset{2\eps}{\approx}P_{XE_c}$, and the monotonicity of trace, we know that:
+     \[
+     \Tr\left[\widetilde{P}_{XE_c}\right] \geq 1-2\eps.
+     \]
+     This immediately implies that:
+     \begin{align*}
+         \Tr\left[\widetilde{\rho}^{XEW}\right] &= \sum\limits_{x\in \brak{0,1}^n }\sum\limits_{k} \frac{1}{2^n}\frac{1}{K} \Tr\left[\psi(k,x)\right] \\
+         &\geq 1-2\eps.
+     \end{align*}
+     Since for all $(k,x)$, $0\leq\Tr\left[\psi(k,x)\right]\leq 1$, it holds via Markov's inequality that there exists a subset $\mathcal{S}\subseteq \brak{0,1}^n\times [K]$, such that:
+     \[
+     \begin{aligned}
+         &\frac{\abs{\mathcal{S}}}{2^n\cdot K}\geq 1-2\sqrt{\eps}, \\
+         &\Tr\left[\psi(k,x)\right] \geq 1-2\sqrt{\eps}, ~~\forall (x,k)\in \mathcal{S}.
+     \end{aligned}
+     \]
+     Note that for any $(x, k)\in \mathcal{S}$, the above implies, via the Gentle Measurement Lemma that:
+     \[
+     \left(\I^{EW}-\sum\limits_{e_c\in \textsc{Bad}(k,x)}\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}\right)\cdot \left({V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W\right) \overset{4\eps^{1/4}}{\approx}{V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W.
+     \]
+     Therefore:
+     \begin{align*}
+         \norm{\rho^{XEW}-\widetilde{\rho}^{XEW}}_1 &\leq \sum\limits_{x\in \brak{0,1}^n, k} \frac{1}{2^n\cdot K}\norm{\psi(k,x)-{V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W}_1 \\
+         &\leq \sum\limits_{(x, k)\in \mathcal{S}} \frac{1}{2^n\cdot K}\norm{\psi(k,x)-{V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W}_1 +\frac{2\abs{S^c}}{2^n\cdot K} \\
+         &\leq 4\eps^{1/4}+4\sqrt{\eps} \\
+         &=O(\eps^{1/4}).
+     \end{align*}
+     This concludes the proof.
+ \end{proof}
+
+ 
+\end{document}
+
+\begin{corollary}\label{corol:extendedhmindef}
+    Given the setting of Claim \ref{claim:extendedhmin} and any fixed system $W$, it holds that
+   
+\end{corollary}
+\begin{proof}
+    This follows directly from the definition of $\hmin^{\eps}(X|EW)_{\varrho}$, and Claim \ref{claim:extendedhmin}.
+\end{proof}

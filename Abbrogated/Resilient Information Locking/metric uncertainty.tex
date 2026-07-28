@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+
+\begin{document}
+We will use the following notation:
+\begin{enumerate}
+    \item $\sigma$ for a permutation in $S_n$, where $S_n$ is the symmetric group acting on the set $[n]$. $U_{\sigma}$ will denote the corresponding unitary acting on $n$ qubits which preserves the action of $\sigma$ on the computational basis.
+    \item $C$ for an $[n,k,d]_2$ error correcting code. Specifically, we will always use $C$ to denote an $n\times n$ invertible matrix which is obtained by filling in the $n-k$ rows of the generator matrix of the code in such a way that the full matrix remains invertible. $U_C$ will again denote the corresponding unitary on $n$ qubits.
+    \item $V_k$ for a member of the family $\brak{V_0, \ldots, V_{r-1}}$ (for $r=2^{\polylog (n)}$) which is a $\gamma$-MUB. $k$ is a $\polylog(n)$ bit string and $V_k$ is designed by the procedure given in \red{cite Sen}. Typically we will set $\gamma\gets \left(\frac{1}{2}-\delta\right)$.
+\end{enumerate}
+\begin{fact}\label{fact:minentropyfact}
+    Take a $\frac{2}{\eps^2}$ sized family of a $\left(\frac{1}{2}-\delta\right)$-MUB on $n$ qubits, where $\eps=2^{-\polylog(n)}$.  Then for all $\ket{\psi}\in \left(\mathbb{C}^2\right)^{\otimes n}$, there exists a set $S\subseteq \left[\frac{2}{\eps^2}\right]$ such that $\abs{S}\geq (1-\eps)\frac{2}{\eps^2}$ and for all $k\in S$ it holds that:
+    \[
+    H_{\min}^{\eps}\left(\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_{k}\right)\right)\geq \left(\frac{1}{2}-\delta\right)\frac{n}{2}-2,
+    \]
+    where the CPTP map $\mathcal{M}: \left(\mathbb{C}^2\right)^{\otimes n}\to \brak{0,1}^n$ is a measurement in the computational basis.
+\end{fact}
+Consider a set of unitary matrices $\brak{U_k~|~k\in [\polylog(n)], k= k_1k_2}$, where for each $k$ we define:
+\[
+U_{k_1k_2}^{\dagger}\coloneqq V_{k_2}\circ U_{\sigma}^{\dagger}\circ U_{C}\circ U_{P_{k_1}}^{\dagger}.
+\]
+
+\begin{claim}
+  $\brak{U_k~|~k\in [\polylog(n)]}$  is a $3\eps$ metric uncertainty relation with $\eps=2^{-\polylog(n)}$. 
+\end{claim}
+\begin{proof}
+    Fix a vector state $\ket{\psi}\in \left(\mathbb{C}^2\right)^{\otimes n}$ and let $S\subseteq \left[\frac{2}{\eps^2}\right]$ be the set obtained from Fact \ref{fact:minentropyfact} for this specific state $\ket{\psi}$. Then for all $k_2\in S$ the following distribution has min entropy at least $\left(\frac{1}{2}-\delta\right)\frac{n}{2}-2$:
+    \[
+    P^1_X\coloneqq \sum\limits_{x}\ketbra{x}\otimes \left(\braket{x|V_{k_2}^{\dagger}\psi V_{k_2}|x}\right),
+    \]
+    where we used the shorthand $\psi=\ketbra{\psi}$. We will  now modify this distribution while keeping its min entropy invariant. Let us use the notation 
+    \[
+    U_{\sigma}\ket{x}=\ket{x'}.
+    \]
+    Then
+    \begin{align*}
+        P^2_X\coloneqq &\sum\limits_{x} U_{\sigma}\ketbra{x} U_{\sigma}^{\dagger}\otimes \left(\braket{x|V_{k_2}^{\dagger}\psi V_{k_2}|x}\right) \\
+        =~& \sum\limits_{x'} \ketbra{x'} \otimes \left(\braket{x'|U_{\sigma}~V_{k_2}^{\dagger}\psi V_{k_2}~U_{\sigma}^{\dagger}|x'}\right).
+    \end{align*}
+    Next,
+    \begin{align*}
+        P^3_X\coloneqq &\sum\limits_{x'} U_{C}^{\dagger}\ketbra{x} U_{C}\otimes \left(\braket{x''|U_{\sigma}~V_{k_2}^{\dagger}\psi V_{k_2}~U_{\sigma}^{\dagger}|x'}\right) \\
+        =~& \sum\limits_{x''} \ketbra{x''} \otimes \left(\braket{x'|U_{C}^{\dagger}~U_{\sigma}~V_{k_2}^{\dagger}\psi V_{k_2}~U_{\sigma}^{\dagger}~U_C|x''}\right),
+    \end{align*}
+    where we have used the shorthand 
+    \[
+    U_C^{\dagger}\ket{x'}= \ket{x''}.
+    \]
+    Note that since the distribution $P^i_X$ was obtained from $P^{i-1}_X$ via only unitary transformations, the min entropy of each of these distributions is the same as that of $P^1_X$. Finally, using the shorthand
+    \[
+    U_{P_{k_1}}\ket{x''}=\ket{\wtt{x}},
+    \]
+    we define:
+    \[
+    \begin{aligned}
+    P^4_X\coloneqq & \sum\limits_{x''} U_{P_k}\ketbra{x''}U_{P_k}^{\dagger} \otimes \left(\braket{x'|U_{C}^{\dagger}~U_{\sigma}~V_{k_2}^{\dagger}\psi V_{k_2}~U_{\sigma}^{\dagger}~U_C|x''}\right) \\
+    = ~&\sum\limits_{\wtt{x}} \ketbra{\wtt{x}} \otimes \left(\braket{\wtt{x}|U_{P_{k_1}}~U_{C}^{\dagger}~U_{\sigma}~V_{k_2}^{\dagger}\psi V_{k_2}~U_{\sigma}^{\dagger}~U_C~U_{P_{k_1}}^{\dagger}|\wtt{x}}\right)\\
+    = ~& \sum\limits_{\wtt{x}}\ketbra{\wtt{x}}\otimes \left(\braket{\wtt{x}|U_k\psi U_k^{\dagger}|\wtt{x}}\right)
+    \end{aligned}
+    \]
+    Now note that since $U_{P_{k_1}}$ corresponds to the permutation extractor with seed $k_1$, the first $n_1$ bits of the string $\wtt{x}$ form the output of the extractor. It is not hard to see that tracing out the last $n_2=n-n_1$ bits in $P^4_X$ results in the following distribution:
+    \[
+    Q(k_1k_2)\coloneqq \sum\limits_{m\i \brak{0,1}^{n_1}}\ketbra{m}\otimes \left(\braket{m|\Tr\limits_{\left(\mathbb{C}^2\right)^{\otimes n_2}}\left[U_{k_1k_2}\psi U_{k_1k_2}^{\dagger}\right]|m}\right).
+    \]
+    From the definition of the permutation extractor, and the fact that the smooth min entropy of the distribution $P^3_X$ is at least $\left(\frac{1}{2}-\delta\right)\frac{n}{2}-2$, we see that for all $k_2\in S$ and setting $n_1\gets (1-\gamma)\left(\frac{1}{2}-\delta\right)\frac{n}{2}-O(1)$, it holds that:
+    \[
+    \frac{1}{2^{k_1}}\sum\limits_{k_1}\norm{Q(k_1k_2)-\mathbf{Unif}[\brak{0,1}^{n_1}]}_1\leq 2\eps.
+    \]
+    Further, note that taking a uniform average of the above quantity over all settings of $k_2$, we see that:
+    \begin{align*}
+        &\frac{1}{2^{k_2}} \sum\limits_{k_2} \frac{1}{2^{k_1}}\sum\limits_{k_1}\norm{Q(k_1k_2)-\mathbf{Unif}[\brak{0,1}^{n_1}]}_1\\
+        \leq ~& \frac{1}{2^{k_2}} \sum\limits_{k_2\in S} \frac{1}{2^{k_1}}\sum\limits_{k_1}\norm{Q(k_1k_2)-\mathbf{Unif}[\brak{0,1}^{n_1}]}_1+\frac{\left\lvert\left[2^{k_2}\right]\setminus S\right\rvert}{2^{k_2}} \\
+        \leq ~& 3\eps.
+    \end{align*}
+    This concludes the proof.
+\end{proof}
+
+\end{document}

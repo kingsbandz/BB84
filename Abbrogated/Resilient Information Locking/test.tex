@@ -1,0 +1,28 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\negl}{\mathsf{negl}}
+
+\begin{document}
+\[
+\rho^{XYZ}= \left(\sum\limits_{x,y}P_{XY}(x,y)\ketbra{x,y}^{XY}\right)\otimes\left(\sum\limits_{z}P_Z(z)\ketbra{z}^Z\right).
+\]
+\[
+U^{XZ}=\sum\limits_{z} \sigma_z^X \otimes \ketbra{z}^Z.
+\]
+\begin{align*}
+    &\rho^{' XYZ}\\
+    =~&\left(U^{XZ}\otimes \I^Y\right)\cdot \rho^{XYZ}\\
+    =~& \left(\sum\limits_{z'} \sigma_{z'}^X \otimes \ketbra{z'}^Z\right)\left[\left(\sum\limits_{x,y}P_{XY}(x,y)\ketbra{x,y}^{XY}\right)\otimes\left(\sum\limits_{z}P_Z(z)\ketbra{z}^Z\right)\right]\\
+    ~& \left(\sum\limits_{z''} \sigma_{z''}^X \otimes \ketbra{z''}^Z\right)\\
+    =~& \sum\limits_{x,y,z} P_{XY}(x,y)P_Z(z) \sigma_z \ketbra{x}^X\sigma^{\dagger}_z\otimes \ketbra{y}^Y\otimes \ketbra{z}^Z
+\end{align*}
+\begin{align*}
+    \norm{P_{Key_1 E Test}-\mathbf{Unif}[\brak{0,1}^{cn}]\otimes P_{E Test}}_1=\negl(n).
+\end{align*}
+Thus
+\begin{align*}
+    &\sum\limits_{u, e} \sum\limits_{b\in \brak{0,1}}\left\lvert P_{Key_1E Test}(Key_1=u, E=e, Test=b)-\frac{1}{cn}\cdot  P_{E Test}(E=e, Test=b)\right\rvert \\
+    \geq~& \sum\limits_{u, e} \left\lvert P_{Key_1E Test}(Key_1=u, E=e, Test=0)-\frac{1}{cn}\cdot  P_{E Test}(E=e, Test=0)\right\rvert\\
+    =~& P(Test=0)\cdot \sum\limits_{u, e} \left\lvert P_{Key_1E~|~Test=0}(Key_1=u, E=e~|~Test=0)-\frac{1}{cn}\cdot  P_{E~|~Test=0}(E=e~|~Test=0)\right\rvert
+\end{align*}
+\end{document}

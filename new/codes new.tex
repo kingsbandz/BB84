@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\bsc}{\textup{BSC}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\wt}{{\bf wt}}
+\newcommand{\perm}{\mathsf{Perm}}
+
+\begin{document}
+\section{BSC($p$) to the Permutation Invariant Channel}
+\begin{definition}
+    Let $x\in \brak{0,1}^n$ and $\wt(x)=pn$. Then, given some encoder $\enc: \brak{0,1}^k\to \brak{0,1}^n$ and some message $m\in \brak{0,1}^k$, the channel $\perm_x$ is defined as follows:
+    \[
+    \begin{aligned}
+    \perm_x &: \brak{0,1}^k\to \brak{0,1}^n \\
+    &: \enc(m) \mapsto \enc(m)\oplus \sigma(x), ~~ \sigma\xleftarrow{R} S_n.
+    \end{aligned}
+    \]
+\end{definition}
+\begin{lemma}
+    Suppose we have a coding scheme $(\enc, \dec)$ for the channel $\mathcal{N}\coloneqq \bsc(p)^{\otimes n}$ such that for all messages $m\in \brak{0,1}^k$, it holds that:
+    \[
+    \Pr\left[\dec\left(\mathcal{N}((\enc(m)))\right)\neq m\right]\leq \epsilon, 
+    \]
+    for some $\epsilon>0$. Then, for all $x\in \brak{0,1}^n$ such that $\wt(x)=pn$, it holds that, for all $m\in \brak{0,1}^k$:
+    \[
+    \Pr\left[\dec\left(\perm_x(\enc(m))\right)\right]\leq \epsilon.
+    \]
+\end{lemma}
+\begin{proof}
+    Let us fix $m\in \brak{0,1}^k$. Let us fix $x\in \brak{0,1}^n$ such that $\wt(x)=pn$. Then, the action of the channel $\perm_x(\cdot)$ is to shift the encoding $\enc(m)$ by a string sampled uniformly at random from the set $S_{pn}\coloneqq \brak{y~|~\wt(y)=pn}$. Then, for a fixed $x$, the decoding error of $(\enc, \dec)$ for this channel is given by:
+    \[
+    \frac{1}{{n\choose np}}\sum\limits_{y\in S_{pn}}\Pr\left[\dec\left(\enc(m)\oplus y\right)\neq m\right].
+    \]
+    Now, by the Stirling approximation we have the following bound:
+\end{proof}
+
+\begin{claim}
+Given a probability vector $(p_1, p_2, p_3)$, it holds that:
+\[
+{n\choose np_1 np_2 np_3} p_1^{np_1}p_2^{np_2}p_3^{np_3}\geq \frac{1}{\sqrt{n}}.
+\]
+\end{claim}
+\begin{proof}
+    To see this, we begin with the following bounds which are implied by the Stirling approximation:
+    \[
+    (2\pi n)^{1/2} \left(\frac{n}{e}\right)^n \leq n! \leq 2(2\pi n)^{1/2} \left(\frac{n}{e}\right)^n.
+    \]
+    Then,
+    \begin{align*}
+        {n\choose np_1 np_2 np_3} &\geq \frac{(2\pi n)^{1/2}\left(\frac{n}{e}\right)^n}{8\cdot (2\pi p_1n)^{1/2}\left(\frac{p_1n}{e}\right)^{np_1}\cdot (2\pi p_2n)^{1/2}\left(\frac{p_2n}{e}\right)^{np_2}\cdot (2\pi p_3n)^{1/2}\left(\frac{p_3n}{e}\right)^{np_3}} \\
+        &= \frac{1}{8\cdot (2\pi n)\cdot (p_1p_2p_3)^{1/2}\cdot {p_1}^{np_1}{p_2}^{np_2}{p_3}^{np_3}}\\
+        &\geq \frac{1}{8\cdot (2\pi n)\cdot {p_1}^{np_1}{p_2}^{np_2}{p_3}^{np_3}}.
+    \end{align*}
+    This directly implies that:
+    \[
+    {n\choose np_1 np_2 np_3}{p_1}^{np_1}{p_2}^{np_2}{p_3}^{np_3} > \frac{1}{100 n}.
+    \]
+\end{proof}
+\end{document}

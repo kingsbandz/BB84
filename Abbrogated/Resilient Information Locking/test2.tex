@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}[theorem]{Assumption}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+\newcommand{\perm}{\mathbf{perm}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\epsout}{\varepsilon_{\textup{out}}}
+\newcommand{\delout}{\delta_{\textup{out}}}
+
+
+\begin{document}
+\begin{claim}
+    For $\mathsf{string}_1\preceq \mathsf{string}_2$ and any fixed permutation $\sigma\in S_n$, it holds that:
+    \[
+   \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) \leq \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2)).
+   \]
+\end{claim}
+
+\begin{proof}
+ To see that this holds, first note that since $\mathsf{string}_1\preceq \mathsf{string}_2$, it holds that
+ \[\label{eq:dom}
+ \sigma(\mathsf{string}_1)\big\lvert_i\preceq \sigma(\mathsf{string}_2)\big\lvert_i.\tag{domination}
+ \]
+The only case we need to argue about is when the LHS in the statement of the claim is $1$. We will show that in that case RHS must also be $1$. To that end, suppose that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) =1.
+ \]
+ This implies that $\exists \bb{m}'\neq \bb{m}$  such that:
+ \[d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\leq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right).\]
+
+Suppose, for contradiction, that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))=0.
+ \]
+ This means that (for all $\bb{m}'\neq \bb{m}$):
+ \[
+     d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right) < d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i \right).\]
+ We will need to define some notation:
+ \begin{enumerate}
+     \item $d_1\coloneqq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)$
+     \item $d_2\coloneqq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+     \item $d_{12}\coloneqq d_H\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i,  \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+     \item $d'_1\coloneqq d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)$
+     \item $d'_2\coloneqq d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+ \end{enumerate}
+ By the triangle inequality:
+ \[
+ d_2'\leq d_1'+d_{12}.
+ \]
+ However, we know that:
+ \[
+ d_1' \leq  d_1.
+ \]
+ This implies that:
+ \[
+ d_2' \leq d_1+d_{12}.
+ \]
+ Now, observe that due to Equation \ref{eq:dom}, 
+ \[
+ d_2= d_1+d_{12}.
+ \]
+ Collating all these arguments, we see that:
+ \[
+ d_2'\leq d_2.
+ \]
+ This is a contradiction. Therefore, it must be that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))=1.
+ \]
+ \end{proof}
+\end{document}

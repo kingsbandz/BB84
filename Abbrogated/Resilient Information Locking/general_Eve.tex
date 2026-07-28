@@ -1,0 +1,483 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\avg}{\mathsf{avg}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\out}{\textsf{out}}
+\newcommand{\inn}{\textsf{in}}
+\newcommand{\rd}{\mathsf{red}}
+
+\begin{document}
+\section{Definitions and Facts}
+\begin{definition}[{\bf cq Smooth Min Entropy}]\label{def:cqhmin}
+Given a cq state $\rho^{XE}$, the cq smooth min entropy $\hmin^{\eps}(X|E)$ is defined as:
+\[
+\hmin^{\eps}(X|E)\coloneqq \max\limits_{\substack{\trho^{XE}\overset{\eps}{\approx}\rho^{XE}\\ \trho^{XE} \textup{ is cq }\\ \trho^X\rho^X=\rho^X\trho^X}}-\log \max\limits_{\brak{M_x^E}_x}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right].
+\]
+\end{definition}
+\begin{definition}[{\bf Smooth Min Entropy}]\label{def:qhmin}
+    Given an arbitrary quantum state $\rho^{AE}$, the smooth min entropy $\hmin^{\eps}(A|E)$ is defined as:
+    \[
+    \hmin^{\eps}(A|E)\coloneqq \max\limits_{\trho^{AE}\overset{\eps}{\approx}\rho^{AE}} \max\limits_{\tau^E} \sup\brak{\lambda~|~\trho^{AE}\leq 2^{-\lambda}\I^A\otimes \tau^E}.
+    \]
+\end{definition}
+\begin{definition}[{\bf Average cc Min Entropy}]\label{def:cchmin}
+    Given a distribution $P_{XE}$ where both the $X$ and $E$ systems are classical, we define:
+    \[
+    \hmin^{\avg}(X|E)\coloneqq -\log \sum\limits_{e}P_X(e)2^{\log \max\limits_{x} P_{X|E}(x|e)}.
+    \]
+\end{definition}
+\begin{fact}[{\bf Data Processing}]\label{fact:datatprocessing}
+For any CPTP map $\mathcal{E}^E$, it holds that:
+\begin{align*}
+    \hmin^{\eps}(A|E) &\leq \hmin^{\eps}(A|\mathcal{E}(E)) \\
+    \hmin^{\avg}(X|E) &\leq \hmin^{\avg}(X|\mathcal{E}(E)),
+\end{align*}
+where we use the shorthand $\mathcal{E}(E)$ to denote the action of the CPTP map on the register $E$.
+\end{fact}
+\begin{claim}\label{claim:optiscq}
+    Definition \ref{def:cqhmin} and Definition \ref{def:qhmin} are equivalent when the underlying state is cq.
+\end{claim} 
+\begin{proof}
+    For the purposes of this proof, we will disambiguate between the quantities defined in Definition \ref{def:cqhmin} and Definition \ref{def:qhmin}, by referring to the quantity in Definition \ref{def:cqhmin} as $\hmin^{\eps}[cq](X|E)$. Our proof strategy will be as follows:
+    \begin{enumerate}
+        \item We will first show that the \emph{unsmoothed} versions of $\hmin^{\eps}$ and $\hmin^{\eps}[cq]$ are equivalent when the underlying state is cq.
+        \item We will then show that the optimising state in the definition of $\hmin^{\eps}$ is cq, and diagonalises along the same basis as the classical part of the underlying state.
+    \end{enumerate}
+    To do Step $1$, we will use the alternate definition (but equivalent to Definition \ref{def:qhmin}) of $\hmin^{\eps}$ given in Wehner-Vidick:
+    \[
+    \hmin(X|E)\coloneqq -\log \max\limits_{\textup{CPTP }\Lambda^{E\to A'}}\abs{A} \bra{\Phi}^{AA'} \left(\I^X\otimes \Lambda^{E\to A'}\right)\rho^{XE}\ket{\Phi}^{AA'}.
+    \]
+    Suppose that the CPTP map $\Lambda$ has Kraus elements $A_k$. Then it is not hard to see that the expression inside the log, for a fixed $\Lambda$ is given by:
+    \begin{align*}
+        &\abs{A} \bra{\Phi}^{AA'} \left(\I^X\otimes \Lambda^{E\to A'}\right)\rho^{XE}\ket{\Phi}^{AA'}\\
+        =~&\sum\limits_x P_X(x) \bra{x}\Lambda(\rho_x^E)\ket{x} \\
+        =~& \sum\limits_x P_X(x)  \bra{x}\sum\limits_k A_k\rho_x^EA_k^{\dagger}\ket{x} \\
+        =~& \sum\limits_x P_X(x)  \Tr\left[\left(\sum_k A_k^{\dagger}\ketbra{x}A_k\right)\rho_x^E\right] \\
+        \coloneqq~& \sum\limits_x P_X(x)  \Tr\left[M_x\rho_x^E\right],
+    \end{align*}
+ where we define 
+ \[
+ M_x\coloneqq \left(\sum_k A_k^{\dagger}\ketbra{x}A_k\right).
+ \]
+ Note that $\brak{M_x}_x$ forms a POVM. This immediately implies that:
+ \[
+ \hmin(X|E)\geq \hmin[cq](X|E).
+ \]
+ For the other direction, suppose that the POVM element $M_x$ in the definition of $\hmin[cq]$ has the following eigendecomposition:
+ \[
+ M_x= \sum\limits_{\ell}b_{\ell,x}\ketbra{\varphi_{\ell,x}}.
+ \]
+ We can then define:
+ \[
+ B_{\ell}\coloneqq \sum\limits_{x}\sqrt{b_{\ell,x}}\ket{x}\bra{\varphi_{\ell,x}}.
+ \]
+ We can then define a CPTP map $\Lambda(\cdot)$ with Krauss elements $B_{\ell}$. This then implies that:
+ \[
+ \hmin[cq](X|E)\geq \hmin(X|E).
+ \]
+ We will now show that the optimising state in the definition of $\hmin^{\eps}$ is a cq state, with the classical register diagonalising along the same basis as the underlying state. To show this,  suppose that $\rho^{*XE}$ is the optimising state. The it holds that:
+ \begin{align*}
+     \norm{\rho^{*XE}-\rho^{XE}}_1 \leq \eps,& \\
+      \rho^{*XE} \leq 2^{-\lambda} \I^{X}\otimes \tau^E&,
+ \end{align*}
+ where $\lambda=\hmin^{\eps}(X|E)$ and $\tau^E$ is some state. Now, measure the $X$ register in the basis $\brak{\ketbra{x}}$. This measurement keeps the state $\rho^{XE}$ invariant, but produces a cq state $\rho^{''XE}$ from the state $\rho^{*XE}$, which has the same properties of $\rho^{*XE}$ listed above since measurement as a CPTP map contracts the $1$-norm and preserves operator inequalities. This implies that
+ \[
+ \hmin(X|E)_{\rho^{''}}\geq \lambda,
+ \]
+ which implies that the optimising state can be assumed to be of the form $\rho^{''}$. Therefore, the following equalities hold:
+ \begin{align*}
+     \hmin^{\eps}(X|E) &= \max\limits_{\substack{\trho\overset{\eps}{\approx}\rho\\\trho \textup{ is cq} \\ \trho^X \rho^X=\rho^X\trho^X}} \max\limits_{\tau^E} \sup\brak{\lambda~|~\trho^{AE}\leq 2^{-\lambda}\I^A\otimes \tau^E}\\
+     &= \max\limits_{\substack{\trho\overset{\eps}{\approx}\rho\\\trho \textup{ is cq} \\ \trho^X \rho^X=\rho^X\trho^X}} -\log \max\limits_{\brak{M_x^E}_x}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right] \\
+     &= \hmin^{\eps}[cq](X|E).
+ \end{align*}
+ This concludes the proof.
+ \end{proof}.
+
+ \section{Gelfand Naimark Reduction}
+\begin{fact}
+    Given any POVM $\brak{\Lambda_x^E}_x$ on some system $E$, where outcomes come from a set of classical symbols $\mathcal{X}$, there exists an orthogonal projective measurement $\brak{\Pi_x^{EW}}$, where $\abs{W}=\abs{\mathcal{X}}$, such that for all matrices $M^E$, it holds, for all $x\in \mathcal{X}$, that:
+    \[
+    \Tr\left[\Lambda_x^EM^E \right]=\Tr\left[\Pi_x^{EW}\left(M^E\otimes\ketbra{0}^W\right)\right].
+    \]
+\end{fact}
+\begin{claim}\label{claim:extendedhmin}
+    For any cq state $\rho^{XE}$, and an extension $\varrho^{XEW}\coloneqq \rho^{XE}\otimes \ketbra{0}^W$, for any fixed system $W$, it holds that, for all $\eps>0$, that:
+    \[
+    \hmin^{\eps}(X|E)_{\rho}=\hmin^{\eps}(X|EW)_{\varrho}.
+    \]
+\end{claim}
+\begin{proof}
+    To see this, first note that the system $EW$ is obtained by a CPTP map on the system $E$, by simply appending the state $\ketbra{0}^{W}$ to the state $\rho^{XE}$. Therefore, by the data processing inequality,
+    \[
+    \hmin^{\eps}(X|E)_{\rho}\leq \hmin^{\eps}(X|EW)_{\varrho}.
+    \]
+    The other direction is also true, since one can simply trace out the system $W$ from $\varrho^{XEW}$ to recover $\rho^{XE}$, i.e.,
+    \[
+        \hmin^{\eps}(X|E)_{\rho}\geq \hmin^{\eps}(X|EW)_{\varrho}.
+    \]
+    This implies that:
+    \[
+        \hmin^{\eps}(X|E)_{\rho}=\hmin^{\eps}(X|EW)_{\varrho}.
+    \]
+    This concludes the proof.
+\end{proof}
+\begin{claim}\label{claim:extendedhminmeasurement}
+    Given a state $\rho^{XE}$, the optimising pair in the definition of $\hmin^{\eps}(X|E)_{\rho}$ can be assumed to be of the form 
+    \[
+    \left(\rho_{*}^{XE}\otimes \ketbra{0}^W, \brak{\Pi_x^{EW}}_x\right),
+    \]
+    where $\rho_{*}^{XE}\overset{\eps}{\approx} \rho^{XE}$, $\brak{\Pi_x^{EW}}_x$ is an orthogonal projective measurement and where $\abs{W}=\abs{\mathcal{X}}$.
+\end{claim}
+\begin{proof}
+    First, define:
+    \[
+    \varrho^{XEW}\coloneqq \rho^{XE}\otimes \ketbra{0}^W,
+    \]
+    where $\abs{W}=\abs{\mathcal{X}}$. Let $\left(\rho_{*}^{XE}, \brak{{M_{*}^{E}}_x}_x\right)$ be an optimising pair for $\hmin^{\eps}(X|E)_{\rho}$. Then, by Claim \ref{claim:extendedhmin}, it holds that $\left(\rho_{*}^{XE}\otimes \ketbra{0}^W, \brak{{M_{*}^{E}}_x\otimes \ketbra{0}^W}_x\right)$ is an optimising pair for $\hmin^{\eps}(X|EW)_{\varrho}$. Now, by the Gelfand Naimark theorem, there exists and orthogonal projective measurement $\brak{\Pi_x^{EW}}_x$, such that for all $x\in \mathcal{X}$ and all matrices $M^E$, it holds that:
+    \[
+    \Tr\left[\Pi_x^{EW}\left(M^E\otimes \ketbra{0}^W\right)\right]= \Tr\left[{M_{*}}_x M^E\right].
+    \]
+    This immediately implies that $\left(\rho_{*}^{XE}\otimes \ketbra{0}^W, \brak{\Pi_x^{EW}}_x\right)$ is an optimising pair for $\hmin^{\eps}(X|E)_{\rho}$. This concludes the proof.
+\end{proof}\section{Quantum to Classical Reduction}
+We consider the case when Alice and Eve share the cq state $\rho^{XE}$. First note that Claim \ref{claim:extendedhmin} implies (for some fixed system $W$, where we choose $W$ so that $\abs{W}=\abs{\mathcal{X}}$):
+ \[
+     2^{-\hmin^{\eps}(X|E)_{\rho}}= \min\limits_{\substack{\trho^{XEW}\overset{\eps}{\approx}\varrho^{XEW}\\ \trho^{XEW} \textup{ is cq }\\ \trho^X\varrho^X=\varrho^X\trho^X}}\max\limits_{\brak{M_x^{EW}}_x}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^{EW}_x\right].
+    \]
+ where recall that:
+ \[
+ \varrho^{XEW}= \rho^{XE}\otimes \ketbra{0}^W.
+ \]
+ In the interest of brevity, we will abbreviate the minimisation of $\trho^{XEW}$ as simply $\min\limits_{\trho}$. Consider the following derivation:
+ \begin{align*}
+     2^{-\hmin^{\eps}(X|E)_{\rho}} &= \min\limits_{\trho}\max\limits_{\brak{M_x^{EW}}_x}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^{EW}_x\right] \\
+     &\overset{\textbf{Sion's minimax}}{=} \max\limits_{\brak{M_x^{EW}}_x}\min\limits_{\trho}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^{EW}_x\right].
+ \end{align*}
+ We could apply Sion's minimax theorem here because:
+ \begin{enumerate}
+     \item The set of all POVMs of the form $\brak{M_x^{EW}}_x$ for a fixed set of outcome $\mathcal{X}$ is convex.
+     \item The set of cq states over which $\trho^{XEW}$ is optimised is compact and convex, since this is the set of all cq states who's $X$ marginal commutes with $\varrho^X$.
+     \item The function $\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^{EW}_x\right]$ is linear in $\trho^{XEW}$ as well as $\brak{M_x^{XEW}}_x$.
+ \end{enumerate}
+ 
+\begin{definition}
+    We define the set $\mathsf{ORTH}(EW)$ to be the set of all orthogonal projective POVMs on the systems $EW$.
+\end{definition}
+
+\begin{claim}\label{claim:GelfandNaimarkopt}
+    It holds that:
+    \[
+    2^{-\hmin^{\eps}(X|E)_{\rho}} = \sup\limits_{\mathsf{ORTH}(EW)}\min\limits_{\trho}\sum_{x}\widetilde{P}_X(x)\Tr\left[\Pi_{x}\trho^{EW}_x\right],
+    \]
+    where we use the abbreviation 
+    \[
+    \min\limits_{\trho}\coloneqq \min\limits_{\substack{\trho^{XEW}\overset{\eps}{\approx}\varrho^{XEW}\\ \trho^{XEW} \textup{ is cq }\\ \trho^X\varrho^X=\varrho^X\trho^X}}.
+    \]
+\end{claim}
+\begin{proof}
+    We know from the discussion so far that:
+    \[
+    2^{-\hmin^{\eps}(X|E)_{\rho}} = \max\limits_{\brak{M_x^{EW}}_x}\min\limits_{\trho}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^{EW}_x\right].
+    \]
+    We also know from Claim \ref{claim:extendedhminmeasurement} that there exists some state $\rho_{*}^{XEW}$ and an orthogonal projective POVM $\brak{\Pi_x^{EW}}_x\in \mathsf{ORTH}(EW))$, such that $\left(\rho_{*}^{XEW}, \brak{\Pi_x^{EW}}_x\right)$ is an optimising pair for $\hmin^{\eps}(X|E)_{\rho}$. This implies that if we take the supremum of the expression $\left(\min\limits_{\trho}\sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^{EW}_x\right]\right)$ over all POVMs in $\mathsf{ORTH}(EW)$ we would still attain the value $2^{-\hmin^{\eps}(X|E)_{\rho}}$ (note that in this case the supremum is achieved). This concludes the proof.
+\end{proof}
+ Now, fix a pair $\left(\brak{\Pi_x^{EW}}_x, \trho^{EW}\right)$. Note that the action of this POVM on $\trho^{XEW}$ creates a distribution $\widetilde{P}_{X\widehat{X}}$, where $\widehat{X}$ contains classical symbols from $\mathcal{X}$. Then it holds that for any pair $\left(\brak{\Pi_x^{EW}}_x, \trho\right)$,
+ \begin{align*}
+     \sum_{x}\widetilde{P}_X(x)\Tr\left[\Pi_{x}\trho^{EW}_x\right] &= \Pr\limits_{\widetilde{P}_{X\widehat{X}}}\left[X=\widehat{X}\right] \\
+     &= \sum\limits_{x}\widetilde{P}_{\widehat{X}}(x)\Pr\limits_{\widetilde{P}_{X|\widehat{X}=x}}\left[X=x|\widehat{X}=x\right] \\
+     &\leq \sum\limits_{x}\widetilde{P}_{\widehat{X}}(x)\max\limits_{x'} \widetilde{P}_{X|\widehat{X}=x}(x') \\
+     &= 2^{-\hmin^{\avg}(X|\widehat{X})_{\widetilde{P}}}. 
+ \end{align*}
+ Now, consider the eigendecomposition of $\Pi^{EW}_x$:
+ \[
+ \Pi_x= \sum\limits_{\ell}\ketbra{\varphi_{\ell,x}}^{EW}.
+ \]
+ Then, $\brak{\ketbra{\varphi_{\ell,x}}^{EW}}_{\ell,x}$ is a POVM and suppose that it produces the distribution $\widetilde{Q}_{X\widehat{X}L}$ after acting on the state $\widetilde{\rho}^{XEW}$. Then, by the data processing inequality for the average min entropy for classical states, we know that:
+ \[
+ \hmin^{\avg}(X|\widehat{X}L)_{\widetilde{Q}}\leq \hmin^{\avg}(X|\widehat{X})_{\widetilde{P}},
+ \]
+ where the CPTP map acting on $\widehat{X}L$ is simply the trace out operation on the system $L$. This implies that for all pairs $\left(\brak{\Pi^{EW}_x}_x, \trho\right)$,
+ \[
+ \sum_{x}\widetilde{P}_X(x)\Tr\left[M_{x}\trho^E_x\right] \leq 2^{-\hmin^{\avg}(X|\widehat{X}L)_{\widetilde{Q}}}.
+ \]
+\begin{fact}
+    Given functions $f, g: \mathsf{X}\times \mathsf{Y}\to \mathbb{R}$, if it holds that for all $(x,y)$:
+    \[
+    f(x,y)\leq g(x,y),
+    \]
+    then:
+    \[
+    \sup\limits_{x}\inf\limits_{y} f(x,y) \leq \sup\limits_{x}\inf\limits_{y} g(x,y).
+    \]
+\end{fact}
+ 
+ Then, we see that:
+ \[
+ 2^{-\hmin^{\eps}(X|E)_{\rho}} \leq \sup\limits_{\mathsf{ORTH}(EW)}\min\limits_{\trho} 2^{-\hmin^{\avg}(X|\widehat{X}L)_{\widetilde{Q}}}.
+ \]
+We will now enlarge the space over which the maximisation happens. To do this, note that in the RHS above, we are essentially maximising over rank $1$ POVMs consisting of orthogonal elements of the form $\brak{\ketbra{\varphi}_{\ell,x}^{EW}}$, with the added constraint that these POVMs are derived by writing down the eigendecomposition of orthogonal POVMs acting on the space $EW$ and giving outcomes in the space $\mathcal{X}$. We will now remove this constraint and maximise over all rank $1$ orthogonal POVMs acting on the system $EW$ and storing their classical outcomes in a system $E_c$, where we require $\abs{E_c}=\abs{EW}$. Note that, necessarily, these POVMs have the form $\brak{\ketbra{\varphi_{ew}}^{EW}}_{ew}$, where it holds that $\brak{\ket{\varphi_{ew}}^{EW}}$ is an orthonormal basis of $EW$. We also use a fixed bijection $f: [\abs{EW}]\to [\abs{E_c}]$ to relabel the measurement outcomes. This step can only increase the RHS, and therefore we can write:
+\[
+2^{-\hmin^{\eps}(X|E)_{\rho}} \leq \sup\limits_{\substack{\brak{\ketbra{\varphi_{ew}}^{EW}}\\\brak{\ket{\varphi_{ew}}} \textup{ is an }\\\textup{orthonormal basis}}}\min\limits_{\trho} 2^{-\hmin^{\avg}(X|E_c)_{\widetilde{Q}}}.
+\]
+ 
+ \section{Protocol Specific Reduction}
+ 
+ \begin{claim}\label{claim:reducedpovm}
+     Given a system $EW$ and an orthonormal basis $\brak{\ket{\varphi_{ew}}^{EW}}$, consider a system $E_c$ such that $\abs{E_c}=\abs{EW}$. Let $f: [\abs{EW}]\to [\abs{E_c}]$ be a bijection. Then,  the set of operators $\brak{a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}^E}_{e_c}$ forms a POVM on the system $E$, where:
+     \begin{align*}
+         &\sqrt{a_{f(ew)}}\ket{\varphi_{f(ew)}^{\rd}}^E\coloneqq \left(\I^E\otimes \bra{0}^W\right) \ket{\varphi_{ew}}^{EW} \\
+         \intertext{ and }
+         &a_{f(ew)} = \Tr\left[\left(\I^E\otimes \ketbra{0}^W\right)\ketbra{\varphi_{ew}}^{EW}\right].
+     \end{align*}
+ \end{claim}
+ \begin{proof}
+     Note that:
+     \begin{align*}
+         \sum\limits_{e_c} a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}^E &= \sum\limits_{f(ew)} a_{f(ew)}\ketbra{\varphi_{f(ew)}^{\rd}}^E \\
+         &= \sum\limits_{ew} \left(\I^E\otimes \bra{0}^W\right)\cdot \ketbra{\varphi_{ew}}^{EW} \\
+         &= \left(\I^E\otimes \bra{0}^W\right)\cdot \left(\I^{E}\otimes \I^W\right) \\
+         &= \I^E.
+     \end{align*}
+     This concludes the proof.
+ \end{proof}
+
+ \begin{definition}
+Given the setting of Claim \ref{claim:reducedpovm}, we call $\brak{a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}^{E}}$ the reduced POVM of $\brak{\ketbra{\varphi_{ew}}^{EW}}_{ew}$ on the system $E$.
+ \end{definition}
+We will need the following is a slightly modified restatement of Lemma $2.12$ from Fawzi, Hayden and Sen:
+ \begin{fact}\label{fact:senhaydenfawzi}
+     Given $n$, $d=2^n$, $\eps=2^{-\polylog(n)}$, let $V_0, V_1, \ldots V_k$ be a set of unitaries defining $\gamma$-MUBs for some $k\in \left[\frac{2}{\eps^2}\right]$. Then, for all $\ket{\psi}\in \mathbb{C}^d$ ($\ket{\psi}$ being a pure state), there exists a subset $\good_{\psi}$ of $\left[\frac{2}{\eps^2}\right]$ of size at least $(1-\eps)\left[\frac{2}{\eps^2}\right]$, such that for all $k\in \good_{\psi}$, there exists a subset $\good_{\psi, k}$ of $x\in \brak{0,1}^n$, such that:
+     \begin{align*}
+         &\Pr\limits_{\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_k\right)}\left[\good_{k, \psi}\right]\geq 1-\eps \\
+         & \max\limits_{x\in \good_{k,\psi}} \Pr_{\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_k\right)}\left[x\right] \leq O(2^{-n/4}).
+     \end{align*}
+     Here, $\mathcal{M}$ is the measurement along the computational basis $\brak{\ketbra{x}}$.
+ \end{fact}
+For our setting, let us first fix a rank $1$ orthogonal POVM $\brak{\ketbra{\varphi}_{ew}}^{EW}$ on the system $EW$, and the bijection $f: [\abs{EW}]\to [\abs{E_c}]$. We can then consider the following:
+\[
+\begin{aligned}
+P_{XE_c} &\coloneqq \sum\limits_{x\in\brak{0,1}^n}\frac{1}{2^n}\ketbra{x}^X\otimes \sum\limits_{e_c}\left[\sum\limits_{k}\frac{1}{K}\bra{\varphi_{f^{-1}(e_c)}}\left({V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W\right)\ket{\varphi_{f^{-1}(e_c)}}\right]~\ketbra{e_c}^{E_c}\\ &= \sum\limits_{x\in\brak{0,1}^n}\frac{1}{2^n}\ketbra{x}^X\otimes \sum\limits_{e_c}\left[\sum\limits_{k}\frac{1}{K}a_{e_c}\bra{\varphi_{e_c}^{\rd}}V_k\ketbra{x}V_k^{\dagger}\ket{\varphi_{e_c}^{\rd}}\right]~\ketbra{e_c}^{E_c}\\
+&= \Lambda^{E\to E_c}\left(\rho^{XE}\right).
+\end{aligned}
+\]
+Here $\Lambda=\brak{a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}}_{e_c}$ is the reduced POVM of $\brak{\ketbra{\varphi_{ew}}^{EW}}_{ew}$. We can write the above due to the fact that after encoding the uniformly random string $x$ using a randomly chosen $V_k$ based on the shared secret key $k$, Alice simply sends the encoded state. Therefore, the most general scenario is when Eve simply keeps the entire state that she received. We do not bother with whether the protocol proceeds or not. We will prove security in this most general case. In the above equation, $K=\frac{2}{\eps^2}$ where $\eps$ is as defined in Fact \ref{fact:senhaydenfawzi}. 
+
+
+We will now construct a sub-distribution $\widetilde{P}_{XE_c}\overset{\eps}{\approx} P_{XE_c}$, such that, for all $e_c$,
+\[
+\max\limits_{x}\widetilde{P}_{XE_c}(x|e_c)\leq O(2^{-n/4}).
+\]
+Our ultimate goal in this section is to show the existence of a sub-state $\widetilde{\rho}^{XEW}\overset{\eps}{\approx}\varrho^{XEW}$ such that  measuring $\trho^{XEW}$ produces the dsitribution $\widetilde{P}_{XE_c}$.
+\begin{lemma}
+    There exists a sub-distribution $\widetilde{P}_{XE_c}\overset{\eps}{\approx} P_{XE_c}$, such that, for all $e_c$,
+\[
+\max\limits_{x}\widetilde{P}_{XE_c}(x|e_c)\leq O(2^{-n/4}).
+\]
+\end{lemma}
+\begin{proof}
+    It will be helpful for the proof to rewrite $P_{XE_c}$ as follows:
+    \[
+    P_{XE_c}=\sum\limits_{e}\frac{a_{e_c}}{2^n}~\ketbra{e_c}^{E_c}\otimes\left(\sum\limits_{k}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)
+    \]
+    Fix an $e_c$. Then, for the corresponding set $\good_{\varphi_{e_c}^{\rd}}$ given by Fact \ref{fact:senhaydenfawzi}, we have:
+    \[
+    \begin{aligned}
+        &\Tr\left[\left(\sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)\right] \\
+        =&~ \sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right] \\
+        =&~\sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K} \Tr\left[V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\right] \\
+        =&~\sum\limits_{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}}\frac{1}{K} \\
+        \leq &~ \eps.
+    \end{aligned}
+    \]
+Now define:
+\[
+P_{XE_c}^1\coloneqq \sum\limits_{e}\frac{a_{e_c}}{2^n}~\ketbra{e_c}^{E_c}\otimes\left(\sum\limits_{k\in\good_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\brak{0,1}^n}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)
+\]
+It is not hard to see that:
+\[
+\norm{P_{XE_c}-P_{XE_c}^1}_1\leq \eps.
+\]
+Again, fix $e_c$ and $k\in \good_{\varphi_{e_c}^{\rd}}$. Then, for the corresponding set $\good_{\varphi_{e_c}^{\rd}, k}$, by Fact \ref{fact:senhaydenfawzi},
+\begin{align*}
+    &\Tr\left[\sum\limits_{x\in \overline{\good}_{\varphi_{e_c}^{\rd}, k}}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right] \\
+    =&~ \Pr\limits_{\mathcal{M}(V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k)}\left[\overline{\good}_{\varphi_{e_c}^{\rd}, k}\right] \\
+    \leq&~ \eps.
+\end{align*}
+Therefore, we can define:
+\[
+\widetilde{P}_{XE_c}\coloneqq \sum\limits_{e}\frac{a_{e_c}}{2^n}~\ketbra{e_c}^{E_c}\otimes\left(\sum\limits_{k\in \good_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\sum\limits_{x\in\good_{\varphi_{e_c}^{\rd}, k}}\ketbra{x}^X~ \left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\right)
+\]
+It is again not hard to see that:
+\[
+\norm{P_{XE_c}^1-\widetilde{P}_{XE_c}}_1\leq \eps.
+\]
+Therefore, by the triangle inequality, it holds that:
+\[
+\norm{P_{XE_c}-\widetilde{P}_{XE_c}}_1\leq 2\eps.
+\]
+Note that, by Fact \ref{fact:senhaydenfawzi} it also holds that, for all $e_c$, anf for any $k\in \good_{\varphi_{e_c}^{\rd}}$,
+\[
+\left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]\leq O(2^{-n/4}).
+\]
+To compute $\widetilde{P}_{X|e_c}$, we simply sum up the terms $\left[\bra{x}V_k^{\dagger}\ketbra{\varphi_{e_c}^{\rd}}V_k\ket{x}\right]$ over all settings of $k\in \good_{\varphi_{e_c}^{\rd}}$. This term is clearly maximised when $x\in \good_{\varphi_{e_c}^{\rd}, k}$ for all $k\in \good_{\varphi_{e_c}^{\rd}}$. Therefore,
+\[
+\begin{aligned}
+\widetilde{P}_{X|e_c}(x) &\leq \sum\limits_{k\in \good_{\varphi_{e_c}^{\rd}}}\frac{1}{K}\cdot O(2^{-n/4}) \\
+&\leq O(2^{-n/4}).
+\end{aligned}
+\]
+This completes the proof.
+\end{proof}
+\subsection*{Construction}
+Recall that for us:
+\[
+\rho^{XE}= \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{x}^X\otimes \left(\sum\limits_{k}\frac{1}{K}V_k\ketbra{x}V_k^{\dagger}\right)^E
+\]
+and 
+\[
+ \varrho^{XEW}\coloneqq \rho^{XE}\otimes \ketbra{0}^W
+ \]
+where $\abs{W}=\abs{X}$. Also recall that for any fixed $\brak{\ketbra{\varphi_{ew}}^{EW}}_{ew}$ and its reduced POVM $\brak{a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}^E}_{e_c}$, we know that for all $e_c$, and for all matrices $M^E$:
+ \[
+ \Tr\left[\ketbra{\varphi}_{f^{-1}(e_c)}^{EW}\left(M^{E}\otimes \ketbra{0}^{W}\right)\right]= \Tr\left[a_{e_c}\ketbra{\varphi_{e_c}^{\rd}}M^E\right],
+ \]
+where $f$ is a fixed bijection between $[\abs{EW}]$ and $[\abs{E_c}]$. We call an element $\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}$ bad for a fixed $(k, x)$ if:
+ \[
+ \begin{aligned}
+\brak{k\in \overline{\good}_{\varphi_{e_c}^{\rd}}} \bigvee \left\{k\in \good_{\varphi_{e_c}^{\rd}} \wedge x\in \overline{\good}_{\varphi_{e_c}^{\rd}, k}\right\}
+ \end{aligned}
+ \]
+ We define the set $\textsc{bad}(k,x)$ to be the subset of those indices $e_c$ for which the elements $\ketbra{\varphi_{f^{-1}(e_c)}^{EW}}$ are bad for that fixed $(k,x)$. We define:
+ \[
+ \ketbra{\psi(k,x)}^{EW}\coloneqq \left(\I^{EW}-\sum\limits_{e\in \textsc{Bad}(k,x)}\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}\right)\cdot \left({V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W\right).
+ \]
+ We further define:
+ \[
+ \widetilde{\rho}^{XEW}\coloneqq \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{x}^X\otimes \left(\sum\limits_{k}\frac{1}{K}\ketbra{\psi(k,x)}^{EW}\right).
+ \]
+ \begin{lemma}
+     It holds that:
+     \begin{align*}
+         &\Pi^{EW\to E_c}\left(\widetilde{\rho}^{XEW}\right)= \widetilde{P}_{XE_c}, \\
+         \intertext{ and }
+         & \norm{\rho^{XEW}-\widetilde{\rho}^{XEW}}_1 \leq O(\eps^{1/4}).
+     \end{align*}
+ \end{lemma}
+ \begin{proof}
+     For the first claim, note that when $EW$ is measured with $\brak{\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}}_{f^{-1}(e_c)}$, only those $e_c$'s survive the measurement for whom:
+     \[
+     k\in \good_{\varphi_{e_c}^{\rd}}\bigwedge x\in \good_{\varphi_{e_c}^{\rd}, k}.
+     \]
+    Also, we can see that for an $e_c\notin \textsc{bad}(k,x)$:
+     \[
+     \Tr\left[\ketbra{\varphi_{f^{-1}(e_c)}} \ketbra{\psi(k,x)}^{EW}\right]= \Tr\left[a_{e_c}\ketbra{\varphi}_e V_k\ketbra{x}V_k^{\dagger}\right].
+     \]
+     Collating these arguments together, we see that :
+     \[
+     \Pi^{EW\to E_c}\left(\widetilde{\rho}^{XEW}\right)= \widetilde{P}_{XE_c}.
+     \]
+     For the second claim, note that $\Pi^{EW\to E_C}(\cdot)$ is a CPTP map, and therefore does not change the trace of $\widetilde{\rho}^{XEW}$. Now, from the fact that $\widetilde{P}_{XE_c}\overset{2\eps}{\approx}P_{XE_c}$, and the monotonicity of trace, we know that:
+     \[
+     \Tr\left[\widetilde{P}_{XE_c}\right] \geq 1-2\eps.
+     \]
+     This immediately implies that:
+     \begin{align*}
+         \Tr\left[\widetilde{\rho}^{XEW}\right] &= \sum\limits_{x\in \brak{0,1}^n }\sum\limits_{k} \frac{1}{2^n}\frac{1}{K} \Tr\left[\psi(k,x)\right] \\
+         &\geq 1-2\eps.
+     \end{align*}
+     Since for all $(k,x)$, $0\leq\Tr\left[\psi(k,x)\right]\leq 1$, it holds via Markov's inequality that there exists a subset $\mathcal{S}\subseteq \brak{0,1}^n\times [K]$, such that:
+     \[
+     \begin{aligned}
+         &\frac{\abs{\mathcal{S}}}{2^n\cdot K}\geq 1-2\sqrt{\eps}, \\
+         &\Tr\left[\psi(k,x)\right] \geq 1-2\sqrt{\eps}, ~~\forall (x,k)\in \mathcal{S}.
+     \end{aligned}
+     \]
+     Note that for any $(x, k)\in \mathcal{S}$, the above implies, via the Gentle Measurement Lemma that:
+     \[
+     \left(\I^{EW}-\sum\limits_{e_c\in \textsc{Bad}(k,x)}\ketbra{\varphi_{f^{-1}(e_c)}}^{EW}\right)\cdot \left({V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W\right) \overset{4\eps^{1/4}}{\approx}{V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W.
+     \]
+     Therefore:
+     \begin{align*}
+         \norm{\rho^{XEW}-\widetilde{\rho}^{XEW}}_1 &\leq \sum\limits_{x\in \brak{0,1}^n, k} \frac{1}{2^n\cdot K}\norm{\psi(k,x)-{V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W}_1 \\
+         &\leq \sum\limits_{(x, k)\in \mathcal{S}} \frac{1}{2^n\cdot K}\norm{\psi(k,x)-{V_k\ketbra{x}V_k^{\dagger}}^E\otimes \ketbra{0}^W}_1 +\frac{2\abs{S^c}}{2^n\cdot K} \\
+         &\leq 4\eps^{1/4}+4\sqrt{\eps} \\
+         &=O(\eps^{1/4}).
+     \end{align*}
+     This concludes the proof.
+ \end{proof}
+
+
+ \section{Including the Random Permutation}
+ The arguments in the previous sections showed that the following encoding strategy ensures that there is enough min entropy in the random string sampled by Alice, even if Eve has access to the encoded state (but not the secret key). The actual protocol however will involve the following steps:
+ \begin{enumerate}
+     \item Alice samples a uniformly random string $C_{\out}\xleftarrow{R} \brak{0,1}^n$. 
+     \item Alice encodes $C_{\out}$ using the shared secret key $k$ and sends the encoded register to Bob. Eve intercepts this state. At this stage the global state is as follows:
+     \[
+     \rho^{C_{\out}E}= \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{\out}}\otimes \left(\sum\limits_{k}\frac{1}{K}V_k\ketbra{c}V_k^{\dagger}\right)^E.
+     \]
+     \item Eve performs some arbitrary quantum operation to map the system $E$ to $E'B$. She then sends the share $B$ to Bob.
+     \item Bob receives the contents of the system $B$ and raises a flag to indicate that he's received something.
+     \item Alice now samples a uniformly random permutation $\sigma\xleftarrow{R} S_n$, where $S_n$ is the symmetric group on $[n]$. To model this situation one can imagine that Alice has a local state 
+     \[
+     \sum\limits_{r\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}.
+     \]
+     Essentially Alice samples a uniformly random $T\xleftarrow{R} [n!]$ which corresponds to the permutation $\sigma_T\in S_n$.
+     \item Alice then performs a local controlled unitary operation on her systems $S_AC_{\out}\to S_AC_{\inn}$ to get the state:
+     \[
+     \rho^{C_{\out}E}= \sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}\otimes \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{\sigma^{-1}_t c}^{C_{\inn}}\otimes \rho^{BE'}_{c}.
+     \]
+     Here we denote by $\rho_c^{BE'}$ the shard state between Bob and Eve.
+     \item Note that $C_{\inn}\cong C_{\out}$.
+     \item Alice sends a copy of the $S_A$ register to Bob via an authenticated public channel. We can assume that Eve also keep a copy of this classical register in a register $S_E$.
+     
+ \end{enumerate}
+ \begin{lemma}
+     It holds that:
+     \[
+     \hmin^{\eps}(C_{\inn} | E'S_E)\geq \hmin^{\eps}(C_{\out} | E).
+     \]
+ \end{lemma}
+ \begin{proof}
+     For the purpose of brevity we define:
+     \[
+     \lambda\coloneqq \hmin^{\eps}(C_{\out}|E).
+     \]
+     Firstly, by definition, we know that there exists a state $\tau^E$ and $\trho^{C_{\out}E}\overset{\eps}{\approx}\rho^{C_{\out}E}$ such that:
+     \[
+     \trho^{C_{\out}E} \leq 2^{-\lambda} \I^{C_{\out}}\otimes \tau^{E}. 
+     \]
+     This state $\trho^{C_{\out}E}$ is close to the actual global state at Step $2$ in the description above. After this point, Eve does some quantum operation and maps the system $E\to E'B$. Since we are only bothered about the joint state between Alice and Eve, we trace out $B$. This sequence of CPTP maps does not increase the distance between the states $\trho^{C_{\out}E'}$ and  $\rho^{C_{\out}E'}$ (the actual global state). Further, let $\tau^{E'}$ be the state on the system $E'$ after performing these operations on the state $\tau^E$. Since CPTP maps preserve operator inequalities, this implies that:
+     \[
+     \trho^{C_{\out}E'}\leq 2^{-\lambda}\I^{C_{\out}}\otimes \tau^{E'}.
+     \]
+     After this, Alice introduces the state $\sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}$ and performs a controlled local unitary on the systems $S_AC_{\out}$ which essentially permutes a string $c\in \brak{0,1}^n$ according to the permutation $\sigma_t$. Let us call this unitary $U^{S_AC_{\out}\to S_AC_{\inn}}$. Note that:
+     \[
+     U^{S_AC_{\out}\to S_AC_{\inn}}\cdot \left(\sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}\otimes \I^{C_{\out}}\right) = \sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}\otimes \I^{C_{\inn}}.
+     \]
+     Therefore, defining
+     \[
+     \rho^{S_AC_{\inn}E'}\coloneqq U^{S_AC_{\out}}\cdot \left(\sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}\otimes\rho^{C_{\out}E'}\right),
+     \]
+     and similarly for $\trho^{S_AC_{\inn}E'}$ (which is again close to $\rho^{S_AC_{\inn}E'}$), we see that:
+     \[
+     \trho^{C_{\inn}S_AE'}\leq 2^{-\lambda}\I^{C_{\inn}}\otimes \left(\sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}\otimes \tau^{E'}\right).
+     \]
+     Finally, we can envision that the contents of the $S_A$ register is sent to $S_E$ via a completely dephasing map. This implies that:
+     \[
+     \trho^{C_{\inn}S_EE'}\leq 2^{-\lambda}\I^{C_{\inn}}\otimes \left(\sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_E}\otimes \tau^{E'}\right).
+     \]
+    This implies that there exists a $\trho^{C_{\inn}S_EE'}\overset{\eps}{\approx}\rho^{C_{\inn}S_EE'}$ for which:
+    \[
+    \hmin(C_{\inn}| S_EE')\geq \lambda.
+    \]
+    Again, by the definitions of the smoothed min-entropy and $\lambda$, we see that this implies that:
+    \[
+    \hmin^{\eps}(C_{\inn}| S_EE')\geq \hmin^{\eps}(C_{\out}|E).
+    \]
+    This concludes the proof.
+ \end{proof}
+\end{document}
+  

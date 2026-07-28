@@ -1,0 +1,1229 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\xor}{\mathsf{xor}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\plog}{\mathsf{poly log}}
+\newcommand{\talpha}{\widetilde{\alpha}}
+\newcommand{\nice}{\textsc{nice}}
+\newcommand{\coin}{\mathsf{Coin}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\bX}{\bb{X}}
+\newcommand{\bZ}{\bb{Z}}
+\newcommand{\bXZ}{\bb{XZ}}
+\newcommand{\bI}{\bb{I}}
+ \newcommand{\bE}{\bb{E}}
+ \newcommand{\wtt}[1]{\widetilde{#1}}
+ \newcommand{\sdd}{\oplus_{\bot}}
+ \newcommand{\bbra}[1]{\langle\bra{#1}}
+ \newcommand{\kket}[1]{\ket{#1}\rangle}
+ \newcommand{\pth}{p_{th}}
+ \newcommand{\bad}{\textsc{bad}}
+ \newcommand{\sth}{s_{th}}
+
+\begin{document}
+
+\section{Smooth Min-Max Entropies}
+
+\subsection{Smooth Min-Max Entropies}
+
+\begin{definition}[{\bf The set of Subnormalized States}]
+    Given a system $A$, we refer to $\mathcal{S}_{\leq}(A)$ as the set of all positive semidefinite matrices $\rho$ such that $0< \Tr\rho\leq 1$. We will often refer to members of this set informally as a substate.
+ \end{definition}
+
+\begin{definition}[{\bf Generalized Fidelity and Purified Distance}]\label{def:fidelity}
+    For any two subnormalized states $\rho, \sigma$, the generalized fidelity if defined as:
+    \[
+    \overline{F}(\rho, \sigma)\coloneqq F(\rho, \sigma)+\sqrt{\left(1-\Tr\rho\right)\left(1-\Tr\sigma\right)},
+    \] 
+    where 
+    \[
+    F(\rho, \sigma)=\norm{\sqrt{\rho}\sqrt{\sigma}}_1.
+    \]
+    The purified distance is then defined as 
+    \[
+    P(\rho, \sigma)\coloneqq \sqrt{1-\overline{F}(\rho, \sigma)^2}.
+    \]
+\end{definition}
+
+\begin{definition}[{\bf Epsilon Ball}]\label{def:epsilonBall}
+    Given a substate $\rho$, we define the $\eps$-ball arouond $\rho$ as follows, assuming that $\eps\leq \Tr\sqrt{\rho}$, as follows:
+    \[
+    \mathcal{B}^{\eps}(\tau)\coloneqq \brak{\tau~|~\tau \textup{ is a substate }, P(\tau, \sigma)\leq \eps}.
+    \]
+\end{definition}
+
+\begin{definition}[{\bf Conditional Smooth Min Entropy}]\label{def:minEntropy}
+    Given a bipartite subnormalized state $\rho^{AB}$, we define the conditional min entropy as:
+    \begin{align*}
+        &H_{\min}(A|B)_{\rho}\coloneqq \max\limits_{\sigma^B\in \mathcal{S}_{\leq}(B)}H_{\min}(A|B)_{\rho~|~\sigma}, \\
+        \intertext{ where }
+        &H_{\min}(A|B)_{\rho~|~\sigma}\coloneqq \sup \brak{\lambda\in \mathbb{R}~|~\rho^{AB}\leq 2^{-\lambda}\mathbb{I}^A\otimes \sigma^B}.
+    \end{align*} 
+    We then define the {\bf smooth conditional min entropy} as:
+    \[
+    H_{\min}^{\eps}(A|B)_{\rho}\coloneqq \max\limits_{\rho'\in \mathcal{B}^{\eps}(\rho)}H_{\min}(A|B)_{\rho'}.
+    \]
+\end{definition}
+
+\begin{definition}{{\bf (Conditional Smooth Max Entropy)}}\label{def:maxEntropy}
+    Given a bipartite quantum state $\rho^{AB}$, we define the {\bf smooth max entropy } as
+    \[
+    H_{\max}^{\eps}(A|B)_{\rho} \coloneqq \min\limits_{\rho'\in \mathcal{B}^{\eps}(\rho)}\max\limits_{\sigma^B} 2\log F\left(\rho^{'AB}, \textup{\one}^A\otimes \sigma^B \right)
+    \]
+    
+    \end{definition}
+
+\subsection{Useful Properties}
+
+\begin{fact}\label{fact:ccHmin}
+Given a probability distribution $P_{XY}$, it holds that:
+\[
+2^{-H_{\min}(X|Y)}= \sum\limits_{y}P_Y(y)2^{-H_{\min}(X)_{P_{X~|~y}}}.
+\]
+\end{fact}
+
+
+\begin{fact}\label{fact:chainRule1}
+    Given a subnormalized state $\rho^{ABY}$ where $Y$ is classical, and for any $0\leq \eps < 1$, it holds that:
+    \[
+    H_{\min}^{\eps}(A|BY)_{\rho}\geq H_{\min}^{\eps}(A|B)_{\rho}-\log \abs{Y}.
+    \]
+\end{fact}
+
+\begin{fact}\label{fact:chainRule2}
+Let $\eps>0, \eps'\geq 0, \eps''\geq 0$ and let $\rho^{ABC}\in \mathcal{S}_{\leq}(ABC)$.Then it holds that:
+\[
+H_{\min}^{\eps+3\eps'+2\eps''}(A|BC)_{\rho}\geq H_{\min}^{\eps'}(AB|C)_{\rho}-H_{\max}^{\eps''}(B|C)_{\rho}-2\log\frac{2}{\eps^2}.
+\]
+\end{fact}
+For a proof of these facts see \red{Tomamichel thesis, Vitanov et al.}.
+
+\begin{claim}\label{claim:lowerboundcqhmin}
+Given a cq state $\rho^{XE}$, and $\eps\geq 0$, it holds that:
+\[
+H_{\min}^{\eps}(XE)_{\rho}\geq H_{\min}^{\eps}(X)_{\rho}.
+\]
+\end{claim}
+
+\begin{proof}
+   Let:
+   \[
+   \rho^{XE}= \sum\limits_{x}P_X(x)\ketbra{x}^X\otimes \rho_x^E.
+   \]
+   Let $\rho'^X$ be an optimiser for the expression $H_{\min}^{\eps}(X)_{\rho}$. We claim that there always exists a $\rho'^X$ that commutes with $\rho^X$. For if not, we can always create a new sub-state $\rho''^X$ which is in $\mathcal{B}^{\eps}(X)$, simply by measuring the $X$ register of $\rho'$ in the computational basis. This operation does not increase the purified distance and also preserves the operator inequality:
+   \[
+   \rho''^X\leq 2^{-H_{\min}^{\eps}(X)}\mathbb{I}^X.
+   \]
+   Therefore, we can assume that:
+   \[
+   \rho'^X=\sum\limits_{x}Q_X(x)\ketbra{x}^X,
+   \]
+   where $Q_X$ us a sub-distribution. Next, define the sub-state:
+\[
+\widetilde{\rho}^{XE}\coloneqq \sum\limits_{x}Q_X(x)\ketbra{x}^X\otimes \rho_x^E.
+\]
+Note that:
+\[
+\begin{aligned}
+\overline{F}(\widetilde{\rho}, \rho)&= F(\widetilde{\rho}, \rho) \\
+&= \norm{\sqrt{\widetilde{\rho}}\sqrt{\rho}}_1\\
+&= F(Q_X, P_X).
+\end{aligned}
+\]
+This implies that $P(\widetilde{\rho}, \rho)\leq \eps$, since by the monotonicity of the purified distance we know that:
+\[
+P(Q_X, P_X)\leq \eps.
+\]
+Therefore, $\widetilde{\rho}$ is a feasible solution for the optimisation problem in the definition of $H_{\min}^{\eps}(XE)_{\rho}$. Now, note that:
+\begin{align*}
+    \widetilde{\rho}^{XE} &=\sum\limits_{x}Q_X(x)\ketbra{x}^X\otimes \rho_x^E \\
+    &\leq \widetilde{\rho}^X\otimes \mathbb{I}^E\\
+    &\le 2^{-H_{\min}^{\eps}(X)}\mathbb{I}^{XE}.
+\end{align*}
+Therefore, this implies, by the definition of the smooth min entropy, that:
+\[
+H_{\min}^{\eps}(XE)_{\rho}\geq H_{\min}^{\eps}(X)_{\rho}.
+\]
+This concludes the proof.
+\end{proof}
+
+\begin{claim}\label{claim:minentropyXafterConditioning}
+    Suppose we are given a bipartite distirbution $P_{XC}$, where the random variable $C\in \brak{0,1}$. Suppose $\Pr\left[C=0\right]=p$. Then it holds that:
+    \[
+    H_{\min}^{\eps}(X)_{P_{X|C=0}}\geq H_{\min}(X|C)_{P_{XC}} -\log\frac{1}{p}.
+    \]
+\end{claim}
+
+\begin{proof}
+    By Fact \ref{fact:ccHmin}, it holds that:
+    \[
+    \begin{aligned}
+    2^{-H_{\min}(X|C)_{P_{XC}}} &= p 2^{-H_{\min}(X)_{P_{X|C=0}}}+(1-p)2^{-H_{\min}(X)_{P_{X|C=1}}} \\
+    &\geq p 2^{-H_{\min}(X)_{P_{X|C=0}}}.
+    \end{aligned}
+    \]
+    This immediately implies that:
+    \[
+        H_{\min}(X)_{P_{X|C=0}}\geq H_{\min}(X|C)_{P_{XC}} -\log\frac{1}{p}.
+    \]
+    Since by definition:
+    \[
+    H_{\min}^{\eps}(X)_{P_{X|C=0}}\geq H_{\min}(X)_{P_{X|C=0}},
+    \]
+    the claim follows. This concludes the proof.
+\end{proof}
+
+\begin{claim}\label{claim:hmaxbound}
+    Given a state $\rho^A$, suppose ${\rho'}^A\in \mathcal{B}^{\eps}(\rho^A)$. Then it holds that:
+    \[
+    H_{\max}^{\eps}(A)_{\rho}\leq \log \textup{rank}({\rho'}^A).
+    \]
+\end{claim}
+
+\begin{proof}
+    By the definition of $H_{\max}^{\eps}(A)_{\rho}$, we see that:
+    \[
+    \begin{aligned}
+        H_{\max}^{\eps}(A)_{\rho}  \leq 2 &\log \norm{\sqrt{{\rho'}^A}}_1 \\
+        \overset{(a)}{\leq} &2\log \sqrt{\sum\limits_{i\in [\textup{rank}(\rho')]}\lambda_i} \sqrt{\sum\limits_{i\in [\textup{rank}(\rho')]}1} \\
+        = & \log \textup{rank}({\rho'}^A),
+    \end{aligned}
+    \]
+    where $\lambda_i$ are the eigenvalues of ${\rho'}^A$ and Step $(a)$ follows by the Cauchy Shcwartz inequality.
+\end{proof}
+\section{Eve's Isometry}
+In this section we will model Eve's action, allowing for erasures. We model Eve's action as an isometry from $\mathbb{C}^{2^n}\to \mathbb{C}^{3^m}$, i.e. from $n$ qubits to $m$ qutrits, where $m\geq n$. We will need the following claim.
+
+\begin{claim}\label{claim:basismain}
+The following set of matrices forms an orthogonal basis for the space of all matrices from one qubit to one qutrit, over complex numbers:
+\begin{align*}
+    \bb{X}\coloneqq 
+    \begin{bmatrix}
+        X \\
+        0~0
+    \end{bmatrix},
+    \bb{Z}\coloneqq 
+    \begin{bmatrix}
+        Z \\
+        0~0
+    \end{bmatrix},
+    \bb{XZ}\coloneqq 
+    \begin{bmatrix}
+        XZ \\
+        0~0
+    \end{bmatrix},
+    \bb{I}\coloneqq 
+    \begin{bmatrix}
+        I \\
+        0~0
+    \end{bmatrix},
+    \bb{E}_1\coloneqq 
+    \begin{bmatrix}
+        \bb{0} \\
+        1~0
+    \end{bmatrix},
+    \bb{E}_2\coloneqq 
+    \begin{bmatrix}
+        \bb{0} \\
+        0~1
+    \end{bmatrix},
+\end{align*}
+where $\brak{I, X, Z}$ are the Pauli matrices, and 
+\[
+\bb{0}\coloneqq \begin{bmatrix}
+    0~0 \\
+    0~0
+\end{bmatrix}.
+\]
+\end{claim}
+
+\begin{proof}
+    First, note that the space of all matrices from one qubit to one qutrit is $6$ dimensional. Therefore, we are done if we show that the candidate matrices above are orthogonal. Consider the following: let $\bb{A}, \bb{B}, \bb{C}$ and $\bb{D}$ be matrices such that 
+    \begin{enumerate}
+        \item     $\bb{A}$ and $\bb{C}$ have the same number of columns.
+        \item $\bb{B}$ and $\bb{D}$ have the same number of columns.
+        \item $\bb{A}$ and $\bb{B}$ are of the same order. $\bb{C}$ and $\bb{D}$ are of the same order.
+    \end{enumerate}
+Then the following holds:
+    \begin{align*}
+        \left\langle\begin{bmatrix} \bb{A} \\ \bb{C}\end{bmatrix}, \begin{bmatrix} \bb{B} \\ \bb{D}\end{bmatrix}
+            \right\rangle &= \Tr\left[\bb{A}^{\dagger}\bb{B}+\bb{C}^{\dagger}\bb{D}\right].
+    \end{align*}  
+    First let us select any two of the `Pauli' matrices, say $\bb{X}$ and $\bb{Z}$. Then, using the above observation, we see that,
+    \begin{align*}
+        \langle\bb{X}, \bb{Z}\rangle &= \Tr\left[\bb{X}^{\dagger} \bb{Z}\right] \\
+        &= \Tr\left[
+            X^{\dagger}Z+\begin{pmatrix} 0 \\ 0 \end{pmatrix} \begin{pmatrix} 0 & 0 \end{pmatrix} 
+        \right]\\
+            &= 0.
+    \end{align*} 
+    This is clearly true for all the `Pauli' matrices in the collection. It also holds for inner product between a Pauli matrix and either $\bb{E}_1$ or $\bb{E}_2$. To see this, let us consider $\langle\bb{X}, \bb{E}_1\rangle$. This term is equal to
+    \[
+\Tr\left[X^{\dagger}\bb{0}+\begin{pmatrix} 0 \\ 0 \end{pmatrix} \begin{pmatrix} 1 & 0 \end{pmatrix} \right]=0.
+    \]
+    Finally, consider 
+    \[
+    \begin{aligned}
+    \langle\bE_1, \bE_2\rangle &= \Tr\left[\bb{0}+\begin{pmatrix} 1 \\ 0 \end{pmatrix} \begin{pmatrix} 0 & 1 \end{pmatrix}\right]
+    \end{aligned}
+    \]
+    This concludes the proof.
+\end{proof}
+We will now explicitly model Eve's action. Eve's map acts on the system of $n$ \emph{qubits} $B$ that Alice transmits. The output of her map is a system $\wtt{B}$ of $n$ \emph{qutrits}, which Eve then passes on to Bob. We consider the unitary dilation of this map, where Eve brings in some ancilla system $A_0$, and the output is on the joint system $\wtt{B}E$. Here, $A_0$ and $E$ are adjusted such that the input and output dimension of the unitary dilation are the same. Note that this can always be done, for example, by choosing the $A_0$ system to have the same number of qutrits as $\wtt{B}$ and choosing the $E$ system to have the same number of qubits as $B$. In general we make no such assumptions, aside from the the following:
+
+\begin{enumerate}
+    \item The number of qubits in $B$ is the same as the number of qutrits in $\wtt{B}$.
+    \item $BA_0\cong \wtt{B}E$.
+\end{enumerate}
+
+We will refer to the orthogonal basis in Claim \ref{claim:basismain} as $\mathcal{B}_0$. Let us fix an orthogonal basis of matrices of the space of matrices mapping $B\to \wtt{B}$. We will call this basis $\mathcal{B}(B\to \wtt{B})$. Similarly, we can fix an orthogonal basis $\mathcal{B}(A_0\to E)$ of matrices mapping $A_0\to E$. Then it is not hard to see that:
+\[
+\brak{W^{B\to \wtt{B}}\otimes N^{A_0\to E}~|~W\in \mathcal{B}(B\to \wtt{B}), N\in \mathcal{B}(A_0\to E)}
+\]
+is an orthogonal basis for matrices mapping $BA_0\to \wtt{B}E$. We can now instantiate $\mathcal{B}(B\to \wtt{B})$ as follows:
+\[
+\mathcal{B}(B\to \wtt{B})\gets \brak{\bigotimes\limits_{\ell\in 1}^n P_{\ell}~|~P_{\ell}\in \mathcal{B}_0}.
+\]
+We can then write Eve's unitary as:
+\[
+\mathcal{U}^{BA_0\to \wtt{B}E}\equiv \sum\limits_{j\in [d_{total}]}\gamma_{j}W_j^{B\to \wtt{B}} \otimes N_j^{A_0\to E},
+\]
+where $d_{total}$ is the dimension of the space of operators from $BA_0\to \wtt{B}E$. Note here, that by our instantiation earlier, each $W_j$ if of the form:
+\[
+W_j\equiv \bigotimes\limits_{\ell\in [n]} P_{j, \ell}.
+\]
+We will rewrite the expansion of $\mathcal{U}$ for convenience. For a fixed $W\in \mathcal{B}(B\to \wtt{B})$, we gather all the terms in the expansion of $\mathcal{U}$, with this operator as a prefix on the first $n$ qubits. Let $S(W)\subseteq [d_{total}]$ be the set of all these basis elements. Then we write:
+\[
+\mathcal{U}^{BA_0\to \wtt{B}E}\equiv \sum\limits_{i\in d} \lambda_i W_i^{B\to \wtt{B}}\otimes M_i^{A_0\to E},
+\]
+where $d$ is the cardinality of $\mathcal{B}(B\to \wtt{B})$, 
+\[
+M_i \coloneqq \sum\limits_{j\in S(W_i)}\frac{\gamma_j}{\lambda_i} N_j,
+\]
+and 
+\[
+\lambda_i\coloneqq \sqrt{\sum\limits_{j\in S(W_i)}\abs{\gamma_j}^2}.
+\]
+
+\begin{definition}
+    We will define the $\times$-weight of a $W\in \mathcal{B}(B\to \wtt{B})$ as the number of indices $\ell$ where $P_{\ell}\in \brak{\bb{E}_1, \bb{E}_2}$. We will denote this quantity by $\wt_{\times}(W)$.
+\end{definition}
+
+\begin{claim}\label{claim:traceclaim}
+    It holds that
+    \[
+    \sum\limits_{i\in [d]}\frac{\abs{\lambda_i}^2}{2^{t_i}}\Tr\left[M_i\ketbra{0}^{A_0}M_i^{\dagger}\right]=1,
+    \]
+    where $\ket{0}^{A_0}$ is a placeholder for any fixed vector, and we define
+    \[
+    t_i\coloneqq \wt_{\times}(W_i).
+    \]
+    
+\end{claim}
+
+\begin{proof}
+    Let 
+    \[
+    I=\begin{bmatrix}
+        1 & 0 \\
+        0 & 1
+    \end{bmatrix}.
+    \]
+    Note that all the matrices in $\mathcal{B}_0$ are of the form
+\[
+\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}
+\]
+where $\bb{A}\in \brak{X, Y, XZ, I, \bb{0}}$ and $a, b\in \brak{0, 1}$. Then, for any $\bb{A}, \bb{B}$ and $a, b$ and $a', b'$, we get:
+\begin{align*}
+    \begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix} I \begin{bmatrix}
+    \bb{B} \\
+    a'~b'
+\end{bmatrix}^{\dagger}&= 
+\begin{bmatrix}
+\bb{A}I \\
+(a~b)I    
+\end{bmatrix}
+\begin{bmatrix}
+    \bb{B} \\
+    a'~b'
+\end{bmatrix}^{\dagger} \\
+&= \begin{bmatrix}
+    \bb{A}I\bb{B}^{\dagger} & \bb{A}I (a'~b')^{T}\\
+    (a~b)I\bb{B}^{\dagger} & (a~b)I(a'~b')^{T}.
+\end{bmatrix}
+\end{align*}
+Now, note that whenever $(a~ b)\neq (a'~b')$ such that $\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}$ and $\begin{bmatrix}
+    \bb{B} \\
+    a'~b'
+\end{bmatrix}$  are members of $\mathcal{B}_0$, it holds that $(a~b)I (a'~b')^{T}$ is $0$, and additionally at least one of $\bb{A}$ or $\bb{B}$ is $\bb{0}$. In case $(a~b)=(a'~b')$, but $\bb{A}\neq \bb{B}$, the only possibility is that $(a~b)=(0~0)$ and in that case, for any admissible $\bb{A}, \bb{B}$, it holds that $\Tr\left[\bb{A}I\bb{B}^T\right]=0$. Therefore, it holds that whenever $\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}\neq \begin{bmatrix}
+    \bb{B} \\
+    a'~b'
+\end{bmatrix}$,
+\[
+\Tr\left(\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}I\begin{bmatrix}
+    \bb{B} \\
+    a'~b'
+\end{bmatrix}^{\dagger}\right)=0.
+\]
+Next, note that if $\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}$ is such that $(a~b)=(0~0)$, then:
+\[
+\Tr\left(\begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix}I\begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix}^{\dagger}\right)=2.
+\]
+Else, in the case when $(a~b)\neq (0~0)$, it holds that $\bb{A}=\bb{0}$ and $(a~b)\in \brak{(0~1), (1~0)}$. In that case:
+\[
+\Tr\left(\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}I\begin{bmatrix}
+    \bb{A} \\
+    a~b
+\end{bmatrix}^{\dagger}\right)=1.
+\]
+Now, consider the state $\mathcal{U}\left(\pi^{B}\otimes \ketbra{0}^{A_0}\right)\mathcal{U}^{\dagger}$. Then the following holds:
+\[
+\begin{aligned}
+    1 &\overset{(a)}{=} \Tr\left[\mathcal{U}\left(\pi^{B}\otimes \ketbra{0}^{A_0}\right)\mathcal{U}^{\dagger}\right]\\
+    &= \Tr\left[\sum\limits_{i,j\in [d]} \lambda_i\overline{\lambda}_j W_i \pi W_j^{\dagger}\otimes M_i \ketbra{0}M_j^{\dagger}\right].
+\end{aligned}
+\]
+ By the structure of $W_i$ and $W_j$ we see that:
+\begin{align*}
+    \Tr\left[W_i\pi W_j^{\dagger}\right] &= \prod\limits_{\ell \in [n]}\Tr\left[P_{i, \ell}\pi_{\ell}P_{j,\ell}^{\dagger}\right],
+\end{align*}
+where $\pi_{\ell}$ is the maximally mixed state on the $\ell$-th qubit. In the above expression, for any $W_i\neq W_j$, there exists some $\ell^*\in [n]$ where $P_{i,\ell^*}\neq P_{j, \ell^*}$. By our previous arguments, we know that:
+\[
+\begin{aligned}
+\Tr\left[P_{i, \ell}\pi_{\ell}P_{j,\ell}^{\dagger}\right] &= \frac{1}{2} \Tr\left[P_{i, \ell}I_{\ell}P_{j,\ell}^{\dagger}\right] \\ &= 0.
+\end{aligned}
+\]
+This implies that only those terms survive where $i=j$. Therefore, we can write:
+\begin{align*}
+    \sum\limits_{i}\abs{\lambda_i}^2\Tr\left[W_i\pi W_i^{\dagger}\right]\cdot \Tr\left[M_i\ketbra{0}M_i^{\dagger}\right] =1.
+\end{align*}
+We will again use the observation that:
+\[
+ \Tr\left[W_i\pi W_i^{\dagger}\right] = \prod\limits_{\ell \in [n]}\Tr\left[P_{i, \ell}\pi_{\ell}P_{i,\ell}^{\dagger}\right].
+\]
+By our previous observations, if $P_{i,\ell}$ is of the form $\begin{bmatrix}
+    \bb{A} \\ 0~0
+\end{bmatrix}$, then 
+\[
+\Tr\left[P_{i, \ell}\pi_{\ell}P_{i,\ell}^{\dagger}\right]=1,
+\]
+else the trace is equal to $\frac{1}{2}$. Note that the number of places where the trace is $\frac{1}{2}$ is exactly equal to the $\times$-weight of $W_i$. Therefore, we have that:
+\[
+\sum\limits_{i}\frac{\abs{\lambda_i}^2}{2^{t_i}}\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]=1,
+\]
+where $t_i=\wt_{\times}(W_i)$. This concludes the proof.
+\end{proof}
+
+\section{Alice and Bob's Actions}
+Alice samples a random string $x\xleftarrow{R} \brak{0,1}^n$ and a string $h\in \brak{0,1}^n$ from a distribution $P_{test}$. Her state looks as follows:
+\[
+\rho^{XBCheck}\coloneqq \sum\limits_{x,h}\frac{1}{2^n}P_{test}(h)\ketbra{x}^X\otimes \ketbra{h}^{Check} \otimes \left(H^h\ketbra{x}H^h\right)^B.
+\]
+Alice sends the register $B$ to Bob. Eve intercepts the message and acts her unitary $U$ on the system $B$ and the ancilla system $A_0$, to generate the systems $\wtt{B}E$. She then sends the system $\wtt{B}$ to Bob and keeps the $E$ system for herself. At this point the global state is as follows:
+\[
+\rho^{X\wtt{B}ECheck}\coloneqq \sum\limits_{x,h}\frac{1}{2^n}P_{test}(h)\ketbra{x}^X\otimes \ketbra{h}^{Check}\otimes \left(\mathcal{U}H^h\ketbra{x}H^h \otimes\ketbra{0}\mathcal{U}^{\dagger}\right)^{\wtt{B}E}.
+\]
+Bob has access to the string $h$. Define the unitary the operator 
+\[
+\wtt{H}\coloneqq \begin{bmatrix}
+    H & \begin{matrix}0 \\ 0\end{matrix} \\
+    0~0 & 1
+\end{bmatrix}, 
+\]
+where $H$ is the Hadamard matrix. Bob applies the operator $\wtt{H}^h$ to the system $\wtt{B}$, then measures it with the measurement $\brak{\ketbra{0}, \ketbra{1}, \ketbra{2}}$. Note that these measurement operators are defined on qutrits. He stores the measurement outcome is a classical register $Y$. The global state is now as follows:
+\[
+\rho^{XYECheck}\coloneqq \sum\limits_{x,h}\frac{1}{2^n}P_{test}(h)\ketbra{x}^X\otimes \ketbra{h}^{Check}\otimes  \sum\limits_{y} \left(\left(\bbra{y}^{\wtt{B}}\otimes I^E\right)\wtt{H}^h\cdot\mathcal{U}H^h\ketbra{x}H^h\otimes \ketbra{0}\mathcal{U}\right)^E\otimes \ketbra{y}^Y,
+\] 
+where we use the notation $\bbra{y}$ to indicate that these systmes are comprised of qutrits. Define the following operation $\sdd$ on the space of trits:
+\begin{align*}
+    &\textup{For all } a, b\in  \brak{0,1,2}\setminus \brak{2}, \\ &a\sdd b = a+ b \textup{ mod }2, \\
+    & \textup{ else, } \\ &a\sdd b = 2.
+\end{align*}
+Note that as long as $a,b \in \brak{0,1}$, it holds that:
+\[
+a\sdd (a\sdd b)= a.
+\]
+However, suppose that $a\in \brak{0,1}$ and $b=2$. Then,
+\[
+a\sdd (a \sdd b)=2.
+\]
+Define the unitary operator:
+\[
+U_{\sdd}^{XY\to XF}: \ket{x}^X\ket{y}^{Y}\to \ket{x}^X\ket{x\sdd y}^F,
+\]
+where in the first register $X$, the symbol $x$ is treated as a member of $\brak{0,1}$ but in the register $F$, it is treated as a member of $\brak{0,1,2}$. We define the state:
+\[
+\rho^{XFECheck}\coloneqq U_{\sdd} \rho^{XYECheck} U_{\sdd}^{\dagger}.
+\]
+For ease of analysis, we will fix an $h$, and work with states of the form:
+\[\label{eq:globalStateh}
+\rho_h^{XFE}= \sum\limits_{x}\frac{1}{2^n}\ketbra{x}^X\otimes \sum\limits_{f\in \brak{0,1,2}^n}\left(\bbra{x \sdd f}^{\wtt{B}}\otimes I^E\right)\wtt{H}^h\cdot \left(\mathcal{U}H^h\ketbra{x}H^h\otimes \ketbra{0}\mathcal{U}^{\dagger}\right) \otimes \ketbra{f},\tag{state\_h}
+\]
+where we define:
+\[
+f\coloneqq x\sdd y.
+\]
+It is not immediately cleat that $U_{\sdd}$ is actually a unitary, specifically because in general one cannot recover $y$ from the operation $x\sdd f$. For the same reason, it is also not immediately clear that $\rho_h^{XFECheck}$ can be written as in Equation \ref{eq:globalStateh}. The issue is illustrated by the following example. Consider the trits $a, b$, where $a\in \brak{0,1}$ but $b=2$. In this case, by definition, $a\sdd b=2$, but $b \sdd (a\sdd b)=2$ !
+
+In our case this issue is not a problem for the following reason. Let us fix a position $\ell\in [n]$, and $f(\ell)=2$. Note that we need to recover $y(\ell)$ ( and \emph{not} $x(\ell)$) by the operation $x(\ell)\sdd f(\ell)$. However, the only way $f(\ell)$ would be $2$, given that $x(\ell)\in \brak{0,1}$, if if $y(\ell)=2$. Therefore, the operation $x(\ell)\sdd f(\ell)$ recovers $y(\ell)$ correctly. Similar reasoning shows that $U_{\sdd}$ is a unitary operator.
+
+We will require the following claims.
+
+\begin{claim}\label{claim:tildeHsandwich}
+Let $\begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix}$ %and $\begin{bmatrix}
+%     \bb{0} \\
+%     a~b
+% \end{bmatrix}$ 
+be a member of $\mathcal{B}_0$. Then it holds that:
+\begin{align*}
+    \wtt{H}\begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix}H = \begin{bmatrix}
+    H\bb{A}H \\
+    0~0
+\end{bmatrix}\\
+% \intertext{and }
+% \wtt{H}\begin{bmatrix}
+%     \bb{0}\\ 
+%     a~b
+% \end{bmatrix} H =  \begin{bmatrix}
+%     \bb{0} \\
+%     (a~b)H
+% \end{bmatrix}.
+\end{align*}
+ 
+\end{claim}
+
+\begin{proof}
+    For the matrix $\begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix}$, we see that:
+\begin{align*}
+    \wtt{H}\begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix} H  &= \begin{bmatrix}
+    H & \begin{matrix}0 \\ 0\end{matrix} \\
+    0~0 & 1
+\end{bmatrix} \begin{bmatrix}
+    \bb{A} \\
+    0~0
+\end{bmatrix} H \\
+& = \begin{bmatrix}
+    H\bb{A} \\
+    0~0
+\end{bmatrix} H \\
+& = \begin{bmatrix}
+    H\bb{A}H \\
+    0~0
+\end{bmatrix}.
+\end{align*}
+% For the matrix $\begin{bmatrix}
+%     \bb{0} \\
+%     a~b
+% \end{bmatrix}$, we see that:
+% \begin{align*}
+%     \wtt{H}\begin{bmatrix}
+%     \bb{0} \\
+%     a~b
+% \end{bmatrix}H &= \begin{bmatrix}
+%     H & \begin{matrix}0 \\ 0\end{matrix} \\
+%     0~0 & 1
+% \end{bmatrix} \begin{bmatrix} 
+%     \bb{0} \\
+%     a~b
+% \end{bmatrix}H \\
+% &= \begin{bmatrix}
+%     \bb{0} \\ a~b
+% \end{bmatrix} H\\
+% &= \begin{bmatrix}
+%     \bb{0} \\
+%     (a~b)H
+% \end{bmatrix}.
+% \end{align*}
+This concludes the proof.
+\end{proof}
+
+\begin{claim}\label{claim:cqFE}
+    For any fixed setting of $h$, it holds that:
+    \[
+    \rho^{FE}_h= \sum\limits_{f\in \brak{0,1,2}^n}\ketbra{f}^F\otimes \left(\sum\limits_{i\in [d]}\alpha_{f,h}(i)\ketbra{\varphi_i}\right),
+    \]
+    where 
+    \[
+    \alpha_{f,h}(i)\coloneqq \beta_{f,h}(i)\Tr\left[M_i\ketbra{0}^{A_0}M_i^{\dagger}\right],
+    \]
+    where
+    \[
+    \beta_{f,h}(i)\coloneqq \abs{\lambda_i}^2\sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bbra{x\sdd f} \wtt{H}^hW_i H^h\right)\cdot \ketbra{x},
+    \]
+    and
+    \[
+    \ket{\varphi_i}\coloneqq \frac{1}{\sqrt{M_i\ketbra{0}M_i^{\dagger}}}M_i\ket{0}^{A_0}.
+    \] 
+\end{claim}
+
+\begin{proof}
+    Let us first fix an $f\in \brak{0,1,2}^n$. The expression for the unnormalised substate on the system $E$ with respect to this $f$, obtained from the state $\rho_h^{FE}$, is seen to be:
+    \[
+    \label{eq:probf}
+    \sum\limits_{x}\frac{1}{2^n}\left(\bbra{x\sdd f}^{\wtt{B}}\otimes I^E\right)\wtt{H}^h\cdot \left(\mathcal{U}H^h\ketbra{x}H^h\otimes \ketbra{0}\mathcal{U}^{\dagger}\right). \tag{1}
+    \]
+    Recall that:
+    \[
+\mathcal{U}^{BA_0\to \wtt{B}E}\equiv \sum\limits_{i\in d} \lambda_i W_i^{B\to \wtt{B}}\otimes M_i^{A_0\to E}.
+    \]
+    Expanding the unitary $\mathcal{U}$ as above in the expression in Equation \ref{eq:probf} gives us:
+    \[
+    \label{eq:probfsimplified}
+   \sum\limits_{i,j\in [d]}\lambda_i\overline{\lambda}_j\left(\sum\limits_{x}\frac{1}{2^n}\left(\bbra{x\sdd f}^{\wtt{B}}\right)\wtt{H}^h\cdot \left(W_iH^h\ketbra{x}H^h W_j^{\dagger}\right)\right)  M_i\ketbra{0}M_j^{\dagger}. \tag{2}
+    \]
+    Let us fix $i, j$ such that $i\neq j$. We will now analyze the term:
+    \[\label{eq:probInterest}
+    \sum\limits_{x}\frac{1}{2^n}\left(\bbra{x\sdd f}^{\wtt{B}}\right)\wtt{H}^h\cdot \left(W_iH^h\ketbra{x}H^h W_j^{\dagger}\right).\tag{3}
+    \]
+    Let us fix an index $\ell\in [n]$ such that $W_i(\ell)\neq W_j(\ell)$. Note that the expression in Equation \ref{eq:probInterest} is of the form:
+    \[
+    \begin{aligned}
+       &\sum\limits_{x}\frac{1}{2^n}\prod\limits_{\ell'\in [n]} \left(\bbra{x(\ell')\sdd f(\ell')}\wtt{H}^{h(\ell')}\right)\cdot \left(W_i(\ell')H^{h(\ell')}\ketbra{x(\ell')}H^{h(\ell')}W_j(\ell')^{\dagger}\right) \\
+& 
+\begin{aligned}
+=~\sum\limits_{x(-\ell)\in \brak{0,1}^{n-1}}\frac{1}{2^n} &\left(\sum\limits_{x(\ell)\in \brak{0,1}}\left(\bbra{x(\ell)\sdd f(\ell)}\wtt{H}^{h(\ell)}\right)\cdot \left(W_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}W_j(\ell)^{\dagger}\right) \right) \\
+&\left(\prod\limits_{\ell'\neq \ell} \left(\bbra{x(\ell')\sdd f(\ell')}\wtt{H}^{h(\ell')}\right)\cdot \left(W_i(\ell')H^{h(\ell')}\ketbra{x(\ell')}H^{h(\ell')}W_j(\ell')^{\dagger}\right) \right)
+\end{aligned}
+    \end{aligned}
+    \]
+    where we use the notation $x(-\ell)$ to denote the sub-string of $x$ restricted to all indices other than $\ell$. We will only need to analyze the expression:
+    \[
+    \label{eq:probImp}
+    \sum\limits_{x(\ell)\in \brak{0,1}^n}\left(\bbra{x(\ell)\sdd f(\ell)}\wtt{H}^{h(\ell)}\right)\cdot \left(W_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}W_j(\ell)^{\dagger}\right). \tag{4}
+    \]
+    \subsection*{{\bf Case I} $f(\ell)=2$}
+    In this case, for all $x(\ell)\in \brak{0,1}$, $x(\ell)\sdd f(\ell)=2$. Therefore, in this case, the expression in Equation \ref{eq:probImp} simplifies to:
+    \begin{align*}
+        \bbra{2}\wtt{H}^{h(\ell)}W_i(\ell)W_j(\ell)^{\dagger}\wtt{H}^{h(\ell)}\kket{2}.
+    \end{align*}
+    First, note that 
+    \begin{align*}
+        \wtt{H}\ket{2} &= \begin{bmatrix}
+    H & \begin{matrix}0 \\ 0\end{matrix} \\
+    0~0 & 1
+\end{bmatrix} \begin{pmatrix}
+    0 \\ 0 \\ 1
+\end{pmatrix} = \begin{pmatrix}
+    0 \\ 0 \\ 1
+\end{pmatrix}.
+    \end{align*}
+    Therefore, irrespective of the value of $h(\ell)$, the expression simplifies to:
+    \[
+    \bbra{2}W_i(\ell)W_j(\ell)^{\dagger}\kket{2}.
+    \]
+    Now, suppose that either $W_i$ or $W_j$ is of the form $\begin{bmatrix}
+        \bb{A} \\ 0~0
+    \end{bmatrix}$, where $\bb{A}\in \brak{I, X, Z, XZ}$. In this case, either $\bra{2}W_i(\ell)$ or $W_j(\ell)^{\dagger}\ket{2}$ is equal to the all zeros vector in two-dimensional space. In that case the expression is $0$. Therefore, we can assume that $\brak{W_i, W_j}= \brak{\begin{bmatrix}
+    \bb{0} \\ 1~0
+    \end{bmatrix}, \begin{bmatrix}
+    \bb{0} \\ 0~1
+    \end{bmatrix}
+        }$.
+        In  this case, 
+        \[
+        W_iW_j^{\dagger}= \begin{bmatrix}
+            0 & 0 & 0 \\
+            0 & 0 & 0 \\
+            0 & 0 & 0 
+        \end{bmatrix}
+        \]
+        In this case as well, the expression evaluates to $0$.
+
+        \subsection*{{\bf Case II} $f(\ell)=1$}
+        First suppose that $W_j \in \brak{\begin{bmatrix}
+    \bb{0} \\ 1~0
+    \end{bmatrix}, \begin{bmatrix}
+    \bb{0} \\ 0~1
+    \end{bmatrix}
+        }$. In this case, for any vector of the form $\begin{pmatrix}
+            a \\ b \\ 0
+        \end{pmatrix}$, we have that:
+        \begin{align*}
+            W_j^{\dagger}\begin{pmatrix}
+            a \\ b \\ 0
+        \end{pmatrix}= \begin{pmatrix}
+            0 \\ 0
+        \end{pmatrix}.
+        \end{align*}
+        Since all vectors of the form $\wtt{H}^{h(\ell)}\ket{x(\ell)}\rangle$, irrespective of the value of $h(\ell)$, are of the form $\begin{pmatrix}
+            a \\ b \\ 0
+        \end{pmatrix}$ (since $x(\ell)\in \brak{0,1}$), this implies that in this case, the expression
+        \[
+        \sum\limits_{x(\ell)\in \brak{0,1}^n}\left(\bbra{\overline{x(\ell)}}\wtt{H}^{h(\ell)}\right)\cdot \left(W_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}W_j(\ell)^{\dagger}\right)=0.
+        \]
+        Therefore, we can assume that both $W_i(\ell)$ and $W_j(\ell)$ are of the form $\begin{bmatrix}
+            \bb{A} \\ 0~0
+        \end{bmatrix}$.
+        From Claim \ref{claim:tildeHsandwich}, we know that
+        \[
+        \wtt{H}^{h(\ell)}W_i(\ell)H^{\ell}= \begin{bmatrix}
+            H^{h(\ell)}\bb{A}H^{h(\ell)} \\ 0~0
+        \end{bmatrix}.
+        \]
+        Furthermore, it not hard to see that:
+        \[
+        \begin{aligned}
+        \bbra{\overline{x(\ell)}}\wtt{H}^{h(\ell)}W_i(\ell)H^{h(\ell)}\ket{x(\ell)} &= \bbra{\overline{x(\ell)}}\begin{bmatrix}
+            H^{h(\ell)}\bb{A}H^{h(\ell)} \\ 0~0
+        \end{bmatrix} \ket{x(\ell)} \\
+        &= \bbra{\overline{x(\ell)}} \begin{pmatrix} H^{h(\ell)}\bb{A}H^{h(\ell)} \ket{x(\ell)} \\ 0
+        \end{pmatrix}\\
+&= \bra{\overline{x(\ell)}}H^{h(\ell)}\bb{A}H^{h(\ell)} \ket{x(\ell)}.
+    \end{aligned}
+        \]
+        The above means that we can compute the term of interest pretending as if is in qubit space instead of qutrit space, i.e., the expression of interest is equivalent to:
+        \[
+    \sum\limits_{x(\ell)\in \brak{0,1}^n}\left(\bra{\overline{x(\ell)}}H^{h(\ell)}\right)\cdot \left(\wtt{W}_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}\wtt{W}_j(\ell)^{\dagger}\right).
+        \]
+        where $\wtt{W}_i, \wtt{W}_j$ correspond to the $2\times 2$ matrix comprised of the first two rows of $W_i$ and $W_j$.
+       \subsection*{{Case II.a} $h(\ell)=0$}
+        The cases of interest are:
+\[
+\begin{aligned}
+& \wtt{W}_i(\ell)= XZ, \wtt{W}_{j}(\ell)=X, \\
+& \wtt{W}_i(\ell)= X, \wtt{W}_{j}(\ell)=XZ.
+\end{aligned}
+\]
+To see why, note that the $\ell$-th expression looks like:
+\[
+\bra{\overline{x(\ell)}}\wtt{W}_i(\ell)\ketbra{x(\ell)}\wtt{W}_{j}^{\dagger}(\ell)\ket{\overline{x(\ell)}},
+\]
+which is $0$ for any setting of $\wtt{W}_i(\ell), \wtt{W}_{j}(\ell)$ (such that they disagree) other than the ones considered above. Let us consider the case $\wtt{W}_i(\ell)= XZ, \wtt{W}_{j}(\ell)=X$. Then again, the expression of interest is as follows:
+\begin{align*}
+    & \sum\limits_{x(\ell)\in \brak{0,1}}\bra{\overline{x(\ell)}}\wtt{W}_i(\ell)\ketbra{x(\ell)}\wtt{W}_{j}^{\dagger}(\ell)\ket{\overline{x(\ell)}} \\
+    =& \sum\limits_{x(\ell)\in \brak{0,1}}\bra{\overline{x(\ell)}}XZ\ketbra{x(\ell)}X\ket{\overline{x(\ell)}}\\
+    =& ~0.
+\end{align*}
+
+\subsection*{{\bf Case II.b} $h(\ell)=1$}
+The case when $h(\ell)=1$ can be dealt with with the exact same reasoning as Case II.a, by setting $\wtt{W}_i(\ell)\gets H\wtt{W}_i(\ell)H$ and $\wtt{W}_{j}(\ell)\gets H\wtt{W}_{j}(\ell)H$.
+
+\subsection*{{\bf Case III} $f(\ell)=0$}
+In  this case the expression of interest looks like:
+\[
+\sum\limits_{x(\ell)\in \brak{0,1}^n}\left(\bbra{x(\ell)}\wtt{H}^{h(\ell)}\right)\cdot \left(W_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}W_j(\ell)^{\dagger}\right)
+\]
+As argued in Case II, if $W_i$ or $W_j$ are in the set $\brak{\begin{bmatrix}
+    \bb{0} \\ 1~0
+    \end{bmatrix}, \begin{bmatrix}
+    \bb{0} \\ 0~1
+    \end{bmatrix}
+}$, the expression above vanishes. Thus, again following the arguments in Case II, the expansion of interest reduces to an inner product over qubit space:
+\[
+\sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)}H^{h(\ell)}\wtt{W}_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}\wtt{W}_{j}^{\dagger}(\ell)H^{h(\ell)}\ket{x(\ell)} .
+\]
+
+\subsection*{{\bf Case III.a} $h(\ell)=0$}
+
+There are two cases of interest:
+\begin{align*}
+    & \wtt{W}_i(\ell)= Z, \wtt{W}_{j}(\ell)=I, \\
+    & \wtt{W}_i(\ell)= I, \wtt{W}_{j}(\ell)=Z.
+\end{align*}
+This is because, if either $\wtt{W}_i$ or $\wtt{W}_j$ were to be $X$ or $XZ$, the expression of interest would vanish. Suppose that 
+\[
+\wtt{W}_i(\ell)= Z, \wtt{W}_{j}(\ell)=I.
+\]
+The argument for the other case is similar. Then, 
+\begin{align*}
+    &\sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)}\wtt{W}_i(\ell)\ketbra{x(\ell)}\wtt{W}_{j}^{\dagger}(\ell)\ket{x(\ell)} \\
+    =~& \sum\limits_{x(\ell)\in \brak{0,1}}\bra{x(\ell)}Z\ketbra{x(\ell)}\ket{x(\ell)} \\
+    =~& \Tr\left[Z\right]\\
+    =~&0.
+\end{align*}
+
+\subsection*{{\bf Case III.b} $h(\ell)=1$}
+The arguments in this case are similar to the ones in Case III.a, with $\wtt{W}_i(\ell)\gets H\wtt{W}_i(\ell)H$ and $\wtt{W}_j(\ell)\gets H\wtt{W_j}(\ell)H$.\\
+\vspace{1mm}\\
+This analysis implies that for any fixed $f$ and $i\neq j$, i.e. $W_i\neq W_j$, the unnormalised state on the system $E$ is as follows:
+\[
+\sum\limits_{i\in [d]}\abs{\lambda_i}^2\left(\sum\limits_{x}\frac{1}{2^n}\left(\bbra{x\sdd f}^{\wtt{B}}\right)\wtt{H}^h\cdot \left(W_iH^h\ketbra{x}H^h W_i^{\dagger}\right)\right)  M_i\ketbra{0}M_i^{\dagger}.
+\]
+Defining $\beta_{f,h}(i), \alpha_{f,h}(i)$ and $\ket{\varphi_i}$ as in the statement of the claim, we see that,
+\[
+\rho^{FE}_h= \sum\limits_{f}\ketbra{f}^F\otimes 
+\left(\sum\limits_{i\in [d]}
+\alpha_{f,h}(i)\ketbra{\varphi_i}\right)^E.
+\]
+This concludes the proof.
+\end{proof}
+The following claim will be useful.
+\begin{claim}\label{claim:propertyBeta}
+    For any fixed $h$, and for all $i\in [d]$ it holds that:
+    \[
+    \sum\limits_{f\in \brak{0,1,2}^n}\beta_{f,h}(i)= \frac{\abs{\lambda_i}^2}{2^{t_i}},
+    \]
+    where 
+    \[
+    t_i= \wt_{\times}(W_i).
+    \]
+\end{claim}
+
+\begin{proof}
+    By the definition of $\beta_{f,h}(i)$ as given in Claim \ref{claim:cqFE},
+\[
+\begin{aligned}
+\sum\limits_{f\in \brak{0,1,2}^n}\beta_{f,h}(i) &= \sum\limits_{f\in \brak{0,1,2}^n}\abs{\lambda_i}^2\sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\left(\bbra{x\sdd f} \wtt{H}^hW_i H^h\right)\cdot \ketbra{x} \\
+&= \abs{\lambda_i}^2\sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\bra{x} H^h W_i^{\dagger}\wtt{H}^h \left(\sum\limits_{f\in \brak{0,1,2}^n}\kket{x\sdd f}\bbra{x\sdd f}\right) \wtt{H}^hW_iH^h \ket{x}.
+\end{aligned}
+\]
+Note that for a fixed $x\in \brak{0,1}^n$,
+\[
+\sum\limits_{f\in \brak{0,1,2}^n}\kket{x\sdd f}\bbra{x\sdd f}= I^{\wtt{B}}.
+\]
+Also note that if, for some index $\ell\in [n]$, $W_i(\ell)$ if of the form $\begin{bmatrix}
+    \bb{A} \\ 0~0
+\end{bmatrix}$ where $\bb{A}\in \brak{X, Z, XZ, I}$, then $W^{\dagger}_i(\ell)W_i(\ell)= I^{B(\ell)}$. However, if $W_i(\ell)$ is in the set
+$\brak{\begin{bmatrix}
+    \bb{0} \\ 1~0
+\end{bmatrix}, \begin{bmatrix}
+    \bb{0} \\ 0~1
+\end{bmatrix}}$, then $W_i(\ell)^{\dagger}W_i$ will be in the set $\brak{\begin{bmatrix}
+    0 & 0 \\ 0 & 1
+\end{bmatrix}, \begin{bmatrix}
+    1 & 0 \\ 0 & 0
+\end{bmatrix}}$. It is a simple calculation to check that:
+\[
+\Tr\left[H\begin{bmatrix}
+    0 & 0 \\ 0 & 1
+\end{bmatrix}H \right] = \Tr\left[H\begin{bmatrix}
+    1 & 0 \\ 0 & 0
+\end{bmatrix}H\right]=1.
+\]
+Let $T_i\coloneqq \brak{\ell\in [n]~|~W_i(\ell)\in \begin{bmatrix}
+    \bb{0} \\ 1~0
+\end{bmatrix}, \begin{bmatrix}
+    \bb{0} \\ 0~1
+\end{bmatrix}}$. Then, we can write:
+\[
+\begin{aligned}
+    \sum\limits_{f\in \brak{0,1,2}^n}\beta_{f,h}(i) &= \abs{\lambda_i}^2 \sum\limits_{x\in \brak{0,1}^n}\frac{1}{2^n}\bra{x}H^hW_i^{\dagger}W_iH^h\ket{x} \\
+    &= \frac{\abs{\lambda_i}^2}{2^n}\Tr\left[H^hW_i^{\dagger}W_iH^h\right] \\
+    &= \frac{\abs{\lambda_i}^2}{2^n} \left(\prod\limits_{\ell\in T_i}\Tr\left[H^{h(\ell)}W_i^{\dagger}(\ell)W_i(\ell)H^{h(\ell)}\right]\right) \left(\prod\limits_{\ell'\notin T_i}\Tr\left[H^{h(\ell')}W_i^{\dagger}(\ell')W_i(\ell')H^{h(\ell')}\right]\right) \\
+    &= \frac{\abs{\lambda_i}^2}{2^n} 2^{n-t_i}\\
+    &= \frac{\abs{\lambda_i}^2}{2^{t_i}}.
+\end{aligned}
+\]
+This concludes the proof.
+\end{proof}.
+
+% \begin{observation}\label{obs:bot}
+% Let $W_i$ be such that for some index $\ell\in [n]$,$W_i(\ell)\in \brak{\bb{E}_1, \bb{E}_2}$. Suppose we are in the setting of Claim \ref{claim:cqFE}. Then, $\beta_{f,h}(i)$ is non-zero implies that $f(\ell)=2$.
+% \end{observation}
+
+% \begin{proof}
+%     From the proof of Claim \ref{claim:cqFE} (see the arguments at the beginning of Case II and Case III), we know that if $f(\ell)\in \brak{0,1}$, and $W_i(\ell)\in \brak{\bb{E}_1, \bb{E}_2}$, $\beta_{f,h}(i)$ vanishes. On the other hand, if $f(\ell)=2$ then by the arguments in Case I in the proof of Claim \ref{claim:cqFE}, we see that the $\ell$-th inner product in the expression of $\beta_{f,h}(i)$ is equal to:
+%     \[
+%     \bra{2}W_i(\ell)W_i(\ell)^{\dagger}\ket{2}.
+%     \]
+%     Suppose $W_i(\ell)$ is of the form $\begin{bmatrix}
+%         \bb{A} \\ 0~0
+%     \end{bmatrix}$, where $\bb{A}\in \brak{X, I, Z, XZ}$. Then it holds that:
+%     \[
+%     \begin{aligned}
+%     W_i(\ell)W_i(\ell)^{\dagger} & = \begin{bmatrix}
+%         1 & 0 & 0 \\
+%         0 & 1 & 0 \\
+%         0 & 0 & 0
+%     \end{bmatrix} \\
+%     & = \bb{I}.
+% \end{aligned}
+%     \]
+%     Note however that $\bb{I}\ket{2}=0$. Therefore, the only case when $\beta_{f,h}(i)$. Therefore, the only case when the $\ell$-th inner product term may be non-zero is when $f(\ell)=2$ and $W_i(\ell)\in \brak{\bb{E}_1, \bb{E}_2}$. In this case:
+%     \[
+%     \begin{aligned}
+%     W_i(\ell)W_i(\ell)^{\dagger} & = \begin{bmatrix}
+%         0 & 0 & 0 \\
+%         0 & 0 & 0 \\
+%         0 & 0 & 1
+%     \end{bmatrix}. 
+%     \end{aligned}
+%     \]
+% However, this matrix has an eigenvector $\ket{2}$ with eigenvalue $1$. This concludes the proof.
+% \end{proof}
+
+\section{Classical Analysis}
+
+Throughout this section we will analyze the following state:
+\[
+\begin{aligned}
+\rho^{Check FE}= &\sum\limits_{h}P_{test}(h)\ketbra{h}^{Check}\otimes \rho^{FE}_h\\
+= & \sum\limits_{h}P_{test}(h)\ketbra{h}^{Check}\otimes \sum\limits_{f\in \brak{0,1,2}^n}\ketbra{f}^F\otimes \left(\sum\limits_{i\in [d]}\alpha_{f,h}(i)\ketbra{\varphi_i}\right),
+\end{aligned}
+\]
+and some interesting variants which will be relevant to our proof.
+\subsection{The Sampling Process}
+
+We will use the notation $q(n)$ to refer to a certain polynomial in $\log (n)$, i.e. $q(n)= \plog (n)$. Consider the following sampling procedure:\\
+\vspace{1mm}\\
+\begin{figure}[hhh]
+\textsf{SampleH}
+\begin{enumerate}
+    \item Choose a subset $S_{test}$ of $[n]$ by picking each coordinate in $[n]$ by flipping a coin with bias $\frac{q(n)}{n}$.
+    \item Choose $\coin\xleftarrow{R} \brak{0,1}^{\abs{S_{test}}}$.
+    \item Set $h\Big\vert_{S_{test}}\gets \coin$ and $h\Big\vert_{S^c_{test}}\gets \mathbf{0}^{\abs{S^c_{test}}}$.
+\end{enumerate}
+\caption{$\textsf{SampleH}$}
+\end{figure}
+
+\noindent The above sampling procedure gives rise to the state (on the registers $S_{test}\textsf{Coin}Check FE$):
+\[
+\rho^{S_{test}\textsf{Coin}FE}= \sum\limits_{\substack{s\in \brak{0,1}^n \\ c\in \brak{0,1}^s}}\Pr\left[s, c\right]\ketbra{s}^{S_{test}}\otimes \ketbra{c}^{\coin}\otimes \rho_h^{FE}.
+\]
+In the above, $s$ the charactersitic vector representation of the subset $S_{test}\subseteq [n]$. $c$ represents the coin tosses inside the set $S_{test}$, and hence is also an $n$ bit string but with all entries corresponding to coordinates outside $S_{test}$ set to $0$. The entries of $c$ corresponding to coordinates inside $S_{test}$ are either $0$ or $1$, depending on the outcome of the coin flip. Note that $h$ is a deterministic function of $(s,c)$. 
+
+\begin{definition}
+Suppose $\bb{B}\in \brak{\bb{X}, \bb{Z}, \bb{I}, \bb{XZ}, \bb{E}_1, \bb{E}_2}$. For a fixed  $W_i$, and we define $p_{\bb{B}}(i)n$ to be the weight of $\bb{B}$ in $W_i$. 
+\end{definition}
+
+We will denote $p_{\bb{B}}(i)$ as simply $p_{\bb{B}}$ in the interest of lighter notation, whenever it is clear from context that we are referring to a fixed $W_i$.
+
+\begin{definition}
+    Given $(s,c)$, define the sets 
+    \[
+\begin{aligned}
+    &T_0\coloneqq \brak{j~|~s(j)=1, c(j)=0, j\in [n]} \\
+    &T_1\coloneqq \brak{j~|~s(j)=1, c(j)=1, j\in [n]}.
+\end{aligned}
+    \]
+    
+    We define the set 
+    \[
+    \good_F\coloneq \brak{(s, c, f)~|~\wt_1(f\big\lvert_{T_0})\leq g(\eps)\pth\abs{T_0}, \wt_1(f\big\lvert_{T_1})\leq g(\eps)\pth\abs{T_1}, \wt_{\times}(f)<\sth n},
+    \]
+    where $p_{th}$ and $\sth$ are some constants in $[0,1]$ and $g(\eps)\coloneqq \frac{(1-\eps)^3}{(1+\eps)^2}$.
+\end{definition}
+
+\begin{definition}
+    Define the set $\bad\subseteq [d]$:
+\[
+\bad\coloneqq \brak{i~|~\left(p_{\bb{X}}(i)+p_{\bb{XZ}}(i)\right)n \geq \pth n \bigvee \left(p_{\bb{Z}}(i)+p_{\bb{XZ}}(i)\right)n \geq \pth n \bigvee (p_{\bb{E}_1}(i)+p_{\bb{E}_2}(i))n\geq \sth n}.
+\]
+\end{definition}
+
+\begin{claim}\label{claim:erasures}
+    Given $i\in \bad$ such that 
+    \[
+    \wt_{\times}(W_i)= (p_{\bb{E}_1}+p_{\bb{E}_2})n \geq  \sth n.
+    \]
+    Then, for any $(s,c,f)\in \good_F$, it holds that:
+    \[
+    \alpha_{f,h}(i)=0.
+    \]
+\end{claim}
+
+\begin{proof}
+    To see this, we will first show that for \emph{any} $(s,c,f)$, $\alpha_{f,h}(i)\neq 0$ implies that for all indices $\ell\in [n]$ such that $W_i(\ell)\in \brak{\bb{E}_1, \bb{E}_2}$ it holds that $f(\ell)=2$. To see this, fix an index $\ell$ such that $W_i(\ell)\in \brak{\bb{E}_1, \bb{E_2}}$. Recall from the proof of Claim \ref{claim:cqFE}, that we can factor out the following term in the expression of $\beta_{f,h}(i)$:
+    \[
+    \frac{1}{2}\sum\limits_{x(\ell)\in \brak{0,1}}\left(\bbra{x(\ell)\sdd f(\ell)}\wtt{H}^{h(\ell)}\right)\cdot \left(W_i(\ell)H^{h(\ell)}\ketbra{x(\ell)}H^{h(\ell)}W_i(\ell)^{\dagger}\right).
+    \]
+First, note that:
+\[
+\wtt{H}\bb{E}_1 = \begin{bmatrix} 1 & 0 & 0 \\
+    0 & 1 & 0\\
+0 & 0 & 1
+\end{bmatrix}
+    \bb{E}_1= \bb{E}_1,
+\]
+and the same property holds for $\bb{E}_2$. Next, note that the vector $\kket{2}$ is the only eigenvector for both $\bb{E}_1^{\dagger}$ and $\bb{E}_2^{\dagger}$ with a non-zero eigenvalue, where the non-zero eigenvalue is $1$. Therefore, if $f(\ell)\neq 2$, the inner product expression reduces to $0$, irrespective of the value of $h(\ell)$. On the other hand, if $f(\ell)=2$, it is easy to check that the inner product expression reduces to $\frac{1}{2}$. Now, consider an $(s,c,f)\in \good_F$. By assumption on $W_i$, this means that:
+\[
+\wt_{\times}(W_i)> \wt_{\times}(f),
+\]
+which implies that there exists some index $\ell^*$ where $f(\ell^*)\neq 2$ but $W_i(\ell^*)\in \brak{\bb{E}_1, \bb{E}_2}$. This implies that for this setting of $(s,c,f)$, $\beta_{f,h}(i)=0$ which in turn implies that $\alpha_{f,h}(i)=0$. This concludes the proof.
+\end{proof}
+
+
+\begin{claim}\label{claim:impclaim}
+Given $\pth\in [0,1]$, 
+Then it holds that:
+\[
+\sum\limits_{(s,c,f)\in \good_F} \Pr\left[s,c\right] \sum\limits_{i\in \bad}\alpha_{f,h}(i) \leq \negl(n).
+\]
+\end{claim}
+
+\begin{proof}
+    Let us fix $i\in \bad$. We will first show that if $(s,c,f)\in \good_F$, then $\alpha_{f,h}(i)=0$. We will argue for each case in the definition of $\good_F$ separately. We already argued in Claim \ref{claim:erasures} that this holds in the case when $\wt_{\times}(W_i)\geq \sth n$. We will now argue for the case when $\left(p_{\bb{Z}}+p_{\bb{XZ}}\right)n \geq \pth n$. The argument for the case when $\left(p_{\bb{X}}+p_{\bb{XZ}}\right)n \geq \pth n$ will be similar. For brevity of of notation, we define:
+    \[
+    p_i\coloneqq p_{\bb{Z}}+p_{\bb{XZ}}.
+    \]
+    Define the set $S\subseteq [n]$:
+    \[
+    S_i\coloneqq \brak{\ell~|~W_i(\ell)=\bb{Z}\bigvee W_i(\ell)=\bb{XZ}}.
+    \]
+    Define the events:
+    \begin{align*}
+        &\mathcal{E}_i\coloneqq \brak{\abs{S_i\bigcap S_{test}}\geq (1-\eps)p_i q(n)}\\
+        &\mathcal{F}_i\coloneqq \brak{\abs{S_i \bigcap T_1}\geq (1-\eps)\frac{1}{2}\abs{S_i\bigcap S_{test}}}.
+    \end{align*}
+    Recall that $T_1$ is a set valued random variable and is a function of $(s,c)$. We will first show that $\mathcal{F}_i$ occurs with $1-\negl(n)$ probability. To do this, first note that by the Chernoff bound:
+    \[
+    \Pr\left[\mathcal{E}_i\right] \geq 1-\exp(-\frac{\eps^2}{3}p_iq(n)).
+    \]
+    Then, 
+    \begin{align*}
+        \Pr\left[\mathcal{F}_i\right] &= \sum\limits_{t\in [n]} \Pr\left[\abs{S_i\bigcap S_{test}}=t\right] \Pr\left[\mathcal{F}_i~|~\abs{S_i\bigcap S_{test}}=t\right]\\
+        &\geq \sum\limits_{t\geq (1-\eps)p_iq(n)} \Pr\left[\abs{S_i\bigcap S_{test}}=t\right] \Pr\left[\mathcal{F}_i~|~\abs{S_i\bigcap S_{test}}=t\right].
+    \end{align*}
+    We will further expand the second term in the product inside the summation as follows:
+    \[
+    \begin{aligned}
+        &\Pr\left[\mathcal{F}_i~|~\abs{S_i\bigcap S_{test}}=t\right] \\
+        = &\sum\limits_{s} \Pr\left[S_{test}= s~|~\abs{S_i\bigcap S_{test}}=t\right] \\
+            \cdot & \Pr\left[\mathcal{F}_i~|~S_{test}= s, \abs{S_i\bigcap S_{test}}=t\right].
+    \end{aligned}
+    \]
+    Now, for a fixed $S_{test}$, the probability of the event $\mathcal{F}_i$ depends only on the $t$ independent coin tosses which correspond to elements in the set $S_i\bigcap S_{test}$. Therefore, for any $t\geq (1-\eps)p_iq(n)$, we can argue via the Chernoff bound that:
+    \[
+    \begin{aligned}
+    \Pr\left[\mathcal{F}_i~|~S_{test}= s, \abs{S_i\bigcap S_{test}}=t\right] \geq &1-\exp(-\frac{\eps^2}{3}t/2) \\
+    \geq & 1-\exp(-\frac{\eps^2}{6}(1-\eps)p_iq(n)). 
+    \end{aligned}
+    \]
+    This implies that:
+    \[
+    \begin{aligned}
+        \Pr\left[\mathcal{F}_i\right] &\geq \left(1-\exp(-\frac{\eps^2}{6}(1-\eps)p_iq(n))\right) \Pr\left[\mathcal{E}_i\right] \\
+        &\geq 1-2\exp(-\frac{\eps^2}{12}p_iq(n)).
+    \end{aligned}
+    \]
+    Now, consider the events:
+\begin{align*}
+    &\mathcal{E} \coloneqq \brak{\abs{S_{test}}\in (1\pm\eps)q(n)} \\
+    &\mathcal{F}\coloneqq \brak{\abs{T_1}\leq (1+\eps)\frac{1}{2} \abs{S_{test}}}.
+\end{align*}
+Using similar arguments as before, one can show that
+\begin{alignat*}{2}
+    &\Pr\left[\mathcal{E}\right] &&\geq 1-2\exp(-\frac{\eps^2}{3}q(n)) \\
+    & \Pr\left[\mathcal{F}\right] &&\geq \sum\limits_{s: \wt(s)\geq (1-\eps)q(n)} \Pr\left[S_{test}=s\right]\cdot \Pr\left[\mathcal{F}~|~S_{test}=s\right] \\
+    & &&\geq 1-4\exp(-\frac{\eps^2}{12}q(n)).
+\end{alignat*}
+A union bound then implies that:
+\[
+\begin{aligned}
+\Pr\left[\mathcal{E} \bigcap \mathcal{F} \bigcap \mathcal{E}_i \bigcap \mathcal{F}_i\right] &\geq 1 - 10 \exp(-\frac{\eps^2}{12}p_iq(n))\\
+&\geq 1 - 10 \exp(-\frac{\eps^2}{12}\pth q(n)).
+\end{aligned}
+\]
+We will call this event $\good(i)$. For $(s, c)\in \good(i)$, the set $T_1$ captures at least $\frac{(1-\eps)^2}{2}p_iq(n)\geq \frac{(1-\eps)^2}{2}\pth q(n)$ indices where $W_i$ either has the matrix $\bb{Z}$ or $\bb{XZ}$. Fix an $(s,c)$ such that:
+\begin{enumerate}
+    \item $(s,c)\in \good(i)$.
+    \item There exists at least one $f$ such that $(s,c,f)\in \good_F$.
+\end{enumerate}
+Since $(s,c)$ is in $\good(i)$, it must holds that $\abs{T_1}\leq \frac{(1+\eps)^2}{2}q(n)$. Therefore, by assumption, it holds that 
+\[
+\begin{aligned}
+\wt_1(f\big\lvert_{T_1}) &\leq g(\eps)\frac{(1+\eps)^2}{2}\pth q(n)\\
+&< \frac{(1-\eps)^2}{2}\pth q(n).
+\end{aligned}
+\]
+Therefore, there exists at least one coordinate $\ell^*$ in $T_1$ where $f(\ell^*)$ is either $0$ or $2$, but at which $W_i(\ell^*)$ is either $\bb{Z}$ or $\bb{XZ}$. We will now show that for our choice of $(s,c)$, $\beta_{f,h}(i)$ is $0$ in both the cases $f(\ell^*)\in \brak{0,2}$. Recall from the proof of Claim \ref{claim:cqFE}, that we can factor out the following term in the expression for $\beta_{f,h}(i)$:
+\[
+\begin{aligned}
+\frac{1}{2}\sum\limits_{x(\ell^*)\in \brak{0,1}}\left(\bbra{x(\ell^*)\sdd f(\ell^*)}\wtt{H}^{h(\ell^*)}\right)\cdot \left(W_i(\ell^*)H^{h(\ell^*)}\ketbra{x(\ell^*)}H^{h(\ell^*)}W_i(\ell^*)^{\dagger}\right)
+\end{aligned}.
+\]
+\subsection*{{\bf Case I} $f(\ell^*)=2$}
+
+In this case, from the proof of Claim \ref{claim:cqFE}, we know that, irrespective of the value of $h(\ell^*)$, the vector 
+\[
+W_i(\ell^*)^{\dagger}\wtt{H}^{h(\ell^*)}\ket{2}=\begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix},
+\]
+if $W_i(\ell^*)\in \brak{\bb{I}, \bb{X}, \bb{Z}, \bb{XZ}}$. This implies that in this case $\beta_{f,h}(i)=0$.
+
+\subsection*{{\bf Case II} $f(\ell^*)=0$}
+Again from the proof of Claim \ref{claim:cqFE}, we see that the relevant inner product reduces to:
+\[
+\begin{aligned}
+&\bbra{x(\ell^*)}\wtt{H}^{h(\ell^*)}W_i(\ell^*)H^{h(\ell^*)}\ket{x(\ell^*)} \\ = &\bra{x(\ell^*)}H^{h(\ell^*)}\bb{A}H^{h(\ell^*)}\ket{x(\ell^*)},
+\end{aligned}
+\]
+where $\bb{A}\in \brak{Z, XZ}$. Since $\ell^*\in T_1$, we know that $c(\ell^*)=1$, and by definition, $h(\ell^*)=1$. Therefore, it is not hard to see that for $x(\ell^*)\in \brak{0,1}$, the inner product vanishes. This in turn implies that $\beta_{f,h}(i)=0$. \\
+\vspace{1mm} \\
+\noindent Now consider the following:
+\begin{align*}
+    &\sum\limits_{(s,c,f)\in \good_F} \Pr\left[s,c\right] \alpha_{f,h}(i)\\ &= \sum\limits_{(s,c,f)} \Pr\left[s,c\right] \one\brak{(s,c,f)\in \good_F}\alpha_{f,h}(i) \\
+    &=\sum\limits_{(s,c)} \Pr\left[s,c\right] \sum\limits_{f} \one\brak{(s,c,f)\in \good_F}\beta_{f,h}(i)\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]\\
+    &= \sum\limits_{(s,c)\in \good(i)} \Pr\left[s,c\right] \sum\limits_{f} \one\brak{(s,c,f)\in \good_F}\beta_{f,h}(i)\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right] \\
+    &+ \sum\limits_{(s,c)\notin \good(i)} \Pr\left[s,c\right] \sum\limits_{f} \one\brak{(s,c,f)\in \good_F}\beta_{f,h}(i)\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right] \\
+    &\overset{(a)}{\leq}  \sum\limits_{(s,c)\notin \good(i)} \Pr\left[s,c\right] \sum\limits_{f} \beta_{f,h}(i)\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right] \\
+    &\overset{(b)}{\leq} \sum\limits_{(s,c)\notin \good(i)} \Pr\left[s,c\right] \frac{\abs{\lambda_i}^2}{2^{t_i}}\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right] \\
+    &\overset{(c)}{\leq} \frac{\abs{\lambda_i}^2}{2^{t_i}}\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]\left(10 \exp(-\frac{\eps^2}{12}\pth q(n))\right),
+\end{align*}
+where in Step $(a)$, by our previous arguments, the summation over $(s,c)\in \good(i)$ is $0$, Step $(b)$ holds by Claim \ref{claim:propertyBeta} and Step $(c)$ holds by our previous arguments in which we showed that the probability of $\good(i)$ is at least $1-10 \exp(-\frac{\eps^2}{12}\pth q(n))$.  Finally, note that:
+\begin{align*}
+    &\sum\limits_{(s,c,f)\in \good_F} \Pr\left[s,c\right] \sum\limits_{i\in \bad}\alpha_{f,h}(i) \\
+    & \leq \left(10 \exp(-\frac{\eps^2}{12}\pth q(n))\right) \sum\limits_{i\in \bad}\left(\frac{\abs{\lambda_i}^2}{2^{t_i}}\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]\right) \\
+    &\leq \left(10 \exp(-\frac{\eps^2}{12}\pth q(n))\right) \sum\limits_{i\in [d]}\left(\frac{\abs{\lambda_i}^2}{2^{t_i}}\Tr\left[M_i\ketbra{0}M_i^{\dagger}\right]\right) \\
+    &\overset{(d)}{=} 10 \exp(-\frac{\eps^2}{12}\pth q(n)),
+\end{align*}
+where we have used Claim \ref{claim:traceclaim} in Step $(d)$. This concludes the proof.
+\end{proof}
+
+Recall that
+\[
+\rho^{S_{test}\textsf{Coin}FE}= \sum\limits_{\substack{s\in \brak{0,1}^n \\ c\in \brak{0,1}^s}}\Pr\left[s, c\right]\ketbra{s}^{S_{test}}\otimes \ketbra{c}^{\coin}\otimes \rho_h^{FE},
+\]
+where for each $h$,
+\[
+\sum\limits_{f\in \brak{0,1,2}^n}\ketbra{f}^F\otimes \left(\sum\limits_{i\in [d]}\alpha_{f,h}(i)\ketbra{\varphi_i}\right)^E.
+\]
+As noted before, $h$ is a deterministic function of $(s,c)$. We define the state $\rho_{\good_F}^{S_{test}\coin FE}$ to be the normalized state after projecting onto $(s,c,f)\in \good_F$.
+
+\begin{claim}\label{claim:rankclaim}
+    Let 
+    \[
+    \Pr\left[\good_F\right]> 2^{-\log^2 n}.
+    \]
+    Given the state $\rho^{S_{test}\coin FE}_{\good_F}$, there exists a state $\wtt{\rho}^E_{\good_F}$ such that:
+    \begin{align*}
+        &\norm{\wtt{\rho}^E_{\good_F}-\rho^E_{\good_F}}_1 \leq \negl(n) \\
+        & \textup{rank}(\wtt{\rho}^E_{\good_F})\leq 2^{nH(\pth)}.
+    \end{align*}
+\end{claim}
+
+\begin{proof}
+    Let $\sigma^{S_{test}\coin FE}$ be the unnormalized sub-state obtained after projecting onto the string $(s,c,f)\in \good_F$ in the state $\rho^{S_{test}\coin FE}$. Note that:
+    \begin{align*}
+        &\sigma^{E}_{\good_F}= \sum\limits_{(s,c,f)\in \good_F} \Pr\left[s,c\right] \sum\limits_{i\in [d]}\alpha_{f,h}(i)\ketbra{\varphi_i}^E.
+    \end{align*}
+    Define the sub-state:
+    \[
+    \wtt{\sigma}^{E}_{\good_F}\coloneqq \sum\limits_{(s,c,f)\in \good_F} \Pr\left[s,c\right] \sum\limits_{i\in \bad^c}\alpha_{f,h}(i)\ketbra{\varphi_i}^E.
+    \]
+Then:
+\begin{align*}
+    \norm{\wtt{\sigma}^E_{\good_F}-\sigma^E_{\good_F}}_1 &= \norm{\sum\limits_{(s,c,f)\in \good_F}\Pr\left[s,c\right]\sum\limits_{i\in \bad}\alpha_{f,h}(i)\ketbra{\varphi_i}^E}_1\\
+    &\overset{(a)}{\leq}\sum\limits_{(s,c,f)\in \good_F}\Pr\left[s,c\right]\sum\limits_{i\in \bad}\alpha_{f,h}(i)\  \\
+    &\overset{(b)}{\leq} 10 \exp(-\frac{\eps^2}{12}\pth q(n)),
+\end{align*}
+where Step $(a)$ holds since the vectors $\ket{\varphi_i}^E$ are normalized, and Step $(b)$ holds by Claim \ref{claim:impclaim}. Next,note that
+\[
+\Tr\left[\sigma^E_{\good_F}\right] = \Pr\left[\good_F\right]> 2^{-\log^2 n}. 
+\]
+Additionally, by the monotonicity of the $1$-norm, we have that:
+\[
+\abs{\Tr\left[\sigma^E_{\good_F}\right]-\Tr\left[\wtt{\sigma}^E_{\good_F}\right]}\leq 10 \exp(-\frac{\eps^2}{12}\pth q(n)).
+\]
+Define
+\[
+\wtt{\rho}^{E}_{\good_F}\coloneqq \frac{\wtt{\sigma}^E_{\good_F}}{\Tr\left[\wtt{\sigma}^E_{\good_F}\right]}.
+\]
+Then, consider the following:
+\begin{align*}
+    &\norm{\rho^{E}_{\good_F}-\wtt{\rho}^E_{\good_F}}_1 \\
+   =~ & \norm{\frac{\wtt{\sigma}^E_{\good_F}}{\Tr\left[\wtt{\sigma}^E_{\good_F}\right]}-\frac{\sigma^E_{\good_F}}{\Tr\left[\sigma^E_{\good_F}\right]}}_1 \\
+\leq~& \norm{\frac{\wtt{\sigma}^E_{\good_F}}{\Tr\left[\wtt{\sigma}^E_{\good_F}\right]}-\frac{\wtt{\sigma}^E_{\good_F}}{\Tr\left[\sigma^E_{\good_F}\right]}}_1 + \norm{\frac{\wtt{\sigma}^E_{\good_F}}{\Tr\left[\sigma^E_{\good_F}\right]}-\frac{\sigma^E_{\good_F}}{\Tr\left[\sigma^E_{\good_F}\right]}}_1 \\
+\leq~& 2\frac{10 \exp(-\frac{\eps^2}{12}\pth q(n))}{2^{-\log^2 n}}.
+\end{align*}
+We choose $q(n)$ to be a polynomial in $\log n$ of degree at least $4$. Then the function in the RHS is negligible in $n$. Therefore,
+\[
+\norm{\rho^{E}_{\good_F}-\wtt{\rho}^E_{\good_F}}_1\leq \negl(n).
+\]
+Next, note that the rank of $\wtt{\rho}^{E}_{\good_F}$ is at most the size of the set $\bad^c$. By definition, this is the set of indices of the following form:
+\[
+\brak{i~|~\left(p_{\bb{X}}(i)+p_{\bb{XZ}}(i)\right)n < \pth n \bigwedge \left(p_{\bb{Z}}(i)+p_{\bb{XZ}}(i)\right)n < \pth n \bigwedge (p_{\bb{E}_1}(i)+p_{\bb{E}_2}(i))n< \sth n}.
+\]
+To upper bound the number of elements of this set, we will first bound the number of elements in the set
+\[
+\brak{i~|~\left(p_{\bb{X}}(i)+p_{\bb{XZ}}(i)\right)n < \pth n \bigwedge \left(p_{\bb{Z}}(i)+p_{\bb{XZ}}(i)\right)n < \pth n }
+\]
+and then multiply it with the following bound:
+\[
+\abs{\brak{(p_{\bb{E}_1}(i)+p_{\bb{E}_2}(i))n< \sth n}} \leq 2^{\sth}2^{nH(\sth)}.
+\]
+To bound the size of the first set, consider the following counting procedure:
+\begin{enumerate}
+    \item Consider the $n$-bit string of all zeros.
+    \item Select at most $\pth n$ coordinates, and colour them blue.
+    \item Select at most $\pth n$ coordinates and colour them green.
+    \item Wherever the blue and green indices coincide, colour black.
+    \item Set the blue indices to the matrix $\bb{X}$, set the green indices to the operator $\bb{Z}$, and set the black indices to the matrix $\bb{XZ}$.
+\end{enumerate}
+It is easy to see that there is a bijection between the set of all possible colourings and the elements of the set $\bad^c$. However, notice that the cardinality of the set of colurings is $2^{nH(\pth)}\cdot 2^{nH(\pth)}= 2^{n2H(\pth)}$. This implies that:
+\[
+\textup{rank}(\wtt{\rho}^E_{\good_F})\leq 2^{n\left(2H(\pth)+H(\sth)+\sth\right)}.
+\]
+This concludes the proof.
+\end{proof}
+
+\begin{claim}
+    It holds that:
+    \[
+    H_{\min}^{\eps}(X|E)_{\rho^{XE}_{\good_F}}\geq (1-2H(\pth)-H(\sth)-\sth)n-o(n),
+    \]
+    where $\eps=\negl(n)$.
+\end{claim}
+
+\begin{proof}
+    Set $\eps''$ to be the negligible function obtained in the proof of Claim \ref{claim:rankclaim}. Recall that this function is of the form $2^{-\plog(n)}$. Set $\eps', \eps= \eps''$. By Fact \ref{fact:chainRule2} we know that:
+    \[
+    H_{\min}^{6\eps}(X|E)_{\rho^{XE}_{\good_F}}\geq H_{\min}^{\eps}(XE)_{\rho^{X}_{\good_F}}-H_{\max}^{\eps}(E)_{\rho^E_{\good_F}} - 4\plog(n).
+    \]
+    Since $\rho^{XE}_{\good_F}$ is a cq state, from Claim \ref{claim:lowerboundcqhmin}, we get that:
+    \[
+    H_{\min}^{6\eps}(X|E)_{\rho^{XE}_{\good_F}}\geq H_{\min}^{\eps}(X)_{\rho^X_{\good_F}}-H_{\max}^{\eps}(E)_{\rho^E_{\good_F}} - 4\plog(n)
+    \]
+    From Claim \ref{claim:rankclaim}, we know that there exists a state $\wtt{\rho}^E_{\good_F}$ which is $\eps$ close to $\rho^E_{\good_F}$ (in the trace distance). Since the purified distance is lower bounded by the trace distance (red{cite Duality of min max}), we can conclude from Claim \ref{claim:hmaxbound} that:
+    \[
+    H_{\max}^{\eps}(E)_{\rho^E_{\good_F}} \leq \log 2^{n\left(2H(\pth)+H(\sth)+\sth\right)}.
+    \]
+    Next, consider the distribution $\rho^{X Test FS_{test}\coin}$, where we define the binary random variable $Test$ to be $1$ whenever $(s,c,f)\in good_F$, and $0$ otherwise. Therefore, the event $\brak{Test=1}$ is the same as the event $\good_F$.
+    Now, from Claim \ref{claim:minentropyXafterConditioning}, we see that:
+    \[
+    H_{\min}^{\eps}(X)_{\rho^X_{\good_F}} \geq H_{\min}(X|Test)_{\rho^{X Test}}- \log^2n.
+    \]
+    Now, using the chain rule in Fact \ref{fact:chainRule1}, we see that:
+    \begin{align*}
+        H_{\min}^{\eps}(X)_{\rho^X_{\good_F}} &\geq H_{\min}(X|Test)_{\rho^{X Test}}- \log^2n \\
+        &\geq H_{\min}(X)_{\rho^{X}}-\log \abs{Test}- \log^2n \\
+        &= n-1-\log^2 n.
+    \end{align*}
+    Collating all these arguments, we see that:
+    \[
+    H_{\min}^{6\eps}(X|E)_{\rho^{XE}_{\good_F}}\geq (1-2H(\pth)-H(\sth)-\sth)n -\plog(n).
+    \]
+    This concludes the proof.
+\end{proof}
+
+\end{document}

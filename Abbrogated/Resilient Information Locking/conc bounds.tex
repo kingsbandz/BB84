@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\negl}{\mathsf{negl}}
+
+\begin{document}
+\section{Negative Association and Concentration}
+\begin{definition}
+    Random variables $X_i$ for all $i\in [n]$ are negatively associated if for all disjoint subsets $I, J\subseteq [n]$ and all non-decreasing functions $f: I\to \mathbb{R}$ and $g: J \to \mathbb{R}$ it holds that:
+    \[
+    \E\left[f(X_i, i\in I) g(X_j, j\in J)\right]\leq \E\left[f(X_i, i\in I)\right] \E\left[g(X_j, j\in J)\right].
+    \]
+\end{definition}
+\begin{fact}\label{fact:chna}
+    The Chernoff-Hoeffding bounds can be applied to $\sum\limits_{i}X_i$ if $\brak{X_i~|~\in [n]}$ are negatively associated.
+\end{fact}
+
+\begin{fact}[{\bf Some Important Properties}]
+    The following properties will be used extensively:
+    \begin{enumerate}
+        \item {\bf Closure Under Products:}  If $X_1, \ldots , X_k$ and $Y_1, \ldots , Y_{\ell}$ are two independent families of random variables that are individually negatively associated, then so is
+        $\brak{X_1, \ldots, X_k, Y_1, \ldots, Y_{\ell}}$.
+        \item {\bf Disjoint Monotone Aggregation:} If $X_i$ are negatively associated, and if $\mathcal{A}$ is a family of disjoint subsets of $[n]$, then give non-decreasing functions $\brak{f_A~|~A\in \mathcal{A}}$, it holds that $\brak{f_A(X_i, i\in A)~|~A\in \mathcal{A}}$ are negatively associated.
+    \end{enumerate}
+\end{fact}
+\section{Balls and Bins}
+For this section we will assume that we have n balls and m bins. For all the cases of interest for us, $n>>m$. We will instantiate these numbers later. We will first show some concentration results.
+\subsection{Red Balls}
+\begin{definition}
+    We define $X_i$ to be the indicator random variable that the $i$-th bin has more than  $(1+\epsbin)\frac{n}{m}$ balls. We also define
+    \[
+    p_i\coloneqq \Pr\left[X_i=1\right].
+    \]
+\end{definition}
+\begin{definition}
+    We define the indicator random variable $B_{i,k}$ such that $B_{i,k}$ is $1$ if and only if the $k$-th ball goes into the $i$-th bin.
+\end{definition}
+\begin{lemma}
+    For all $i\in [m]$, it holds that 
+    \[
+    p_i\leq \exp(-\frac{\epsbin^2}{3} \frac{n}{m}).
+    \]
+\end{lemma}
+\begin{proof}
+    Note that:
+    \[
+    X_i= \one\brak{\sum\limits_{k\in [n]} B_{i,k}\geq (1+\epsbin)\frac{n}{m}}.
+    \]
+    Since, for a fixed $i\in [m]$, the set of random variables $\brak{B_{i,k}~|~k\in [n]}$ are independent, the claim follows via the usual Chernoff bound and the definition of $p_i$.
+\end{proof}
+\begin{lemma}\label{lem:concbinsredball}
+    The Chernoff-Hoeffding bounds hold for $\sum\limits_{i\in [m]}X_i$.
+\end{lemma}
+\begin{proof}
+    To show this we will show that $\brak{X_i~|~i\in[m]}$ are negatively associated. To do this, first note that for all $k\in [n]$, the random variables
+    \[
+    \brak{B_{i,k}~|~i\in [m]}
+    \]
+    are negatively associated and by using Fact \ref{fact:chna}. For a proof of this see Dubhasi-Pankonesi. Also, since these families of random variables are independent across the index $k\in [n]$, it holds from the closure under products property that the following family is also negatively associated:
+    \[
+    \brak{B_{i,k}~|~i\in [m], k\in [n]}.
+    \]
+    Next, using the monotone aggregation property, it holds that the random variables:
+    \[
+    \brak{B_i\coloneqq \sum\limits_{k\in [n]}B_{i,k}~|~i\in [m]}
+    \]
+    are negatively associated. Finally, note that for each $i\in [m]$:
+    \[
+    X_i= \one\brak{B_i\geq (1+\epsbin)\frac{n}{m}}
+    \]
+    is a non-decreasing function of $B_i$. We can thus use the monotone aggregation property once more (by taking $\mathcal{A}$ to be the set of singletons $\brak{\brak{i}~|~i\in [m]}$) to see that $\brak{X_i~|~i\in [m]}$ are negatively associated. This concludes the proof.
+\end{proof}
+\begin{example}
+    For this example we will take $n\gets\delta n$ and $m\gets \frac{n}{c\log n}$. Then, for all $i\in \left[\frac{n}{c \log n}\right]$:
+    \[
+    p_i\leq \exp\left(-\frac{\epsbin^2}{3}c\delta\log n\right)= \frac{1}{n^{\gamma}},
+    \]
+    where $\gamma<1$ for small enough $\epsbin$. It thus holds that:
+    \begin{align*}
+        \Pr\left[\sum\limits_{i\in \left[\frac{n}{c\log n}\right]}X_i \geq (1+\eps)\frac{n^{1-\gamma}}{c\log n}\right]\leq \exp\left(\frac{\eps^2}{3}\frac{n^{1-\gamma}}{c\log n}\right).
+    \end{align*}
+    Therefore, with probability $1-\negl(n)$, it holds that there are at most $(1+\epsbin)c\delta  \log n$ balls in at least :
+    \begin{align*}
+        &\frac{n}{c\log n}-(1+\eps)\frac{n^{1-\gamma}}{c\log n} \\
+        =~& \frac{n}{c\log n}\left[1-\frac{1+\eps}{n^{\gamma}}\right]\\
+        =~&\frac{n}{c\log n}\left[1-o(1)\right]
+    \end{align*}
+    bins.
+\end{example}
+\subsection{Red and Black Balls}
+\begin{definition}
+    We define $Y_i$ to be the indicator random variable that the $i$-th bin has less than $(1-\epsbin)\frac{n}{m}$ balls. We also define 
+    \[
+    q_i\coloneqq \Pr \left[Y_i=1 \right].
+    \]
+\end{definition}
+\begin{lemma}
+    For all $i\in [m]$, it holds that 
+    \[
+    q_i\leq \exp(-\frac{\epsbin^2}{3} \frac{n}{m}).
+    \]
+\end{lemma}
+\begin{proof}
+    Note that:
+    \[
+    Y_i= \one\brak{\sum\limits_{k\in [n]} B_{i,k}\leq (1-\epsbin)\frac{n}{m}}.
+    \]
+  The rest follows via the Chernoff bound and the independence of $\brak{B_{i,k}~|~k\in [n]}$.
+\end{proof}
+\begin{lemma}
+    The Chernoff-Hoeffding bounds hold for $\sum\limits_{i\in [m]}Y_i$.
+\end{lemma}
+\begin{proof}
+    As in the proof of Lemma \ref{lem:concbinsredball} we know that:
+    \[
+    \brak{B_i= \sum\limits_{k\in [n]}B_{i,k}~|~i\in [m]}
+    \]
+    are negatively associated. Thus it holds that:
+    \[
+    Y_i = \one\brak{B_i\leq (1-\epsbin)\frac{n}{m}}.
+    \] 
+\end{proof}
+
+
+\end{document}

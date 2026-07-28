@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\xor}{\mathsf{xor}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\plog}{\mathsf{poly log}}
+\newcommand{\talpha}{\widetilde{\alpha}}
+\newcommand{\nice}{\textsc{nice}}
+
+\begin{document}
+
+\section{Smooth Min-Max Entropies}
+
+\subsection{Smooth Min-Max Entropies}
+
+\begin{definition}[{\bf The set of Subnormalized States}]
+    Given a system $A$, we refer to $\mathcal{S}_{\leq}(A)$ as the set of all positive semidefinite matrices $\rho$ such that $0< \Tr\rho\leq 1$. We will often refer to members of this set informally as a substate.
+ \end{definition}
+
+\begin{definition}[{\bf Generalized Fidelity and Purified Distance}]\label{def:fidelity}
+    For any two subnormalized states $\rho, \sigma$, the generalized fidelity if defined as:
+    \[
+    \overline{F}(\rho, \sigma)\coloneqq F(\rho, \sigma)+\sqrt{\left(1-\Tr\rho\right)\left(1-\Tr\sigma\right)},
+    \] 
+    where 
+    \[
+    F(\rho, \sigma)=\norm{\sqrt{\rho}\sqrt{\sigma}}_1.
+    \]
+    The purified distance is then defined as 
+    \[
+    P(\rho, \sigma)\coloneqq \sqrt{1-\overline{F}(\rho, \sigma)^2}.
+    \]
+\end{definition}
+
+\begin{definition}[{\bf Epsilon Ball}]\label{def:epsilonBall}
+    Given a substate $\rho$, we define the $\eps$-ball arouond $\rho$ as follows, assuming that $\eps\leq \Tr\sqrt{\rho}$, as follows:
+    \[
+    \mathcal{B}^{\eps}(\tau)\coloneqq \brak{\tau~|~\tau \textup{ is a substate }, P(\tau, \sigma)\leq \eps}.
+    \]
+\end{definition}
+
+\begin{definition}[{\bf Conditional Smooth Min Entropy}]\label{def:minEntropy}
+    Given a bipartite subnormalized state $\rho^{AB}$, we define the conditional min entropy as:
+    \begin{align*}
+        &H_{\min}(A|B)_{\rho}\coloneqq \max\limits_{\sigma^B\in \mathcal{S}_{\leq}(B)}H_{\min}(A|B)_{\rho~|~\sigma}, \\
+        \intertext{ where }
+        &H_{\min}(A|B)_{\rho~|~\sigma}\coloneqq \sup \brak{\lambda\in \mathbb{R}~|~\rho^{AB}\leq 2^{-\lambda}\mathbb{I}^A\otimes \sigma^B}.
+    \end{align*} 
+    We then define the {\bf smooth conditional min entropy} as:
+    \[
+    H_{\min}^{\eps}(A|B)_{\rho}\coloneqq \max\limits_{\rho'\in \mathcal{B}^{\eps}(\rho)}H_{\min}(A|B)_{\rho'}.
+    \]
+\end{definition}
+
+\begin{definition}{{\bf (Conditional Smooth Max Entropy)}}\label{def:maxEntropy}
+    Given a bipartite quantum state $\rho^{AB}$, we define the {\bf smooth max entropy } as
+    \[
+    H_{\max}^{\eps}(A|B)_{\rho} \coloneqq \min\limits_{\rho'\in \mathcal{B}^{\eps}(\rho)}\max\limits_{\sigma^B} 2\log F\left(\rho^{'AB}, \textup{\one}^A\otimes \sigma^B \right)
+    \]
+    
+    \end{definition}
+
+\subsection{Useful Properties}
+
+\begin{fact}\label{fact:ccHmin}
+Given a probability distribution $P_{XY}$, it holds that:
+\[
+2^{-H_{\min}(X|Y)}= \sum\limits_{y}P_Y(y)2^{-H_{\min}(X)_{P_{X~|~y}}}.
+\]
+\end{fact}
+
+
+\begin{fact}\label{fact:chainRule1}
+    Given a subnormalized state $\rho^{ABY}$ where $Y$ is classical, and for any $0\leq \eps < 1$, it holds that:
+    \[
+    H_{\min}^{\eps}(A|BY)_{\rho}\geq H_{\min}^{\eps}(A|B)_{\rho}-\log \abs{Y}.
+    \]
+\end{fact}
+
+\begin{fact}\label{fact:chainRule2}
+Let $\eps>0, \eps'\geq 0, \eps''\geq 0$ and let $\rho^{ABC}\in \mathcal{S}_{\leq}(ABC)$.Then it holds that:
+\[
+H_{\min}^{\eps+3\eps'+2\eps''}(A|BC)_{\rho}\geq H_{\min}^{\eps'}(AB|C)_{\rho}-H_{\max}^{\eps''}(B|C)_{\rho}-2\log\frac{2}{\eps^2}.
+\]
+\end{fact}
+For a proof of these facts see \red{Tomamichel thesis, Vitanov et al.}.
+
+\begin{claim}\label{claim:lowerboundcqhmin}
+Given a cq state $\rho^{XE}$, and $\eps\geq 0$, it holds that:
+\[
+H_{\min}^{\eps}(XE)_{\rho}\geq H_{\min}^{\eps}(X)_{\rho}.
+\]
+\end{claim}
+
+\begin{proof}
+   Let:
+   \[
+   \rho^{XE}= \sum\limits_{x}P_X(x)\ketbra{x}^X\otimes \rho_x^E.
+   \]
+   Let $\rho'^X$ be an optimiser for the expression $H_{\min}^{\eps}(X)_{\rho}$. We claim that there always exists a $\rho'^X$ that commutes with $\rho^X$. For if not, we can always create a new sub-state $\rho''^X$ which is in $\mathcal{B}^{\eps}(X)$, simply by measuring the $X$ register of $\rho'$ in the computational basis. This operation does not increase the purified distance and also preserves the operator inequality:
+   \[
+   \rho''^X\leq 2^{-H_{\min}^{\eps}(X)}\mathbb{I}^X.
+   \]
+   Therefore, we can assume that:
+   \[
+   \rho'^X=\sum\limits_{x}Q_X(x)\ketbra{x}^X,
+   \]
+   where $Q_X$ us a sub-distribution. Next, define the sub-state:
+\[
+\widetilde{\rho}^{XE}\coloneqq \sum\limits_{x}Q_X(x)\ketbra{x}^X\otimes \rho_x^E.
+\]
+Note that:
+\[
+\begin{aligned}
+\overline{F}(\widetilde{\rho}, \rho)&= F(\widetilde{\rho}, \rho) \\
+&= \norm{\sqrt{\widetilde{\rho}}\sqrt{\rho}}_1\\
+&= F(Q_X, P_X).
+\end{aligned}
+\]
+This implies that $P(\widetilde{\rho}, \rho)\leq \eps$, since by the monotonicity of the purified distance we know that:
+\[
+P(Q_X, P_X)\leq \eps.
+\]
+Therefore, $\widetilde{\rho}$ is a feasible solution for the optimisation problem in the definition of $H_{\min}^{\eps}(XE)_{\rho}$. Now, note that:
+\begin{align*}
+    \widetilde{\rho}^{XE} &=\sum\limits_{x}Q_X(x)\ketbra{x}^X\otimes \rho_x^E \\
+    &\leq \widetilde{\rho}^X\otimes \mathbb{I}^E\\
+    &\le 2^{-H_{\min}^{\eps}(X)}\mathbb{I}^{XE}.
+\end{align*}
+Therefore, this implies, by the definition of the smooth min entropy, that:
+\[
+H_{\min}^{\eps}(XE)_{\rho}\geq H_{\min}^{\eps}(X)_{\rho}.
+\]
+This concludes the proof.
+\end{proof}
+
+\begin{claim}\label{claim:minentropyXafterConditioning}
+    Suppose we are given a bipartite distirbution $P_{XC}$, where the random variable $C\in \brak{0,1}$. Suppose $\Pr\left[C=0\right]=p$. Then it holds that:
+    \[
+    H_{\min}^{\eps}(X)_{P_{X|C=0}}\geq H_{\min}(X|C)_{P_{XC}} -\log\frac{1}{p}.
+    \]
+\end{claim}
+
+\begin{proof}
+    By Fact \ref{fact:ccHmin}, it holds that:
+    \[
+    \begin{aligned}
+    2^{-H_{\min}(X|C)_{P_{XC}}} &= p 2^{-H_{\min}(X)_{P_{X|C=0}}}+(1-p)2^{-H_{\min}(X)_{P_{X|C=1}}} \\
+    &\geq p 2^{-H_{\min}(X)_{P_{X|C=0}}}.
+    \end{aligned}
+    \]
+    This immediately implies that:
+    \[
+        H_{\min}(X)_{P_{X|C=0}}\geq H_{\min}(X|C)_{P_{XC}} -\log\frac{1}{p}.
+    \]
+    Since by definition:
+    \[
+    H_{\min}^{\eps}(X)_{P_{X|C=0}}\geq H_{\min}(X)_{P_{X|C=0}},
+    \]
+    the claim follows. This concludes the proof.
+\end{proof}
+\end{document}

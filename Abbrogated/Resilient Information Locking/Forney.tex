@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}{Assumption}[theorem]
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+
+\begin{document}
+Recall that protocol proceeds in the following way:
+\begin{enumerate}
+    \item Alice samples a uniformly random string $C_{out}$, and performs a unitary encoding using the shared secret key $k_1$. Alice sends the encoding to Bob.
+    \item Bob receives a state in his register, and performs the inverse of Alice's encoding while using the shared secret key $k_1$. He then measures the states in the computational basis to get a string $D_{out}$.
+    \item Alice samples $\sigma\xleftarrow{R} S_n$ and sends it to Bob. Alice also computes $C'_{in}= \sigma^{-1}(C_{out})$.
+    \item Bob computes $D_{in}= \sigma^{-1}(D_{out})$.
+\end{enumerate}
+\begin{definition}[{Error Pattern}]
+    We define the error pattern $X$ as follows:
+    \[
+    X\coloneqq D_{out}\oplus C_{out}
+    \]
+\end{definition}
+\begin{lemma}
+    It holds that, for all fixed secretkey $k_1$,
+    \[
+    P_{XC_{out}~|~k_1}\equiv P_{X~|~k_1}\otimes P_{C_{out}}.
+    \]
+\end{lemma}
+\begin{proof}
+    First, recall that  for a fixed secret key $k_1$, Alice's encoding consists of:
+    \begin{enumerate}
+        \item Sampling a uniformly random $C_{out}\in \brak{0,1}^n$. Suppose that the string that Alice samples is given by $c$.
+        \item Sending $V_{k_1}\ketbra{c}V_{k_1}^{\dagger}$.
+    \end{enumerate}
+    Indeed, the unitary $V_{k_1}$ has a special form where at each qubit it is either the identity operator or the Hadamard matrix. Recall from our model that Alice's encoded quantum state resides on a register $B$, which she sends to Bob. Eve intercepts Alice's message, attaches two ancilla registers $E_{clas}E_q$, and performs the unitary operation $\mathcal{U}^{BE_{clas}E_q}$ on the joint system. Eve then measures the $E_{clas}$ system in the computational basis, keeps the $E_q$ system untouched and sends the $B$ system to Bob. After receiving Alice's message, Bob performs the operation $V_{k_1}^{-1}$ and measures in the computational basis.
+    
+    Let us first consider the special case in which Eve's attack is a Pauli attack, i.e., Eve performs some Pauli operation ($X, Z$ or $Y$) at each qubit of the $B$ system, and the $E_{clas}E_q$ registers are trivial. Let the unitary operator that Eve performs on $B$ be $P_{Eve}$. We will focus on the probability of Bob getting the outcome $d\in \brak{0,1}^n$. It is then clear that, in this special case:
+    \begin{align*}
+        \Pr\left[\textup{Bob's outcome} =d~|~c\right] &= \bra{d}V_{k_1}^{\dagger}P_{Eve}V_{k_1}\ketbra{c}V_{k_1}^{\dagger}P_{Eve}^{\dagger}V_{k_1}\ket{d}.
+    \end{align*}
+    Firstly, note that:
+    \[
+    \Pr\left[X =d\oplus c~|~c\right] = \Pr\left[\textup{Bob's outcome} =d~|~c\right],
+    \]
+    since $(\cdot)\oplus c$ is a one-one onto map. Next, due to the structures of $V_{k_1}$ and $P_{Eve}$, it is easy to see that $V_{k_1}^{\dagger}P_{Eve}V_{k_1}$ is itself a tensor product of Pauli matrices. This is because:
+    \begin{enumerate}
+        \item $V_{k_1}$ does not perturb the Pauli operator at a qubit, if it has an $I$ at that qubit.
+        \item If $V_{k_1}$ has $H$ at a qubit, it maps $X\to HXH=Y$, $Y\to HYH= -Y$ and $Z\to HZH=X$.
+    \end{enumerate}
+We can ignore all the negative signs created by the operation $HYH$, since they cancel in the expression of the probability. Therefore, we define $P'_{Eve}$ to be the tensor product of Pauli operators $X, Y, Z$ and $I$  such that:
+\[
+\Pr\left[\textup{Bob's outcome} =d~|~c\right] \coloneqq  \bra{d}P'_{Eve}\ketbra{c}{P'_{Eve}}^{\dagger}\ket{d}.
+\]
+Let us now focus on the $i$th qubit. Let us adopt the notation $c(i), d(i)$ and $P'_{Eve}(i)$ to denote, respectively, the $i$th bits of $c$ and $d$ and the Pauli operator on the $i$th qubit of $P'_{Eve}$.
+\\ \vspace{.5mm}\\ {\bf Case I} \\ \vspace{.5mm} \\
+Let $P'_{Eve}=X$. Then, this operation does nothing to change the probability, since the $Z$ Pauli operator only changes the phase of a qubit. Therefore, if $c(i)$ and $d(i)$ are different, the probability becomes $0$.
+\\ \vspace{.5mm}\\ {\bf Case II} \\ \vspace{.5mm} \\
+Let $P'_{Eve}=X$. Then, if $c(i)$ and $d(i)$ are the same, the probability becomes $0$.
+\\ \vspace{.5mm}\\ {\bf Case III} \\ \vspace{.5mm} \\
+Let $P'_{Eve}=Y$. Since $Y=i XZ$, it is clear that this is essentially the same as Case II.
+\\ \vspace{.5mm}\\
+The above analysis shows that, once Bob measures his $B$ system, conditioned on $C_{out}=c$ and fixed $k_1$, the only outcome $d$ that he can observe has the properties:
+\begin{enumerate}
+    \item $d$ and $c$ agree at all coordinates where $P'_{Eve}$ has $I$ or $Z$.
+    \item $d$ and $c$ disagree at all coordinates where $P'_{Eve}$ has $X$ or $Y$.
+\end{enumerate}
+Therefore, this implies that $d\oplus c$ depends entirely on the structure of $P'_{Eve}$, which itself depends only on $V_{k_1}$ and $P_{Eve}$. Therefore, this implies that, for fixed $k_1$, the distribution $P_X=P_{D_{out}\oplus C_{out}}$ depends entirely on the operators $V_{k_1}$ and $P_{Eve}$ and is independent of $C_{out}$. This shows that:
+\[
+P_{XC_{out}~|~k_1}= P_{X~|~k_1}\otimes P_{C_{out}~|~k_1}.
+\]
+To complete the argument, note that $C_{out}$ is sampled independently of $k_1$ by Alice. Therefore, this implies that:
+\[
+P_{XC_{out}~|~k_1}= P_{X~|~k_1}\otimes P_{C_{out}}.
+\]
+\\ \vspace{1mm} \\
+We will now tackle the general case. In this case, Eve's action on the $B$ system can be modelled by a general CPTP map of the form:
+\[
+\mathcal{E}(\cdot)\equiv \sum\limits_{\ell}A_{\ell}(\cdot)A_{\ell}^{\dagger}.
+\]
+For each $\ell$, we can expand the operator $A_{\ell}$ as follows:
+\[
+A_{\ell}= \sum\limits_{j}\alpha_{\ell, j}P_{\ell, j},
+\]
+where $P_{\ell, j}$ is a product of the Pauli operators $I, X, Y, Z$. This is possible due to the fact that the set $\brak{I, X, Y, Z}^{\otimes n}$ forms a basis of the set of operators acting on the $B$ system. Therefore, the probability of the outcome $d$ is given by:
+\[
+\sum\limits_{\ell}\bra{d} V_{k_1}^{\dagger}\left(\sum\limits_{j}\alpha_{\ell,j}P_{\ell,j}\right)V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\left(\sum\limits_{j'}\alpha_{\ell,j'}P_{\ell, j'}\right)^{\dagger} V_{k_1} \ket{d}.
+\]
+As before, we will define, for all $\ell, j$, the operators:
+\[
+P'_{\ell,j}\coloneqq V_{k_1}^{\dagger} P_{\ell,j} V_{k_1}.
+\]
+Note that, as before, the operators $P'_{\ell,j}$ are still products of Pauli matrices. Therefore, the probability expression can be simplified as follows:
+\[\label{eq:prob}
+\sum\limits_{\ell}\bra{d}\left(\sum\limits_{j}\alpha_{\ell,j}P'_{\ell,j}\right)\ketbra{c}\left(\sum\limits_{j'}\overline{\alpha_{\ell,j'}}{P'_{\ell,j'}}^{\dagger}\right)\ket{d}. \tag{\textsf{prob}}
+\]
+We will do a case by case analysis of cross terms of the form:
+\[
+\label{eq:crossterm}
+\alpha_{\ell,j}\overline{\alpha_{\ell,j'}}\bra{d}P'_{\ell,j}\ketbra{c}{P'
+_{\ell,j'}}^{\dagger}\ket{d}\tag{\textsf{cross-term}}
+\]
+ Let us fix some coordinate $i$. Suppose that $P'_{\ell,j}(i)=X$ and $P'_{\ell,j'}(i)=Z$. In that case, the expression in \ref{eq:crossterm} is $0$. This is because, at the $i$th coordinate, we have the expression:
+\[
+\bra{d(i)} X \ketbra{c(i)} Z \ket{d(i)},
+\]
+which is $0$ irrespective of the values of the bits $d(i)$ and $c(i)$. Similar reasoning follows in the case when $P'_{\ell,j}(i)=I$ and $P'_{\ell,j'}(i)= X/ Y$, and the case when $P'_{\ell,j}(i)=Z$ and $P'_{\ell,j'}(i)= Y$. Here we have used the fact that $Y=iXZ$.\\
+\vspace{.5mm}\\
+We will now examine the cases when:
+\begin{enumerate}
+    \item $P'_{\ell,j}(i)=X$ and $P'_{\ell,j'}(i)= Y$
+    \item $P'_{\ell,j}(i)=I$ and $P'_{\ell,j'}(i)= Z$.
+\end{enumerate}
+In the first case, using the fact that $Y=iXZ$, we see that the term:
+\[
+-\bra{d(i)} X \ketbra{c(i)} Y \ket{d(i)}
+\]
+reduces to a term of the form
+\[
+\bra{d(i)} X \ketbra{c(i)} XZ \ket{d(i)}
+\]
+along with some complex phase (which we have not mentioned above). Then, note that this term is non-zero only when $c(i)$ and $d(i)$ disagree at the $i$th coordinate. For case $2$, we get the following term:
+\[
+\braket{d(i)|c(i)}\bra{c(i)}Z\ket{d(i)}
+\]
+Again, a term such as this is non-zero when $d(i)$ and $c(i)$ agree. Collating these arguments, we see that for any fixed $c$, the non-zero terms in the expression \ref{eq:prob} are entirely dictated by the structure of the operators $P'_{\ell,j}$. Indeed, the structure of these operators fix the positions where $d$ and $c$ have to agree and disagree to get a non-zero probability. Additionally, the values of the probabilities depend on the coefficients $\alpha_{\ell,j}$, since the inner products of the type $\bra{d}P'_{\ell,j}\ket{c}$ are either $1$ or $0$. This implies that the probability of a certain error pattern $X=x$ is entirely independent on the Kraus operators of Eve's CPTP map and the unitary $V_{k_1}$. This concludes the proof.
+\end{proof}
+\end{document}

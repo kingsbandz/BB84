@@ -1,0 +1,577 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}[theorem]{Assumption}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+\newcommand{\perm}{\mathbf{perm}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\epsout}{\varepsilon_{\textup{out}}}
+\newcommand{\delout}{\delta_{\textup{out}}}
+
+
+\begin{document}
+\section{Erasures}
+
+\subsection{Decoding Algorithms}
+
+\begin{definition}[Erasure]
+    We define an erasure to be the symbol $\times$ such that for all $b\in \brak{0,1}$ it holds that:
+    \[
+    \times + b=\times.
+    \]
+    It also holds that:
+    \[
+    1\prec \times. 
+    \]
+\end{definition}
+
+\begin{definition}\label{def:sx}
+    For an error vector $\bb{e}\in \brak{0,1, \times}^{c_n}$, we define:
+    \[
+    S_{\times}(\bb{e})\coloneqq \brak{j~|~\bb{e}(j)=\times, j\in [c_n]}.
+    \]
+\end{definition}
+
+\begin{remark}
+    When it is clear from context, we will simply use $S_{\times}$ and neglect to explicitly indicate that this set is a function of $\bb{e}$. 
+\end{remark}
+
+\begin{remark}
+    For any inner generator matrix $G_{in}$, we will denote by $G_{in}\big\lvert_{S_{\times}^c}$ the sub-matrix which consists of those columns of $G_{in}$ whose index is not a member of $S_{\times}$.
+\end{remark}
+
+\begin{algorithm}[h]
+ \label{alg:mld}
+    \caption{$\mathsf{Maximum~Likelihood~Decoder~(MLD)}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Received word $\mathbf{y}$, Code $C$}
+\KwOut{$\mathsf{Dec}(\mathbf{y})$}
+For some arbitrary $\mathsf{c}\in C$, $\mathsf{Dec}(\mathbf{y})\gets \mathsf{c}$ \;
+\For{
+$\mathsf{c}'\in C,~\mathsf{c}\neq \mathsf{c}'$ 
+}
+{
+\If{
+$d_H(\mathsf{c}', \mathbf{y})< d_H(\mathsf{c}, \mathbf{y})$
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \mathsf{c}'$\;
+}
+}
+\If
+{
+$\abs{\brak{\mathsf{c}'~|~d_H(\mathsf{c}', \mathbf{y})= d_H(\mathsf{Dec}(\mathbf{y}), \mathbf{y})}}>1$
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \bot$
+}
+\KwRet{$\mathsf{Dec}(\mathbf{y})$}
+\end{algorithm}
+
+
+
+\begin{algorithm}[hhh]
+ \label{alg:mldx}
+    \caption{$\mathsf{MLD}_{\times}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Received word $\mathbf{y}\in \brak{0,1}^{c_n}$}
+\KwOut{$\mathsf{Dec}(\mathbf{y})$}
+$S_{\times}\gets \times \mathsf{Set} (\bb{y})$\;
+\eIf{
+$G_{in}\big\lvert_{S_{\times}^c}$ is singular
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \bot$\;
+}
+{
+$Temp\gets \mathsf{MLD}(\mathsf{embed}(\bb{y}, S_{\times}), \mathsf{embedcode}(C, S_{\times}))$\;
+}
+$\mathsf{Dec}(\bb{y})\gets \mathsf{Recover}( Temp, S_{\times})$\;
+\KwRet{$\mathsf{Dec}(\mathbf{y})$}
+\end{algorithm}
+
+\begin{algorithm}[hhh]
+ \label{alg:xset}
+    \caption{$\times\mathsf{Set}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Word $\mathbf{y}$}
+\KwOut{$S_{\times}$}
+$S_{\times}\gets \emptyset, j\gets 1$\;
+\While
+{
+$j\leq c_n$
+}
+{
+\If{
+$\bb{y}(j)=\times$
+}
+{
+$S_{\times}\gets S_{\times}\bigcup \brak{j}$\;
+}
+$j++$\;
+}
+\KwRet{$S_{\times}$}
+\end{algorithm}
+
+\begin{algorithm}[hhh]
+ \label{alg:embed}
+    \caption{$\mathsf{embed}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Word $\mathbf{w}, S_{\times}$}
+\KwOut{$\bb{w}'$}
+$j\gets 1$\;
+\While
+{
+$j\leq c_n$ 
+}
+{
+\If{
+$j\in S_{\times}$
+}
+{
+$\bb{w}(j)\gets \mathsf{emptysymbol}$\;
+}
+$j++$\;
+}
+$\bb{y}'\gets \bb{y}$\;
+\KwRet{$\bb{y}'$}
+\end{algorithm}
+
+\pagebreak
+
+\begin{algorithm}[h]
+ \label{alg:embedcode}
+    \caption{$\mathsf{embedcode}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Code $C$, set $S_{\times}$}
+\KwOut{Code $C'$}
+$\mathsf{C'}\gets \emptyset$\;
+\For
+{
+$c\in C$
+}
+{
+$C'\gets C'\bigcup \mathsf{embed}(c, S_{\times})$\;
+}
+\KwRet{$C'$}
+\end{algorithm}
+
+\pagebreak
+
+\begin{algorithm}[ht]
+ \label{alg:recover}
+    \caption{$\mathsf{Recover}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{ word $Temp$, set $S_{\times}$}
+\KwOut{$\mathsf{Dec}(y)$}
+$j\gets 1, \ell\gets 1, \bb{w}\gets \mathsf{emptystring}$\;
+\While
+{
+$j\in [c_n]$
+}
+{
+\eIf
+{
+$j\in S_{\times}$
+}
+{
+$\bb{w}(j)\gets \times$\;
+}
+{
+$\bb{w}(j)\gets Temp(\ell)$\;
+$\ell++$\;
+}
+$j++$\;
+}
+\For
+{
+$c\in C$
+}
+{
+\If
+{
+$c(j)=\bb{w}(j)$ for all $j\in S_{\times}^c$
+}
+{
+break\;
+}
+}
+$\mathsf{Dec}(y)\gets \bb{w}$\;
+\KwRet{$\mathsf{Dec}(y)$}
+\end{algorithm}
+
+\subsection{Monotonicity Argument}
+
+\begin{claim}\label{claim:mldmonotone}
+    For $\mathsf{string}_1\preceq \mathsf{string}_2$ where $\mathsf{string}_1, \mathsf{string}_2\in \brak{0,1}^n$, and any fixed permutation $\sigma\in S_n$, it holds that:
+    \[
+   \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) \leq \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2)).
+   \]
+\end{claim}
+
+\begin{proof}
+ To see that this holds, first note that since $\mathsf{string}_1\preceq \mathsf{string}_2$, it holds that
+ \[\label{eq:dom}
+ \sigma(\mathsf{string}_1)\big\lvert_i\preceq \sigma(\mathsf{string}_2)\big\lvert_i.\tag{domination}
+ \]
+The only case we need to argue about is when the LHS in the statement of the claim is $1$. We will show that in that case RHS must also be $1$. To that end, suppose that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) =1.
+ \]
+ This implies that $\exists \bb{m}'\neq \bb{m}$  such that:
+ \[d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\leq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right).\]
+
+Suppose, for contradiction, that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))=0.
+ \]
+ This means that (for all $\bb{m}'\neq \bb{m}$):
+ \[
+     d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right) < d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i \right).\]
+ We will need to define some notation:
+ \begin{enumerate}
+     \item $d_1\coloneqq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)$
+     \item $d_2\coloneqq d_H\left(\mathsf{Enc}(\bb{m}), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+     \item $d_{12}\coloneqq d_H\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i,  \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+     \item $d'_1\coloneqq d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)$
+     \item $d'_2\coloneqq d_H\left(\mathsf{Enc}(\bb{m}'), \mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)$
+ \end{enumerate}
+ By the triangle inequality:
+ \[
+ d_2'\leq d_1'+d_{12}.
+ \]
+ However, we know that:
+ \[
+ d_1' \leq  d_1.
+ \]
+ This implies that:
+ \[
+ d_2' \leq d_1+d_{12}.
+ \]
+ Now, observe that due to Equation \ref{eq:dom}, 
+ \[
+ d_2= d_1+d_{12}.
+ \]
+ Collating all these arguments, we see that:
+ \[
+ d_2'\leq d_2.
+ \]
+ This is a contradiction. Therefore, it must be that:
+ \[
+ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))=1.
+ \]
+ \end{proof}
+For the argument that follows, we will need to fix $\mathsf{string}_1$ and $\mathsf{string}_2$. To include erasures we will argue for strings in $\brak{0,1,\times}^n$. We define:
+\begin{definition}\label{def:weights}
+    We define the $\times$-weight ($\bb{wt}_{\times}(\cdot)$) and the $1$-weight ($\bb{wt}_1(\cdot)$) of a $\mathsf{string}\in \brak{0,1,\times}^n$ to be the number of $\times$'s and the number of $1$'s in the $\mathsf{string}$ respectively.
+\end{definition}
+ \begin{definition}\label{def:strings}
+     We define $\mathsf{string}_1, \mathsf{string}_2\in \brak{0,1,\times}^n$ with the following properties:
+     \begin{enumerate}
+     \item $\mathsf{string}_1\preceq \mathsf{string}_2$.
+     \item $\bb{wt}_1(\mathsf{string}_1)\leq \bb{wt}_1(\mathsf{string}_2)$. Similarly, $\bb{wt}_{\times}(\mathsf{string}_1)\leq \bb{wt}_{\times}(\mathsf{string}_2)$.
+         % \item All $0$'s of $\mathsf{string}_2$ form a single contiguous block. The same holds true, individually, for all $1$'s and $\times$'s of $\mathsf{string}_2$.
+         \item  It holds that, for $j\in [n]$:
+         \begin{align*}
+             &\mathsf{string}_1(j) = 1 \implies \mathsf{string}_2(j) = 1; \\
+             &\mathsf{string}_1(j) = \times \implies \mathsf{string}_2(j) = \times; \\
+             &\mathsf{string}_1(j) = 0 \implies \mathsf{string}_2(j) = 0 \textup{ or } 1 \textup{ or } \times;
+         \end{align*}
+     \end{enumerate}
+ \end{definition}
+
+ \begin{claim}\label{claim:mldmonotonex}
+     For $\mathsf{string}_1$ and $\mathsf{string}_2$ as given in Definition \ref{def:strings}, ant fixed $\sigma\in S_n$ and $\mathsf{Dec}$ being the $\mathsf{MLD}_\times$ decoder as described in Algorithm \ref{alg:mldx}, it holds that:
+     \[
+     \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1)) \leq \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2)).
+     \]
+ \end{claim}
+
+ \begin{proof}
+     As in the proof of Claim \ref{claim:mldmonotone}, we assume that
+     \[
+     \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1))=1.
+     \]
+     This can happen in $2$ ways. First, the sub-matrix $G_{in}\big\lvert_{S_{\times}^c(\bb{e})}$ may be singular given the fixed error pattern $\bb{e}=\sigma(\mathsf{string}_1)\big\lvert_{i}$. In this case, the sub-matrix $G_{in}\big\lvert_{S_{\times}^c(\bb{e})}$ corresponding to the error pattern $\bb{e}=\sigma(\mathsf{string}_2)\big\lvert_{i}$ is also singular, which implies that the result holds.
+
+     We will therefore assume that sub-matrices in both cases are non singular. To argue in this case we will need to setup some notation. First, we will denote the two separate sets of erasures as $S_{\times}(\mathsf{string}_1)$ and $S_{\times}(\mathsf{string}_2)$. Note that given a pattern of erasures, say the one associated with $\sigma(\mathsf{string}_1)\big\lvert_i$, the decoder searches for the nearest codeword in the sub-code given by the Algorithm \ref{alg:embedcode} with input $S_{\times}(\mathsf{string}_1)$, and similarly for $\mathsf{string}_2$. Let us name these sub-codes $C(\mathsf{string}_1)$ and $C(\mathsf{string}_2)$. The codewords in these sub-codes have the form $\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_1)}$ and $\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_2)}$ respectively. 
+
+     Our assumption then implies that there exists a message $\bb{m}'\in \brak{0,1}^{c_k}$ (not equal to $\bb{m}$) such that:
+     \[
+     \begin{aligned}
+     &d_H\left(\mathsf{Enc}(\bb{m}')\big\lvert_{S_{\times}^c(\mathsf{string}_1)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_1)}\right) \\
+     \leq ~& d_H\left(\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_1)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_1)}\right)
+     \end{aligned}
+     \]
+         All the words considered in the expression above are in the $\brak{0,1}^{\abs{S_{\times}^c(\mathsf{string}_1)}}$ space. We will further embed them into the $\brak{0,1}^{\abs{S_{\times}^c(\mathsf{string}_2)}}$ space. To do this, we simply remove those indices which correspond to $0$ in $\sigma(\mathsf{string}_1)\big\lvert_{i}$ but which correspond to $\times$ in $\sigma(\mathsf{string}_2)\big\lvert_{i}$. Note that by the properties of $\mathsf{string}_1$ and $\mathsf{string}_2$, at this point we have removed all the positions corresponding to $\times$ in $\mathsf{string}_1$. This is because, by Definition \ref{def:strings}, all the $\times$ in $\mathsf{string}_2$ dominate \emph{only } $0$'s and $\times$'s in $\mathsf{string}_1$. By these arguments and the monotonicity of the Hamming distance, the following relations hold:
+         \begin{align*}
+             &d_H\left(\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) \\
+             =~& d_H\left(\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_1)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_1)}\right)\\
+             \intertext{ and }
+             &d_H\left(\mathsf{Enc}(\bb{m}')\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) \\
+             \leq~& d_H\left(\mathsf{Enc}(\bb{m}')\big\lvert_{S_{\times}^c(\mathsf{string}_1)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_1)}\right) .
+         \end{align*}
+         The first equality holds because we only removed indices where $\left(\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_1)}$ was $0$, i.e. where $\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_1)}$ and $\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_1)}$ agreed. Collating these arguments we see that:
+         \[
+         \begin{aligned}
+             & d_H\left(\mathsf{Enc}(\bb{m}')\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) \\
+             \leq ~& d_H\left(\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) .
+         \end{aligned}
+         \]
+         We can now repeat the argument via contradiction used in the proof of Claim \ref{claim:mldmonotone}, by \emph{assuming} that 
+         \[
+         \begin{aligned}
+             & d_H\left(\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) \\
+             < ~& d_H\left(\mathsf{Enc}(\bb{m}')\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) 
+         \end{aligned}
+         \]
+         and then showing that this leads to a contradiction. Note that the main identity to be used in this argument is the relation:
+         \begin{align*}
+             & d_H\left(\mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right)\\
+             =~& d_H\left(\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_2)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}\right) \\
+             +~& d_H(\left(\mathsf{Enc}(\bb{m})+\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}, \mathsf{Enc}(\bb{m})\big\lvert_{S_{\times}^c(\mathsf{string}_2)}).
+         \end{align*}
+         To see that this holds, note that all the $\times$'s we removed were positions where either, $\sigma(\mathsf{string}_1)\big\lvert_i$ and $\sigma(\mathsf{string}_2)\big\lvert_i$ were both $\times$, or positions where $\sigma(\mathsf{string}_1)\big\lvert_i$ was $0$ and $\sigma(\mathsf{string}_2)\big\lvert_i$ was $\times$. At no point did we remove any indices where $\sigma(\mathsf{string}_1)\big\lvert_i$ was $1$. Additionally, it is clear that:
+         \[
+         \left(\sigma(\mathsf{string}_1)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)} \preceq \left(\sigma(\mathsf{string}_2)\big\lvert_i\right)\big\lvert_{S_{\times}^c(\mathsf{string}_2)}.
+         \]
+         The rest of the proof follows similar arguments as those used in the proof of Claim \ref{claim:mldmonotone}. This concludes the proof.
+ \end{proof}
+
+\subsection{The Erasure Variant of the $\perm$ Distribution}
+
+
+
+\begin{definition}
+Consider a string in $\brak{0,1,\times}^n$ such that
+\begin{align*}
+&    \bb{wt}_1(\mathsf{string})\coloneqq \delta_1 n \\
+&    \bb{wt}_{\times}(\mathsf{string})\coloneqq \delta_{\times} n.
+\end{align*}
+    As before, we will use:
+    \[
+    \bb{e}\coloneqq \sigma(\mathsf{string})\big\lvert_i,
+    \]
+    and the distribution on these error patters, where the randomness comes from $\sigma\xleftarrow{R} S_n$, is denoted by $\perm(\delta_1, \delta_{\times})$.
+\end{definition}
+
+\begin{lemma}\label{lem:perminvariantwithx}
+    The distribution $\perm(\delta_1, \delta_{\times})$ is invariant with respect to the choice of strings $\mathsf{string}\in \brak{0,1, \times}^n$ of the same $\times$-weight and $1$-weight (see Definition \ref{def:weights}), on which the random permutation acts.
+\end{lemma}
+\begin{proof}
+ Let us assume the contrary. Then let $\mathsf{string}_1$ and $\mathsf{string}_2$ be two distinct strings of the same $\times$-weight and $1$-weight. Let these two strings correspond to two different distributions $\perm_1$ and $\perm_2$. However, there exists some permutation $\sigma\in S_n$ such that \[\mathsf{string}_1=\sigma(\mathsf{string}_2).\] Note also, that $\perm_1$ and $\perm_2$ are push forward measures on the space of error vectors of the normalised counting measure on $S_n$. This implies that, for any event (collection of error vectors ) $E$ in the support of $\perm_1$, there exists a set of permutations in $2^{S_n}$, say $T_1$, such that 
+    \[\tau\in T_1 \iff \tau(\mathsf{string}_1)\big\lvert_{i}\in E.\]
+   However,  note that $E$ is also an event in the support of $\perm_2$. Therefore, there exists a subset $T_2\subseteq S_n$ such that:
+   \[
+   \tau'\in T_2 \iff \tau'(\mathsf{string}_2)\big\lvert_{i}\in E.
+   \]
+   We will show that 
+   \[
+   \abs{T_1}=\abs{T_2}.
+   \]
+    To see this, note that for all $\tau\in T_1$, $\tau\circ \sigma\in T_2$. Since $(\cdot)\circ \sigma$ is a one-one onto map, this implies that $\abs{T_1}\leq \abs{T_2}$. One can then use a similar argument to show that $\abs{T_2}\leq \abs{T_1}$ using $\sigma^{-1}$ and $\tau'$. This immediately implies that $\abs{T_1}=\abs{T_2}$. To finish the argument, note that:
+    \[
+    \begin{aligned}
+    &\Pr\limits_{\perm_1}\left[E_1\right] \\ &= \Pr_{\#}\left[T_1\right] \\
+    &= \Pr_{\#}\left[T_2\right] \\
+    &= \Pr\limits_{\perm_2}\left[E_1\right].
+    \end{aligned}
+    \]
+\end{proof}
+
+\begin{claim}\label{claim:markovperblock}
+    A fixed code $[c_k, c_n]_2$ has the property that for all $\bb{m}\in \brak{0,1}^{c_k}$,
+    \[
+    \Pr\limits_{\bb{e}\gets \perm(p_1, p_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right] \leq \Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times })}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right] ,
+    \]
+    where the distribution $\perm(p_1, p_{\times})$ is induced by the action of a random permutation on a string of $1$-weight $p_1n$ and $\times$-weight $p_{\times}n$, for any $p_1\in [0,\delta_1]$ and $p_{\times}\in [0, \delta_{\times}]$.
+\end{claim}
+
+\begin{proof}
+    Let us first fix $2$ strings $\mathsf{string}_1$ and $\mathsf{string}_2$ such that:
+    \[
+    \begin{aligned}
+     &\bb{wt}_1 (\mathsf{string}_1)= p_1n   \\
+     &\bb{wt}_{\times} (\mathsf{string}_1)= p_{\times}n
+    \end{aligned}
+    \left\lvert
+    \begin{aligned}
+     &\bb{wt}_1 (\mathsf{string}_2)= \delta_1n   \\
+     &\bb{wt}_{\times} (\mathsf{string}_2)= \delta_{\times}n
+    \end{aligned}
+    \right.
+    \]
+    We also ensure that $\mathsf{string}_1$ and $\mathsf{string}_2$ satisfy the other conditions of Definition \ref{def:strings}. Then note that for any fixed $\bb{m}\in \brak{0,1}^{c_k}$ it holds by Lemma \ref{lem:perminvariantwithx} that
+    \begin{align*}
+        &\Pr\limits_{\bb{e}\gets \perm(p_1, p_{\times })}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right]  \\
+        =~& \frac{1}{\abs{S_n}} \sum\limits_{\sigma\in S_n} \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_1))\\
+        \overset{(a)}{\leq}~& \frac{1}{\abs{S_n}} \sum\limits_{\sigma\in S_n} \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}(\sigma(\mathsf{string}_2))\\
+        =~& \Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times })}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}\right], 
+    \end{align*}
+    where $(a)$ holds by Claim \ref{claim:mldmonotonex}. This concludes the proof.
+\end{proof}
+
+\subsection{Existence of Codes Against Erasures and Bit Flips}
+
+For this section, let us fix a string $\mathsf{string}\in \brak{0,1, \times}^n$ and describe the error patters as:
+\[
+\bb{e}\coloneqq \sigma(\mathsf{string})\big\lvert_i.
+\]
+
+\begin{definition}
+    Define $W_1(i,j)\in \brak{0,1}$ to be the indicator of whether $\bb{e}(j)=1$, where $(i,j)$ is the $j$th entry in the $i$th block. We similarly define $W_{\times}(i,j)$ to be the indicator of whether $\bb{e}(j)=\times$.
+\end{definition}
+\begin{observation}
+It holds that 
+\[
+\E\left[\sum\limits_{j\in [c_n]}W(i,j)\right]=\delta_1 c_n \textup{ and } \E\left[\sum\limits_{j\in [c_n]}W(i,j)\right]=\delta_{\times} c_n.
+\]
+\end{observation}
+\begin{claim}\label{claim:concofhypergeomx}
+    It holds that
+    \[
+    \Pr\left[\sum\limits_{j\in [c_n]}W_1(i,j)\geq (\delta_1+\epsbin^1)c_n\right]\leq \exp(-2{\epsbin^1}^2c_n) ,
+    \]
+     and  
+     \[\Pr\left[\sum\limits_{j\in [c_n]}W_{\times}(i,j)\geq (\delta_{\times}+\epsbin^{\times})c_n\right]\leq \exp(-2{\epsbin^{\times}}^2c_n).\]
+\end{claim}
+
+\begin{proof}
+    \red{Matthew Skala conc of hypergeometric distribution arxiv}
+\end{proof}
+
+\begin{lemma}\label{lem:innercodeonavg}
+    There exists a linear code $[c_k, c_n]_2$ with generator matrix $G_{in}$ such that:
+    \[
+\frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \eps
+\]
+where $\eps$ can be chosen to be an arbitrarily small constant, as long as the rate of the code $r_{in}$ obeys the following relation:
+\[
+r_{in}< 1-H(\delta_1+\epsbin^1)-\delta_{\times}-\epsbin^{\times},
+\]
+where:
+\[
+\epsbin^{\times}=\epsbin^1= \frac{1}{\sqrt{2c_n}}\left(\log \frac{2}{\eps}\right)^{1/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+    We first fix a message $\bb{m}\in \brak{0,1}^{c_k}$ and a generator matrix $G_{in}$ for the code. Note that this fixes the encoder $\mathsf{Enc}(\cdot)$. We denote the received word  by $\bb{y}$. Then, 
+    \begin{align*}
+        & \Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}, \bb{m}\right] \\
+        & ~\overset{(a)}{=} \sum\limits_{\bb{e}\in \brak{0,1}^{c_n}} \Pr\limits_{\perm(\delta_1, \delta_{\times})}\left[\bb{e}\right]\cdot \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}\\
+        & ~= \sum\limits_{\substack{ \bb{wt}_1(\bb{e}) \geq (\delta_1+\epsbin^1)c_n\\ \bigvee \\ \bb{wt}_{\times}(\bb{e}) \geq (\delta_{\times}+\epsbin^{\times})c_n}} \Pr\limits_{\perm(\delta_1, \delta_{\times})}\left[\bb{e}\right]\cdot \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}} \\
+        & ~+ \sum\limits_{\substack{ \bb{wt}_1(\bb{e}) \leq (\delta_1+\epsbin^1)c_n\\ \bigwedge \\ \bb{wt}_{\times}(\bb{e}) \leq (\delta_{\times}+\epsbin^{\times})c_n}} \Pr\limits_{\perm(\delta_1, \delta_{\times})}\left[\bb{e}\right]\cdot \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}} .
+    \end{align*}
+    $(a)$ follows because the distribution $\perm(\delta_1, \delta_{\times})$ is independent of the choice of message $\bb{m}$ or the encoding generator matrix $G_{in}$. The first  term in the summation on the right hand side can be bounded via a union bound and Claim \ref{claim:concofhypergeomx}. This tells us that:
+    \begin{align*}
+        & \Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}, \bb{m}\right] \\
+        \leq ~& \exp(-2{\epsbin^{1}}^2c_n)+ \exp(-2{\epsbin^{\times}}^2c_n) \\
+        ~&+ \sum\limits_{\substack{ \bb{wt}_1(\bb{e}) \leq (\delta_1+\epsbin^1)c_n\\ \bigwedge \\ \bb{wt}_{\times}(\bb{e}) \leq (\delta_{\times}+\epsbin^{\times})c_n}} \Pr\limits_{\perm(\delta_1, \delta_{\times})}\left[\bb{e}\right]\cdot \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}} .
+    \end{align*}
+    Let us now fix an $\bb{e}\in \brak{\bb{wt}_1(\bb{e}) \leq (\delta_1+\epsbin^1)c_n}\bigcap \brak{\bb{wt}_{\times}(\bb{e}) \leq (\delta_{\times}+\epsbin^{\times})c_n}$ and take an expectation of the indicator over the distribution of $G_{in}$. For this, recall the notation $S_{\times}(\bb{e})$ from Definition \ref{def:sx}. The decoding, with respect to some $G_{in}$, can fail in $2$ ways:
+    \begin{enumerate}
+        \item $G_{in}\big\lvert_{S_{\times}^c}$ is singular.
+        \item There exists an $\bb{m}'\neq \bb{m}$ such that 
+        \[
+        d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right).
+        \]
+        For the sake of brevity of notation, we will assign a predicate to the above condition and call it $\mathsf{bad}(\bb{m}')$.
+    \end{enumerate}
+    Note that, assuming $G_{in}$ and $G_{in}\big\lvert_{S_{\times}^c}$ are non-singular, if $\mathsf{MLD}(\mathsf{embed}(\bb{y}, S_{\times}), \mathsf{embedcode}(C,S_{\times}))$ returns the correct codeword, then the $\mathsf{Recover}$ subroutine always succeeds. This is because, if not, two distinct codewords of $G_{in}$ would be mapping to a single codeword in $G_{in}\big\lvert_{S_{\times}^c}$ which would imply it is singular. Therefore we can write, for fixed $\bb{m}$ and $\bb{e}$:
+    \begin{align*}
+        &\E\limits_{G_{in}}\left[\one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}\right] \\
+        =~& \Pr\left[G_{in}\big\lvert_{S_{\times}^c}\textup{ is singular }\bigvee \exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right] \\
+        \leq ~& \Pr\left[G_{in}\big\lvert_{S_{\times}^c}\textup{ is singular }\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+         \leq ~&\Pr\left[G_{in}\textup{ is singular }\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right] \\
+         \leq ~& \sum\limits_{\widetilde{\bb{m}}\in \brak{0,1}^{c_k}}\Pr\left[\bb{wt}\left(\widetilde{\bb{m}}^TG_{in}\right)=0\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+         < ~& \sum\limits_{\widetilde{\bb{m}}\in \brak{0,1}^{c_k}}\Pr\left[\bb{wt}\left(\widetilde{\bb{m}}^TG_{in}\right)\leq (\delta_1+\epsbin^1)c_n\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+         \leq ~& 2^{-c_n\left(1-H(\delta_1+\epsbin^1)-r_{in}\right)}+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right].
+    \end{align*}
+    To bound the second term, we can rewrite it as:
+    \begin{align*}
+        &\Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+        \leq &~ \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right)\right].
+    \end{align*}
+    Now, note that by our choice of $\bb{e}$, it holds that:
+    \[
+    d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right)\leq (\delta_1+\epsbin^1)(1-\bb{wt}_{\times}(\bb{e}))c_n\leq (\delta_1+\epsbin^1)c_n.
+    \]
+    To compute this probability expression, we simply choose $G_{in}\big\lvert_{S_{\times}^c}$ by randomly filling in only those columns whose indices are in $S_{\times}^c$. This implies that the blocklength of this code is $(1-\bb{wt}(\bb{e}))c_n\geq (1-\delta_{\times}-\epsbin^{\times})c_n$.  Therefore, the RHS can  bound upperbounded  by:
+    \begin{align*}
+        & \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right)\right]\\
+        \leq ~& \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq (\delta_1+\epsbin^1)c_n\right] \\
+        \leq ~& 2^{r_{in}c_{n}}\frac{2^{H(\delta_1+\epsbin^1)c_n}}{2^{(1-\bb{wt}(\bb{e}))c_n}}\\
+        \leq ~& 2^{-c_n\left(1-H(\delta_1+\epsbin^1)-\delta_{\times}-\epsbin^{\times}-r_{in}\right)}.
+    \end{align*}
+    Collating these arguments and using the fact that the random variables $G_{in}, \bb{m}$ and $\bb{e}$ are independent ($\bb{m}$ being picked from the uniform distribution), we can write:
+    \begin{align*}
+        & \E\limits_{G_{in}, \bb{m}}\left[\Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}, \bb{m}\right]\right] \\
+        \leq ~& \exp(-2{\epsbin^{1}}^2c_n)+ \exp(-2{\epsbin^{\times}}^2c_n) \\
+        ~&+ \sum\limits_{\substack{ \bb{wt}_1(\bb{e}) \leq (\delta_1+\epsbin^1)c_n\\ \bigwedge \\ \bb{wt}_{\times}(\bb{e}) \leq (\delta_{\times}+\epsbin^{\times})c_n}} \E\limits_{G_{in}, \bb{m}}\left[\Pr\limits_{\perm(\delta_1, \delta_{\times})}\left[\bb{e}\right]\cdot \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}\right] \\
+        \leq ~& \exp(-2{\epsbin^{1}}^2c_n)+ \exp(-2{\epsbin^{\times}}^2c_n) \\
+        ~&+ \sum\limits_{\substack{ \bb{wt}_1(\bb{e}) \leq (\delta_1+\epsbin^1)c_n\\ \bigwedge \\ \bb{wt}_{\times}(\bb{e}) \leq (\delta_{\times}+\epsbin^{\times})c_n}} \Pr\limits_{\perm(\delta_1, \delta_{\times})}\left[\bb{e}\right]\cdot\E\limits_{G_{in}, \bb{m}}\left[ \one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}\right] \\
+        \leq ~& \exp(-2{\epsbin^{1}}^2c_n)+ \exp(-2{\epsbin^{\times}}^2c_n) \\
+        ~&+ 2^{-c_n\left(1-H(\delta_1+\epsbin^1)-r_{in}\right)}+ 2^{-c_n\left(1-H(\delta_1+\epsbin^1)-\delta_{\times}-\epsbin^{\times}-r_{in}\right)}.
+    \end{align*}
+    Note that if we take $r_{in}< 1-H(\delta_1+\epsbin^1)-\delta_{\times}-\epsbin^{\times}$, it automatically satisfies $r_{in}< 1-H(\delta_1+\epsbin^1)$. Therefore, it is not hard to see that for large enough $c_n$, the choices of the parameters given in the statement of the lemma, allows us there exists a code such that:
+    \[
+    \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm(\delta_1, \delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \eps,
+    \]
+    for an arbitrary constant $\eps$. This concludes the proof.
+\end{proof}
+
+
+
+
+\end{document}
+
+\begin{align*}
+        \begin{aligned}
+    
+    &\leq  \Pr\left[\exists \bb{m'}\neq \bb{m}\in \brak{0,1}^{c_n} \textup{ s.t. } D_H(\bb{m'}G_{in}, \bb{m}G_{in}+\bb{e})\leq (\delta+\epsbin)c_n~|~\bb{e}\right]\\
+    &\leq \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H(\bb{m'}G_{in}, \bb{m}G_{in}+\bb{e})\leq  (\delta+\epsbin)c_n~|~\bb{e}\right]\\
+    &< 2^{r_{in}c_n}\cdot 2^{-c_n(1-H(\delta+\epsbin))}.
+\end{aligned}
+    \end{align*}
+

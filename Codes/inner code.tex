@@ -1,0 +1,650 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{mathrsfs}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}[theorem]{Assumption}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+\newcommand{\perm}{\mathbf{perm}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\epsout}{\varepsilon_{\textup{out}}}
+\newcommand{\delout}{\delta_{\textup{out}}}
+
+
+\begin{document}
+
+
+\section{Decoding Algorithms with Erasures}
+
+\begin{definition}[Erasure]
+    We define an erasure to be the symbol $\times$ such that for all $b\in \brak{0,1}$ it holds that:
+    \[
+    \times + b=\times.
+    \]
+    It also holds that:
+    \[
+    1\prec \times. 
+    \]
+\end{definition}
+
+\begin{definition}\label{def:sx}
+    For an error vector $\bb{e}\in \brak{0,1, \times}^{c_n}$, we define:
+    \[
+    S_{\times}(\bb{e})\coloneqq \brak{j~|~\bb{e}(j)=\times, j\in [c_n]}.
+    \]
+\end{definition}
+
+\begin{remark}
+    When it is clear from context, we will simply use $S_{\times}$ and neglect to explicitly indicate that this set is a function of $\bb{e}$. 
+\end{remark}
+
+\begin{remark}
+    For any inner generator matrix $G_{in}$, we will denote by $G_{in}\big\lvert_{S_{\times}^c}$ the sub-matrix which consists of those columns of $G_{in}$ whose index is not a member of $S_{\times}$.
+\end{remark}
+
+\begin{algorithm}[h]
+ \label{alg:mld}
+    \caption{$\mathsf{Maximum~Likelihood~Decoder~(MLD)}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Received word $\mathbf{y}$, Code $C$}
+\KwOut{$\mathsf{Dec}(\mathbf{y})$}
+For some arbitrary $\mathsf{c}\in C$, $\mathsf{Dec}(\mathbf{y})\gets \mathsf{c}$ \;
+\For{
+$\mathsf{c}'\in C,~\mathsf{c}\neq \mathsf{c}'$ 
+}
+{
+\If{
+$d_H(\mathsf{c}', \mathbf{y})< d_H(\mathsf{c}, \mathbf{y})$
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \mathsf{c}'$\;
+}
+}
+\If
+{
+$\abs{\brak{\mathsf{c}'~|~d_H(\mathsf{c}', \mathbf{y})= d_H(\mathsf{Dec}(\mathbf{y}), \mathbf{y})}}>1$
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \bot$
+}
+\KwRet{$\mathsf{Dec}(\mathbf{y})$}
+\end{algorithm}
+
+
+
+\begin{algorithm}[hhh]
+ \label{alg:mldx}
+    \caption{$\mathsf{MLD}_{\times}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Received word $\mathbf{y}\in \brak{0,1}^{c_n}$}
+\KwOut{$\mathsf{Dec}(\mathbf{y})$}
+$S_{\times}\gets \times \mathsf{Set} (\bb{y})$\;
+\eIf{
+$G_{in}\big\lvert_{S_{\times}^c}$ is singular
+}
+{
+$\mathsf{Dec}(\mathbf{y})\gets \bot$\;
+}
+{
+$Temp\gets \mathsf{MLD}(\mathsf{embed}(\bb{y}, S_{\times}), \mathsf{embedcode}(C, S_{\times}))$\;
+}
+$\mathsf{Dec}(\bb{y})\gets \mathsf{Recover}( Temp, S_{\times})$\;
+\KwRet{$\mathsf{Dec}(\mathbf{y})$}
+\end{algorithm}
+
+\begin{algorithm}[hhh]
+ \label{alg:xset}
+    \caption{$\times\mathsf{Set}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Word $\mathbf{y}$}
+\KwOut{$S_{\times}$}
+$S_{\times}\gets \emptyset, j\gets 1$\;
+\While
+{
+$j\leq c_n$
+}
+{
+\If{
+$\bb{y}(j)=\times$
+}
+{
+$S_{\times}\gets S_{\times}\bigcup \brak{j}$\;
+}
+$j++$\;
+}
+\KwRet{$S_{\times}$}
+\end{algorithm}
+
+\begin{algorithm}[hhh]
+ \label{alg:embed}
+    \caption{$\mathsf{embed}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Word $\mathbf{w}, S_{\times}$}
+\KwOut{$\bb{w}'$}
+$j\gets 1$\;
+\While
+{
+$j\leq c_n$ 
+}
+{
+\If{
+$j\in S_{\times}$
+}
+{
+$\bb{w}(j)\gets \mathsf{emptysymbol}$\;
+}
+$j++$\;
+}
+$\bb{y}'\gets \bb{y}$\;
+\KwRet{$\bb{y}'$}
+\end{algorithm}
+
+\pagebreak
+
+\begin{algorithm}[h]
+ \label{alg:embedcode}
+    \caption{$\mathsf{embedcode}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{Code $C$, set $S_{\times}$}
+\KwOut{Code $C'$}
+$\mathsf{C'}\gets \emptyset$\;
+\For
+{
+$c\in C$
+}
+{
+$C'\gets C'\bigcup \mathsf{embed}(c, S_{\times})$\;
+}
+\KwRet{$C'$}
+\end{algorithm}
+
+\pagebreak
+
+\begin{algorithm}[ht]
+ \label{alg:recover}
+    \caption{$\mathsf{Recover}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{ word $Temp$, set $S_{\times}$}
+\KwOut{$\mathsf{Dec}(y)$}
+$j\gets 1, \ell\gets 1, \bb{w}\gets \mathsf{emptystring}$\;
+\While
+{
+$j\in [c_n]$
+}
+{
+\eIf
+{
+$j\in S_{\times}$
+}
+{
+$\bb{w}(j)\gets \times$\;
+}
+{
+$\bb{w}(j)\gets Temp(\ell)$\;
+$\ell++$\;
+}
+$j++$\;
+}
+\For
+{
+$c\in C$
+}
+{
+\If
+{
+$c(j)=\bb{w}(j)$ for all $j\in S_{\times}^c$
+}
+{
+break\;
+}
+}
+$\mathsf{Dec}(y)\gets \bb{w}$\;
+\KwRet{$\mathsf{Dec}(y)$}
+\end{algorithm}
+
+\section{Existence of Codes}
+
+\begin{definition}\label{def:weights}
+    We define the $\times$-weight ($\bb{wt}_{\times}(\cdot)$) and the $1$-weight ($\bb{wt}_1(\cdot)$) of a $\mathsf{string}\in \brak{0,1,\times}^n$ to be the number of $\times$'s and the number of $1$'s in the $\mathsf{string}$ respectively.
+\end{definition}
+
+
+For a fixed string $\mathsf{string}\in \brak{0,1, \times}^n$ we describe the error pattern in a block of size $c_n$ as:
+\[
+\bb{e}\coloneqq \sigma(\mathsf{string})\big\lvert_i.
+\]
+
+\begin{definition}
+Consider a string in $\brak{0,1,\times}^n$ such that
+\begin{align*}
+&    \bb{wt}_1(\mathsf{string})\coloneqq \delta_1 n \\
+&    \bb{wt}_{\times}(\mathsf{string})\coloneqq \delta_{\times} n.
+\end{align*}
+    As before, we will use:
+    \[
+    \bb{e}\coloneqq \sigma(\mathsf{string})\big\lvert_i,
+    \]
+    and the distribution on these error patters, where the randomness comes from $\sigma\xleftarrow{R} S_n$, is denoted by $\perm(\delta_1, \delta_{\times})$.
+\end{definition}
+
+\begin{definition}
+    We define the \emph{product order} on $\mathbb{R}^2$ to be the partial order which obeys the following relation: For $(a,b), (c,d)\in \mathbb{R}^2$
+    \[
+    (a,b)\preceq (c,d) \implies a\leq c \bigwedge b \leq d.
+    \]
+\end{definition}
+
+\begin{theorem}\label{thm:existenceinnercode}
+       There exists a linear code $[c_k, c_n]_2$ with generator matrix $G_{in}$ and rate $r_{in}$ such that, for all points $(\delta_1, \delta_{\times})$ on the curve:
+       \[
+\mathscr{C}\coloneqq \brak{(\delta_1, \delta_{\times})~|~H(\delta_1)+\delta_{\times}= 1-r_{in}-\epsbin},
+       \]
+       it holds that:
+       \[
+       \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm(\delta'_1, \delta'_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq 2\eps,
+       \]
+       where
+       \[
+       \epsbin= \frac{1}{\sqrt{c_n}}\left(\log \frac{2}{\eps}\right) ,
+       \]
+       and 
+       \begin{align*}
+           &\delta'_1\coloneqq \max(\delta_1-\epsbin,0) , \\
+           &\delta'_{\times} \coloneqq \max(\delta_{\times}-\epsbin, 0) .
+       \end{align*}
+       The above condition also holds for all points $(\delta_1, \delta_{\times})$ in the set
+       \[
+       \mathscr{C}_{\leq}\coloneqq \brak
+       {
+       (\delta_1, \delta_{\times}) \left\lvert
+       \begin{aligned}
+        & (\delta_1, \delta_{\times}) \succeq 0, \\
+        & \exists (\widetilde{\delta}_1, \widetilde{\delta}_{\times})\in \mathscr{C} \textup{ s.t. } (\delta_1, \delta_{\times})\preceq (\widetilde{\delta}_1, \widetilde{\delta}_{\times})
+       \end{aligned}
+       \right.
+       }.
+       \]
+\end{theorem}
+
+We will prove Theorem \ref{thm:existenceinnercode} in parts. We will first show the following lemma:
+
+\begin{lemma}\label{lem:uniforminnercode}
+Let $\mathbf{Unif}(\delta_1,\delta_{\times})$ be the the uniform distribution on all strings $\bb{e}\in \brak{0,1,\times }^{c_n}$ such that 
+\[
+\begin{aligned}
+    & \bb{wt}_1(\bb{e})=\delta_1c_n \\
+    & \bb{wt}_{\times}(\bb{e})=\delta_{\times}c_n,
+\end{aligned}
+\]
+where $(\delta_1,\delta_{\times})\in \mathscr{C}$. Then there exists a linear code $[c_n, c_k]_2$ of rate $r_{in}$ with generator matrix $G_{in}$ such that:
+\[
+\frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \eps.
+\]
+\end{lemma}
+
+\begin{proof}
+    We will randomize over random $c_k \times c_n$ binary matrices $G_{in}$. Note that the distribution of $G_{in}$ is independent of the choice of $\bb{e}$. Let us fix a message $\bb{m}\in \brak{0,1}^{c_k}$ and a generator matrix $G_{in}$. Then :
+    \begin{align*}
+        & \Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \\
+        =~ & \sum\limits_{\bb{e}\in \textup{supp}(\mathbf{Unif}(\delta_1,\delta_{\times}))} \Pr\left[\bb{e}\right]\cdot \one\brak{\mathsf{Dec}(\mathsf{Enc}(\bb{m})+\bb{e})\neq \bb{m}}.
+    \end{align*}
+    Taking an expectation w.r.t $G_{in}$ on both sides and using the fact that $G_{in}$ is independent of $\bb{e}$, we see that:
+    \[
+    \begin{aligned}
+        & \E\limits_{G_{in}}\left[\Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right]\right] \\
+        =~ & \sum\limits_{\bb{e}\in \textup{supp}(\mathbf{Unif}(\delta_1,\delta_{\times}))} \Pr\left[\bb{e}\right]\cdot \E\limits_{G_{in}}\left[\one\brak{\mathsf{Dec}(\mathsf{Enc}(\bb{m})+\bb{e})\neq \bb{m}}\right].
+    \end{aligned}
+    \]
+  Recall the notation $S_{\times}(\bb{e})$ from Definition \ref{def:sx}. The decoding, with respect to some $G_{in}$, can fail in $2$ ways:
+    \begin{enumerate}
+        \item $G_{in}\big\lvert_{S_{\times}^c}$ is singular.
+        \item There exists an $\bb{m}'\neq \bb{m}$ such that 
+        \[
+        d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right).
+        \]
+        For the sake of brevity of notation, we will assign a predicate to the above condition and call it $\mathsf{bad}(\bb{m}')$.
+    \end{enumerate}
+    Note that, assuming $G_{in}$ and $G_{in}\big\lvert_{S_{\times}^c}$ are non-singular, if $\mathsf{MLD}(\mathsf{embed}(\bb{y}, S_{\times}), \mathsf{embedcode}(C,S_{\times}))$ returns the correct codeword, then the $\mathsf{Recover}$ subroutine always succeeds. This is because, if not, two distinct codewords of $G_{in}$ would be mapping to a single codeword in $G_{in}\big\lvert_{S_{\times}^c}$ which would imply it is singular. Therefore we can write, for fixed $\bb{m}$ and $\bb{e}$:
+    \begin{align*}
+        &\E\limits_{G_{in}}\left[\one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}\right] \\
+        =~& \Pr\left[G_{in}\big\lvert_{S_{\times}^c}\textup{ is singular }\bigvee \exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right] \\
+        \leq ~& \Pr\left[G_{in}\big\lvert_{S_{\times}^c}\textup{ is singular }\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+         \leq ~&\Pr\left[G_{in}\textup{ is singular }\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right] \\
+         \leq ~& \sum\limits_{\widetilde{\bb{m}}\in \brak{0,1}^{c_k}}\Pr\left[\bb{wt}\left(\widetilde{\bb{m}}^TG_{in}\right)=0\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+         < ~& \sum\limits_{\widetilde{\bb{m}}\in \brak{0,1}^{c_k}}\Pr\left[\bb{wt}\left(\widetilde{\bb{m}}^TG_{in}\right)\leq (\delta_1+\epsbin^1)c_n\right]+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+         \leq ~& 2^{-c_n\left(1-H(\delta_1)-r_{in}\right)}+ \Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right].
+    \end{align*}
+    To bound the second term, we can rewrite it as:
+    \begin{align*}
+        &\Pr\left[\exists \bb{m}' \textup{ s.t. } \mathsf{bad}(\bb{m}')=1\right]\\
+        \leq &~ \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right)\right].
+    \end{align*}
+    Now, note that by our choice of $\bb{e}$, it holds that:
+    \[
+    d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right)= \delta_1\cdot (1-\delta_{\times})c_n\leq \delta_1c_n.
+    \]
+    To compute this probability expression, we simply choose $G_{in}\big\lvert_{S_{\times}^c}$ by randomly filling in only those columns whose indices are in $S_{\times}^c$. This implies that the blocklength of this code is $(1-\delta_{\times})c_n$.  Therefore, the RHS can  bound upperbounded  by:
+    \begin{align*}
+        & \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq d_H\left(\bb{m}G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right)\right]\\
+        \leq ~& \sum\limits_{\bb{m'}\neq \bb{m}} \Pr\left[d_H\left(\bb{m}'G_{in}\big\lvert_{S_{\times}^c}, \bb{y}\big\lvert_{S_{\times}^c}\right) \leq \delta_1c_n\right] \\
+      < ~& 2^{r_{in}c_{n}}\frac{2^{H(\delta_1)c_n}}{2^{(1-\delta_{\times})c_n}}\\
+        = ~& 2^{-c_n\left(1-H(\delta_1)-\delta_{\times}-r_{in}\right)}.
+    \end{align*}
+    By our choice of $r_{in}$ we know that:
+    \begin{align*}
+         2^{-c_n\left(1-H(\delta_1)-r_{in}\right)}
+        \leq ~&2^{-c_n\left(1-H(\delta_1)-\delta_{\times}-r_{in}\right)} \\
+        = ~& 2^{-c_n\epsbin} \\
+        = ~& 2^{-\sqrt{c_n}\log\frac{2}{\eps}} \\
+        < ~& 2^{-\log\frac{2}{\eps}} \\
+        = ~&\eps/2.
+    \end{align*}
+    Collating these arguments we see that:
+    \[
+    \E\limits_{G_{in}}\left[\Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right]\right]\leq \eps.
+    \]
+    Next, taking a further expectation over the uniform distribution over the set of messages $\bb{m}$, and using the fact that the random variables $\bb{m}, G_{in}$ and $\bb{e}$ are independent, we observe, by the probabilistic method, that there exists a setting of $G_{in}$ such that:
+    \[
+    \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}}\Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right].
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{corollary}\label{corol:discretization}
+    Given the setting of Lemma \ref{lem:uniforminnercode}, there exists a linear code $G_{in}$ which satisfies the condition
+    \[
+    \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \eps
+    \]
+    for all pairs $(\delta_1, \delta_{\times})$ in the set $\mathscr{C}_{\leq}$ such that $\delta_1c_n$ and $\delta_{\times}c_n$ are integers.
+\end{corollary}
+
+\begin{proof}
+  Let $\mathscr{C}_{\leq }$ be as defined in the statement of Theorem \ref{thm:existenceinnercode}. Let
+  \[
+  \mathscr{S}\coloneqq \brak{(\delta_1, \delta_{\times})~\left|~\begin{aligned}
+  &(\delta_1, \delta_{\times})\in \mathscr{C}_{\leq} \\
+  & \delta_1c_n, \delta_{\times}c_n\in \mathbb{Z}
+  \end{aligned}
+  \right.
+  }
+  \]
+ We claim that there are only $\poly(c_n)$ number of points in $
+ \mathscr{S}$. To see this, suppose $\delta_1^{\max}$ is the largest $\delta_1$ for which there exists some $\delta_{\times}'$ such that $(\delta_1^{\max}, \delta_{\times}')\in \mathscr{S}$. Let 
+ \[
+ \mathscr{T}_1\coloneqq \brak{\delta_1~|~\delta_1\in [0, \delta_1^{\max}], \delta_1c_n\in \mathbb{Z}}.
+ \]
+ Note that
+ \[
+ \abs{\mathscr{T}_1}\leq c_n+1.
+ \]
+ This is because to satisfy the condition in the definition of $\mathscr{T}_1$ that $\delta_1c_n\in \mathbb{Z}$, the $\delta_1$'s in $\mathscr{T}_1$ can only increase in increments of $1/c_n$. We can define $\delta_{\times}^{\max}$ and $\mathscr{T}_2$ analogously with respect to $\delta_{\times}^{\max}$, and show that
+ \[
+ \abs{\mathscr{T}_2}\leq c_n+1.
+ \]
+ Now, note that:
+ \[
+ \mathscr{S}\subsetneq \mathscr{T}_1 \times \mathscr{T}_2.
+ \]
+ This immediately implies that:
+ \[
+ \abs{\mathscr{S}}=\poly(c_n).
+ \]
+ Next, note that for any pair $(\delta_1, \delta_{\times})\in \mathscr{S}$, there exists a point $(\widetilde{\delta}_1, \widetilde{\delta}_{\times})\in \mathscr{C}$ such that:
+ \[
+ (\delta_1, \delta_{\times})\preceq (\widetilde{\delta}_1, \widetilde{\delta}_{\times}).
+ \]
+ This implies, by the fact that $H(\cdot)$ is an increasing function (in the range of values that we consider), that:
+ \[
+ \begin{aligned}
+ &1-H(\delta_1)-\delta_{\times} \\
+  \geq ~&  1-H(\widetilde{\delta}_1)-\widetilde{\delta}_{\times} \\
+  = ~& r_{in}+\epsbin.
+ \end{aligned}
+ \]
+ Therefore, using the arguments in the proof of Lemma \ref{lem:uniforminnercode} for every distribution $\mathbf{Unif}(\delta_1, \delta_{\times})$ for all $(\delta_1, \delta_{\times})\in \mathscr{S}$, we see that:
+ \begin{align*}
+     &\E\limits_{\bb{m}, G_{in}}\left[\sum\limits_{(\delta_1, \delta_{\times})\in \mathscr{S}}\Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right]\right] \\
+     = &~ \sum\limits_{(\delta_1, \delta_{\times})\in \mathscr{S}}\E\limits_{\bb{m}, G_{in}}\left[\Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right]\right] \\
+     \leq ~& \sum\limits_{(\delta_1, \delta_{\times})\in \mathscr{S}}2\cdot 2^{-c_n(1-H(\delta_1)-\delta_{\times}-r_{in})} \\
+     \leq ~& \poly(c_n)\cdot 2^{-c_n\epsbin}\\
+     = ~& \poly(c_n)\cdot 2^{-\sqrt{c_n}\log\frac{1}{\eps}}.
+ \end{align*}
+ For a large enough value of $c_n$, it holds that:
+ \[\poly(c_n)\cdot 2^{-\sqrt{c_n}\log\frac{1}{\eps}}\leq \eps.
+ \]
+ Then,  by then probabilistic method, it holds that there exists a setting of $G_{in}$ which works (in average over the messages) against all the distributions $\mathbf{Unif}(\delta_1, \delta_{\times})$ for all points $(\delta_1, \delta_{\times})\in \mathscr{S}$. This concludes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:existenceinnercode}]
+For this proof we will consider a string $\mathsf{string}\in \brak{0,1,\times}^n$ such that:
+\begin{align*}
+    &    \bb{wt}_1(\mathsf{string})\coloneqq (\delta_1-\epsbin) n \\
+&    \bb{wt}_{\times}(\mathsf{string})\coloneqq (\delta_{\times}-\epsbin) n.
+\end{align*}
+As mentioned in the statement of the theorem, we use the notation:
+\[
+\begin{aligned}
+    &\delta'_1\coloneqq \max(\delta_1-\epsbin,0) , \\
+           &\delta'_{\times} \coloneqq \max(\delta_{\times}-\epsbin, 0) .
+\end{aligned}
+\]
+
+Recall that we induce the $\perm(\delta'_1, \delta'_{\times})$ distribution by hitting $\mathsf{string}$ with a random permutation $\sigma\xleftarrow{R} S_n$. 
+
+\begin{definition}
+    Define $W_1(i,j)\in \brak{0,1}$ to be the indicator of whether $\bb{e}(j)=1$, where $(i,j)$ is the $j$th entry in the $i$th block. We similarly define $W_{\times}(i,j)$ to be the indicator of whether $\bb{e}(j)=\times$.
+\end{definition}
+
+\begin{observation}
+It holds that 
+\[
+\E\left[\sum\limits_{j\in [c_n]}W_1(i,j)\right]=\delta'_1 c_n \textup{ and } \E\left[\sum\limits_{j\in [c_n]}W_{\times}(i,j)\right]=\delta'_{\times} c_n.
+\]
+\end{observation}
+\begin{claim}\label{claim:concofhypergeomx}
+    It holds that
+    \[
+    \Pr\left[\sum\limits_{j\in [c_n]}W_1(i,j)\geq (\delta'_1+\epsbin)c_n\right]\leq \exp(-2{\epsbin}^2c_n) ,
+    \]
+     and  
+     \[\Pr\left[\sum\limits_{j\in [c_n]}W_{\times}(i,j)\geq (\delta'_{\times}+\epsbin)c_n\right]\leq \exp(-2{\epsbin}^2c_n).\]
+\end{claim}
+
+\begin{proof}
+    \red{Matthew Skala conc of hypergeometric distribution arxiv}
+\end{proof}
+These arguments imply that with probability at least 
+\[
+\begin{aligned}
+1-2\exp(-2{\epsbin}^2c_n) &\overset{(a)}{\geq} 1-2\exp\left(-2\left(\log\frac{2}{\eps}\right)^2\right) \\
+&\overset{(b)}{\geq} 1-\eps,
+\end{aligned}
+\]
+the $i$-th block has at most $\lfloor{\delta_1 c_n}\rfloor$ bit flips and at most $\lfloor{\delta_{\times} c_n}\rfloor$ erasures. In $(a)$ and $(b)$ we have used the value of $\epsbin$ and the fact that $\left(\log\frac{2}{\eps}\right)^2> \left(\log\frac{2}{\eps}\right)$. Let us define $S_{\good}\subset S_n$:
+\[
+S_{\good}\coloneqq \brak{\sum\limits_{j\in [c_n]}W_1(i,j)\leq \delta_1c_n }\bigcap \brak{\sum\limits_{j\in [c_n]}W_{\times}(i,j)\leq \delta_{\times} c_n}.
+\]
+For any string $\mathsf{str}\in \brak{0,1,\times}^n$ define the notation:
+\[
+\mathsf{str}_{-i}\coloneqq \mathsf{str}\big\lvert_{1}\circ \mathsf{str}\big\lvert_{2}\cdots \mathsf{str}\big\lvert_{i-1}\circ \mathsf{str}\big\lvert_{i+1}\cdots \mathsf{str}\big\lvert_{n/c_n},
+\]
+where the operation $\circ$ implies concatenation of two strings here, and $\mathsf{str}\big\lvert_j$ is the restriction of $\mathsf{str}$ to the $j$-th block, where $j\in [n/c_n]$. We also define the set:
+\[
+PSTR\coloneqq \brak{\sigma(\mathsf{string})~|~\sigma\in S_n},
+\]
+to be the set of all permutations of the fixed string $\mathsf{string}$. We can now define a partition $\mathscr{P}$ of $S_n$ with respect to $PSTR$ as follows:
+\\
+\vspace{1mm}
+\\
+Let
+\[
+\mathscr{P}(PSTR)\coloneqq \brak{P_{\mathsf{str}_{-i}}(PSTR)}
+\]
+be a partition of $S_n$ as a function of $PSTR$, where, for all $\mathsf{str}\in PSTR$:
+\[
+P_{\mathsf{str}_{-i}}(PSTR)\coloneqq \brak{\tau~|~\tau\in S_n, \tau(\mathsf{string})_{-i}=\mathsf{str}_{-i}}
+\]
+For the purposes of convenience we will simply write $P_{\mathsf{str}_{-i}}$, since it is clear that this partition is defined with respect to the set $PSTR$. It is easy to see that:
+\begin{align*}
+   \textup{For all } \mathsf{str}, \mathsf{str'}\in PSTR \textup{ such that } \mathsf{str}_{-i}\neq \mathsf{str'}_{-i} \textup{ it holds that } P_{\mathsf{str}_{-i}}\bigcap P_{\mathsf{str'}_{-i}}=\emptyset.
+\end{align*}
+It also holds that:
+\[
+\bigcup\limits_{\substack{\mathsf{str}_{-i} \\ \mathsf{str}\in PSTR}}  P_{\mathsf{str}_{-i}}= S_n.
+\]
+\begin{claim}
+    For all $\mathsf{str}_{-i}, \mathsf{str}\in PSTR$, either 
+    \[
+    P_{\mathsf{str}_{-i}}\subseteq S_{\good}
+    \]
+    or
+    \[
+    P_{\mathsf{str}_{-i}}\bigcap S_{\good}=\emptyset.
+    \]
+\end{claim}
+
+\begin{proof}
+    Let us first fix an $\mathsf{str}'\in PSTR$ such that either 
+    \[
+    \bb{wt}_1(\mathsf{str}'\big\lvert_i)> \delta_1c_n,
+    \]
+    or 
+    \[
+    \bb{wt}_{\times}(\mathsf{str}'\big\lvert_i)> \delta_{\times}c_n,
+    \]
+    or both. Now, consider the set $P_{\mathsf{str}'_{-i}}$. This is the set of those permutations $\tau'$ for which:
+    \begin{align*}
+        &\bb{wt}_1(\tau'(\mathsf{string}))\big\lvert_i=\bb{wt}_{\times}(\mathsf{str}'\big\lvert_i)> \delta_1c_n, \\
+        \intertext{or}
+        &\bb{wt}_1(\tau'(\mathsf{string}))\big\lvert_i=\bb{wt}_{\times}(\mathsf{str}'\big\lvert_i)> \delta_{\times}c_n.
+    \end{align*}
+    It is then clear, by the definition of $S_{\good}$ that none of these permutations cannot be a member of that set, i.e.:
+    \[
+    P_{\mathsf{str}'_{-i}}\bigcap S_{\good}=\emptyset.
+    \]
+    On the other hand, consider an $\mathsf{str}''\in PSTR$ such that
+     \[
+    \bb{wt}_1(\mathsf{str}''\big\lvert_i)\leq \delta_1c_n,
+    \]
+    and 
+    \[
+    \bb{wt}_{\times}(\mathsf{str}''\big\lvert_i)\leq \delta_{\times}c_n.
+    \]
+    Using similar arguments that all the permutations $\tau''\in P_{\mathsf{str}''_{-i}}$ must belong to $S_{\good}$, i.e.:
+    \[
+    P_{\mathsf{str}''_{-i}}\subseteq S_{\good}.
+    \]
+    This concludes the proof.
+\end{proof}
+Now consider the following expression, for the uniform distribution over messages $\bb{m}\in \brak{0,1}^{c_k}$ and a fixed $G_{in}$ as promised by Corollary \ref{corol:discretization}, with respect to the string $\mathsf{string}$:
+\begin{align*}
+    & \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm(\delta'_1, \delta'_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \\
+    =~& \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \sum\limits_{\tau\in S_n} \frac{1}{n!}\one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right] .
+\end{align*}
+The inner summation can be written as follows:
+\begin{align*}
+    & \sum\limits_{\tau\in S_n} \frac{1}{n!}\one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right] \\
+    =~ & \sum\limits_{P_{\mathsf{str}_{-i}}\in \mathscr{P}(PSTR)}\frac{\abs{P_{\mathsf{str}_{-i}}}}{n!}\sum\limits_{\tau\in P_{\mathsf{str}_{-i}}} \frac{1}{\abs{P_{\mathsf{str}_{-i}}}} \one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right] \\
+    =~ & \sum\limits_{P_{\mathsf{str}_{-i}}\subseteq S_{\good}}\frac{\abs{P_{\mathsf{str}_{-i}}}}{n!}\sum\limits_{\tau\in P_{\mathsf{str}_{-i}}} \frac{1}{\abs{P_{\mathsf{str}_{-i}}}} \one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right] \\
+    &+~ \sum\limits_{P_{\mathsf{str}_{-i}}\bigcap S_{\good}=\emptyset}\frac{\abs{P_{\mathsf{str}_{-i}}}}{n!}\sum\limits_{\tau\in P_{\mathsf{str}_{-i}}} \frac{1}{\abs{P_{\mathsf{str}_{-i}}}} \one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right] 
+\end{align*}
+
+Note that:
+\begin{align*}
+    & \sum\limits_{P_{\mathsf{str}_{-i}}\bigcap S_{\good}=\emptyset}\frac{\abs{P_{\mathsf{str}_{-i}}}}{n!}\sum\limits_{\tau\in P_{\mathsf{str}_{-i}}} \frac{1}{\abs{P_{\mathsf{str}_{-i}}}} \one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right] \\
+    & \leq  \Pr\left[S_{\good}^c\right] \\
+    & \leq \eps.
+\end{align*}
+
+Let us now fix a $P_{\mathsf{str}_{-i}}$ such that it is a subset of $S_{\good}$. Note that for any $\tau\in P_{\mathsf{str}_{-i}}$, it holds that:
+\[
+\begin{aligned}
+& \bb{wt}_1(\tau(\mathsf{string})\big\lvert_i)= \bb{wt}_1(\mathsf{string})-\bb{wt}_1(\mathsf{str_{-i}}), \\
+& \bb{wt}_{\times}(\tau(\mathsf{string})\big\lvert_i)= \bb{wt}_{\times}(\mathsf{string})-\bb{wt}_{\times}(\mathsf{str_{-i}}).  
+\end{aligned}
+\]
+Let $\mathsf{str}_i$ be an \emph{arbitrary} string in $\brak{0,1, \times}^{c_n}$ such that:
+\begin{align*}
+& \bb{wt}_1(\mathsf{str}_i) = \bb{wt}_1(\tau(\mathsf{string})\big\lvert_i) \\
+& \bb{wt}_{\times}(\mathsf{str}_i) = \bb{wt}_{\times}(\tau(\mathsf{string})\big\lvert_i) .
+\end{align*}
+Note that, the set
+\[
+\brak{\tau(\mathsf{string})\big\lvert_i~|~\tau\in P_{\mathsf{str}_{-i}}}
+\]
+is the set of all rearrangements of $\mathsf{str}_i$. Note also, that there exists $0\preceq (\delta_{1}^{\mathsf{str}}, \delta_{\times}^{\mathsf{str}})\preceq (\delta_1, \delta_{\times})$, such that:
+\begin{align*}
+    & \bb{wt}_1(\mathsf{str}_i) = \delta_{1}^{\mathsf{str}} c_n \\
+& \bb{wt}_{\times}(\mathsf{str}_i) = \delta_{\times}^{\mathsf{str}} c_n,
+\end{align*}
+which immediately implies that $(\delta_{1}^{\mathsf{str}}, \delta_{\times}^{\mathsf{str}})\in \mathscr{S}$, where $\mathscr{S}$ is as defined in Corollary \ref{corol:discretization}. Collating all these observations, we see that:
+\begin{align*}
+    & \sum\limits_{\tau\in P_{\mathsf{str}_{-i}}} \frac{1}{\abs{P_{\mathsf{str}_{-i}}}} \one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\tau(\mathsf{string})\big\lvert_i\right)\neq \bb{m}~|~G_{in}\right]\\
+    = ~& \sum\limits_{\substack{\bb{e}\in \brak{0,1,\times}^{c_n} \\ \bb{wt}_1(\bb{e})= \delta_1^{\mathsf{str}}c_n\\ \bb{wt}_{\times}(\bb{e})= \delta_{\times}^{\mathsf{str}}c_n}} \frac{1}{\abs{P_{\mathsf{str}_{-i}}}} \one\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\bb{e}\right)\neq \bb{m}~|~G_{in}\right] \\
+    = ~& \Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1^{\mathsf{str}},\delta_{\times}^{\mathsf{str}})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] .
+\end{align*}
+From Corollary \ref{corol:discretization}, our choice of $G_{in}$ and the fact that $(\delta_{1}^{\mathsf{str}}, \delta_{\times}^{\mathsf{str}})\in \mathscr{S}$ we know that:
+\[
+\frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1^{\mathsf{str}},\delta_{\times}^{\mathsf{str}})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \leq \eps.
+\]
+Collating these arguments we see that:
+\begin{align*}
+    & \frac{1}{2^{c_k}}\sum\limits_{\bb{m}\in \brak{0,1}^{c_k}} \Pr\limits_{\bb{e}\gets \perm(\delta'_1, \delta'_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right] \\
+    \leq~&  \sum\limits_{P_{\mathsf{str}_{-i}}\subseteq S_{\good}}\frac{\abs{P_{\mathsf{str}_{-i}}}}{n!} \cdot \eps +\eps \\
+   \leq ~& 2\eps.
+\end{align*}
+This concludes the proof.
+\end{proof}
+
+
+
+
+
+\end{document}
+
+
+
+\begin{proof}
+    \red{Matthew Skala conc of hypergeometric distribution arxiv}
+\end{proof}
+
+this implies that $\E\limits_{G_{in}}\left[\one\brak{\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}}\right] $, and in turn $ \E\limits_{G_{in}}\left[\Pr\limits_{\bb{e}\gets \mathbf{Unif}(\delta_1,\delta_{\times})}\left[\mathsf{Dec}\left(\mathsf{Enc}(\bb{m})+\mathbf{e}\right)\neq \bb{m}~|~G_{in}\right]\right] $ is strictly less than 

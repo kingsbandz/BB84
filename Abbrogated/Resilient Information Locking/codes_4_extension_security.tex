@@ -1,0 +1,607 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\usepackage[ruled]{algorithm2e}
+\usepackage{setspace}
+\newtheorem{assumption}[theorem]{Assumption}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\unif}{\mathbf{Unif}}
+\newcommand{\hmin}{\mathrm{H}_{\min}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\barG}{\mathbf{\overline{G}}}
+\newcommand{\coset}{\mathrm{Coset}}
+\newcommand{\dec}{\mathsf{Dec}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\trho}{\widetilde{\rho}}
+\newcommand{\eve}{\mathrm{Eve}}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\listdec}{\mathrm{List}}
+\newcommand{\find}[1]{\mathsf{Find}\left(#1\right)}
+\newcommand{\perm}{\mathbf{perm}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\epsout}{\varepsilon_{\textup{out}}}
+\newcommand{\delout}{\delta_{\textup{out}}}
+
+
+\begin{document}
+\section{The Expurgation Issue}
+ We will denote these codes as $[c_n, c_k]_2$ codes.
+\begin{lemma}[Expurgation Lemma]
+\label{lem:expurgation}
+    Suppose we are given some communication channel $\mathcal{N}$ and a $[c_n, c_k]$ code with  encoder and decoder $\enc, \dec$ with the promise that:
+    \[
+    \frac{1}{2^{c_k}}\sum\limits_{m\in\brak{0,1}^{c_k}} \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right] \leq \eps.
+    \]
+    Then, there exists a subset $\good\subseteq \brak{0,1}^{c_k}$ such that
+    \[
+    \abs{\good}\geq \left(1-\sqrt{\eps}\right) 2^{c_k},
+    \]
+    and for all $m\in \good$ it holds that:
+    \[
+    \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right]\leq \sqrt{\eps}.
+    \]
+\end{lemma}
+\begin{proof}
+    The proof follows from a simple application of Markov's inequality. This concludes the proof.
+\end{proof}
+
+Suppose we are given a linear $[c_n, c_k]$ code with the promise that the average decoding error is at most $\eps$, with respect to some fixed communication channel. We can then use Lemma \ref{lem:expurgation} to throw away $1-\sqrt{\eps}$ of the messages in the message space of the code to get worst case guarantees. However, this expurgated code is no longer linear. The following observation is useful. For the purposes of the following lemma, we will refer to this code as $C'$ and the original code as $C$. We rename the set $\good$ as $\good(C)$.
+
+\begin{definition}[Expurgated Code]\label{def:expurgatedCode}
+Given a linear code $[c_n, c_k]$ and a channel $\mathcal{N}$ such that 
+\[
+\frac{1}{2^{c_k}}\sum\limits_{m\in\brak{0,1}^{c_k}} \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right] \leq \eps,
+\]
+let $C'$ be the expurgated code such that, for all $m\in \good(C)$ (as defined in Lemma \ref{lem:expurgation}), it holds that:
+\[
+    \Pr\left[m\neq \dec(\mathcal{N}(\enc(m)))\right]\leq \sqrt{\eps}.
+    \]
+\end{definition}
+\begin{lemma}\label{lem:shiftlabel}
+    Given $C$ and $C'$ as in Definition \ref{def:expurgatedCode},  there exists a subset $\brak{0, x_1, x_2, \ldots, x_{\ell}}\subseteq \brak{0,1}^{c_k}$, such that for all $m\in \good(C')$, there exists an $x\in \brak{0, x_1, x_2, \ldots, x_{\ell}}$, where $\ell> 2c_k$, such that:
+    \[
+    m\oplus x\in \good(C').
+    \]
+\end{lemma}
+\begin{proof}
+    Suppose $m\in \good(C')$. Then trivially,
+    \[
+    m\oplus 0 \in \good(C').
+    \]
+    Then let us assume that $m\notin \good(C')$. Let $\brak{X_1, X_2, \ldots, X_{\ell}}$ be a set such where each $X$ is chosen randomly iid from $\brak{0,1}^{c_k}$. For some fixed $i\in [\ell]$, it holds that:
+    \[
+    \Pr\left[m\oplus X_i\notin \good(C')\right]\leq \sqrt{\eps},
+    \]
+    since $m\oplus X_i$ is a random string and the conclusions of Lemma \ref{lem:expurgation}. Then, since each $X_i$ is chosen iid, it holds that:
+    \[
+    \Pr\left[\forall i \in [\ell], m\oplus X_i\notin \good(C')\right]\leq \eps^{\ell/2}.
+    \]
+    Then, taking a union bound, it holds that:
+    \[
+    \Pr\left[\exists m\in \brak{0,1}^{c_k} \textup{ s.t. }\forall i \in [\ell], m\oplus X_i\notin \good(C') \right] \leq 2^{c_k}\eps^{\ell/2}.
+    \]
+    Therefore, assuming $\eps<1/2$, as long as $\ell/2>c_k$, the conclusion holds. This completes the proof.
+\end{proof}
+\section{Security}
+\begin{definition}\label{def:qkd}
+    We define a QKD protocol to be an interactive protocol between two parties Alice and Bob, which results in either the parties aborting or in outputting $\ell$ bit secret keys $Key_1$ and $Key_2$. Alice and Bob are given a unary input $\mathrm{1}^n$, where $n$ is a security parameter. Let $\lambda=\negl(n)$. We say that a QKD protocol is $\lambda$-correct, $\lambda$-secure and $\lambda$-complete if:
+    \begin{enumerate}
+        \item (Correctness) $\Pr\left[Key_1\neq Key_2\right]\leq \lambda$.
+        \item (Soundness) Let $\mathcal{E}$ be the event that Alice and Bob do not abort. Also, let $\rho^{Key_1 E}$ be the joint state between Alice's key register and the register $E$ held by the adversary Eve (which also includes a transcript of all the classical communication between Alice and Bob), conditioned on the event $\mathcal{E}$. Then soundness of the protocol is defined as:
+        \[
+        \Pr\left[\mathcal{E}\right] \norm{\rho^{Key_1E}-\pi^{Key_1}\otimes \rho^E}_1\leq \lambda,
+        \]
+        where $\pi^{Key_1}$ is the maximally mixed state on the system $Key_1$.
+        \item (Completeness) In the absence of the adversary Eve, the protocol aborts with probability at most $\lambda$.
+    \end{enumerate}
+\end{definition}
+\begin{remark}
+    Any protocol that we deal with will have the feature that if the event $\mathcal{E}$ happens, then both parties output $\bot$. Therefore, the correctness condition in Definition \ref{def:qkd} reduces to:
+    \[
+    \Pr\left[Key_1\neq Key_2\wedge\mathcal{E}\right]\leq \lambda.
+    \]
+\end{remark}
+\begin{remark}
+    Note that if $\Pr\left[\mathcal{E}\right]=\negl(n)$, then the correctness and soundness conditions in Definition \ref{def:qkd} follow trivially. Therefore, we will only be interested in the case when $\Pr\left[\mathcal{E}\right]$ is not negligible.
+\end{remark}
+\subsection{Modelling Eve}
+In our case, we will work with an adversary Eve with a bound on the number of qubits she can store. What this means precisely is the following:
+\begin{enumerate}
+    \item Suppose the adversary Eve possesses some quantum state $\rho^{B}$. Note that this quantum state should ideally have been in the possession of the legitimate receiver Bob, but was intercepted by Eve instead.
+    \item The adversary is allowed to bring in an arbitrary amount of ancilla qubits, which she appends to the state $\rho^B$ in the form of $\ketbra{0}^{E_{\mathit{clas}}E_q}$.
+    \item Eve is then allowed to perform an arbitrary unitary operation $\mathcal{U}^{BE_{\mathit{clas}}E_q}$.
+    \item Finally, Eve measures the system $E_{\mathit{clas}}$ in the computational basis, keeps the system $E_q$ for herself, and sends the contents of the system $B$ to Bob.
+\end{enumerate}
+\begin{assumption}
+We always assume that $\abs{E_q}=\eta n$, where $n$ is the security parameter of the protocol and $\eta$ is a constant.
+\end{assumption}
+\subsection{Approximate Mutually Unbiased Bases}
+We will need the following definitions and facts:
+\begin{definition}[{\bf Approximate Mutually Unbiased Bases}]
+    We say that a set of unitaries $\brak{U_0, \ldots, U_{t-1}}$ on $\mathbb{C}^d$ forms a $\gamma$-approximate mutually unbiased bases if for all $\ket{x}$ and $\ket{y}$ of the computational basis and all $k\neq k'$, we have that:
+    \[
+    \abs{\braket{x|U_kU_{k'}^{\dagger}|y}}\leq \frac{1}{d^{\gamma/2}}.
+    \]
+\end{definition}
+\begin{fact}[{\bf Efficient Construction of Approximate MUBs}]
+    Given $\mathbb{C}^{d}$ where $d=2^n$. For any $\delta\in (0,1/2)$, there exists a constant $c>0$ independent of $n$, such that for any $r< 2^{cn}$, there exists a family of unitary operators $\brak{V_0, \ldots, V_{r-1}}$ on $\mathbb{C}^d$ such that this family of unitaries is a $(1/2-\delta)$-approximate MUB. Moreover, for all $j\in [r]$, the unitary $V_j$ has the form $V_j = H^{v_j}$, where $H$ is the Hadamard matrix and $v_j\in \brak{0,1}^n$ can be computed in time $\poly(n)$.
+\end{fact}
+\begin{fact}[{\bf Min Entropy Lemma}]\label{fact:minentropyfact}
+    Take a $\frac{2}{\eps^2}$ sized family of a $\left(\frac{1}{2}-\delta\right)$-MUB on $n$ qubits, where $\eps=2^{-\polylog(n)}$.  Then for all $\ket{\psi}\in \left(\mathbb{C}^2\right)^{\otimes n}$, there exists a set $S\subseteq \left[\frac{2}{\eps^2}\right]$ such that $\abs{S}\geq (1-\eps)\frac{2}{\eps^2}$ and for all $k\in S$ it holds that:
+    \[
+    H_{\min}^{\eps}\left(\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_{k}\right)\right)\geq \left(\frac{1}{2}-\delta\right)\frac{n}{2}-2,
+    \]
+    where the CPTP map $\mathcal{M}: \left(\mathbb{C}^2\right)^{\otimes n}\to \brak{0,1}^n$ is a measurement in the computational basis.
+\end{fact}
+\begin{observation}\label{obs:minentropy}
+Given the setup of Fact \ref{fact:minentropyfact}, for any fixed pure state $\ket{\psi}$ there exists a subset $\good_{\psi}\subseteq \left[\frac{2}{\eps^2}\right]$ of size at least $(1-\eps)\frac{2}{\eps^2}$, and for all $k\in \good_{\psi}$, a subset $\good_{\psi, k}\subseteq \brak{0,1}^n$, such that:
+ \begin{align*}
+         &\Pr\limits_{\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_k\right)}\left[\good_{k, \psi}\right]\geq 1-\eps \\
+         & \max\limits_{x\in \good_{k,\psi}} \Pr_{\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_k\right)}\left[x\right] \leq O(2^{-(1/2-\delta)n/2}).
+     \end{align*}
+\end{observation}
+
+\subsection{Quantum Proof Extractors}
+\begin{definition}[{\bf Quantum Proof Strong Extractor}]
+    A function $\ext: \brak{0,1}^n\times \brak{0,1}^t\to \brak{0,1}^m$ is said to be a quantum proof $(k,\eps)$ strong extractor with uniform seed, if for all cq states $\rho^{XE}$, classical on $X$, with $\hmin(X|E)_{\rho}\geq k$, and for a uniform seed $Y$, it holds that:
+    \[
+    \norm{\rho^{\ext(X,Y)YE}-\unif\brak{0,1}^m\otimes \pi^Y\otimes \rho^E}_1\leq \eps.
+    \]
+\end{definition}
+\begin{fact}[{\bf Smoothing}]
+    Given $\ext: \brak{0,1}^n\times \brak{0,1}^t\to \brak{0,1}^m$ is a $(k,\eps)$ quantum proof strong extractor, it holds for all cq states $\rho^{XE}$ with $\hmin^{\eps}(X|E)_{\rho}\geq k$, that:
+    \[
+    \norm{\rho^{\ext(X,Y)YE}-\unif\brak{0,1}^m\otimes \pi^Y\otimes \rho^E}_1\leq 3\eps.
+    \]
+\end{fact}
+\begin{fact}[{\bf Efficient Quantum Proof Extractors}]\label{fact:extractor}
+    For $n\in \mathbb{N}$, and $\eps=2^{-\polylog(n)}$, there exists an efficiently computable function:
+    \[
+    \ext:\brak{0,1}^n\times \brak{0,1}^t\to \brak{0,1}^m,
+    \]
+    where $t=\polylog(n)$, such that $\ext$ is an $(m+O(\log\frac{1}{\eps}), \eps)$ quantum proof strong extractor.
+\end{fact}
+
+\section{The Protocol}
+
+\begin{claim}
+    Given an $[n,k,d]_2$ linear code, and its generator matrix $\mathbf{G}_{k\times n}$, there exists an invertible matrix $\mathbf{\overline{G}}_{n\times n}$ of the form:
+    \[
+    \barG=
+    \begin{bmatrix}
+\G \\
+---\\
+\mathbf{A}
+    \end{bmatrix}
+    \],
+    where $\mathbf{A}$ is a $(k-n)\times n$ matrix.
+\end{claim}
+\begin{proof}
+    Note that since $\G$ is a generator matrix of a linear code, by definition it has rank $k$. Note that given the $k$ row vectors is $\G$, one can efficiently find $n-k$ more row vectors such that together they form a basis for the space $\brak{0,1}^n$. To see this, consider the Algorithm $\mathsf{GenMatrix}$ \ref{algo:genmatrix}.
+      \begin{algorithm}[h]
+    \caption{$\mathsf{GenMatrix}$}
+    \label{algo:genmatrix}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{$\bb{G}_{k \times n}$}
+\KwOut{$\barG_{n \times n}$}
+Let $\brak{\bb{e}_i~|~i\in [n]}$ be the standard basis vectors for $\brak{0,1}^n$\;
+$\bb{A}\gets [~], i \gets 1$\;
+$\bb{G_{temp}}\gets \bb{G}$\;
+\While{$i\leq n$}
+{
+\If
+{
+$rank \left(\left[\bb{G}_{temp}~|~\bb{e}_i\right]\right)= rank\left(\bb{G}_{temp}\right)+1$
+}
+{
+$\bb{G}_{temp}\gets \left[\bb{G}_{temp}~|~\bb{e}_i\right]$\;
+}
+$i++$\;
+}
+\KwRet{$\bb{G}_{temp}$}
+\end{algorithm}
+Here we use abuse notation slightly, by using the following convention:
+\[
+\left[\bb{G}_{temp}~|~\bb{e}_i\right] \coloneqq \begin{bmatrix}
+    \bb{G}_{temp} \\ 
+   --- \\
+    \bb{e}_i
+\end{bmatrix}.
+\]
+The procedure to check the rank of the matrices is simply Gaussian elimination. It is clear that $\mathsf{GenMatrix}$ finds $n-k$ vectors in polynomial time such that the output of the algorithm is invertible. Furthermore, the output of the algorithm has the form:
+\[
+\barG=
+    \begin{bmatrix}
+\G \\
+---\\
+\mathbf{A}
+    \end{bmatrix},
+\]
+where $A$ is $n-k \times n$. This concludes the proof.
+\end{proof}
+
+\subsection*{Protocol}
+\subsubsection*{Shared Resources}
+
+\begin{enumerate}
+    \item Alice and Bob share uniformly distributed $\polylog(n)$ sized secret keys in the registers $K_AK_B$. Each register contains the pairs $(k_1,k_2)$.
+    \item The parties also agree upon a $(1/2-\delta)$-approximate MUB $\brak{V_0, \ldots, V_{K_1-1}}$ of size $K_1=\frac{2}{\eps^2}$, where $\eps=2^{-\polylog(n)}$. 
+    \item The parties agree upon a linear efficiently decodable error correcting code. Let $\barG$ be the extended generator matrix of this code. 
+\end{enumerate}
+
+\subsubsection*{Quantum Step}
+\begin{enumerate}
+    \item Alice possesses the state 
+    \[
+    \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}.
+    \]
+    \item Alice creates the state:
+    \[
+    \sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\ketbra{k_1}^{K_A}\otimes \sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}\otimes \left(V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\right)^{B}.
+    \]
+    \item Alice sends the $B$ register to Bob.
+    \item Upon receiving Alice's message, Bob raises a flag indicating this.
+    \item Bob performs the controlled unitary operation 
+    \[
+    \sum\limits_{k\in [K_1]}\ketbra{k_1}^{K_B}\otimes {V_{k_1}^{\dagger}}^B,
+    \]
+    on the systems $K_BB$.
+    \item Bob then measures the system $B$ in the computational basis and stores the outcome in the register $D_{out}$.
+\end{enumerate}
+
+\subsubsection*{Classical Post Processing for Alice}
+\begin{enumerate}
+    \item Alice computes the string:
+    \[
+    C_{word}\coloneqq \sigma^{-1}(C_{out})\oplus C_{rand},
+    \]
+    where $\sigma\xleftarrow{R} S_n$, $S_n$ is the set of permutations of $[n]$ and $C_{rand}\xleftarrow{R}\brak{0,1}^{n}$ .
+    \item Alice then computes the string $C_{in}$ where:
+    \[
+    C_{in}^T\coloneqq (C_{word})^T~\barG^{-1}.
+    \]
+    \item Define the variable $\coset\in \brak{0,1}^{n-k}$ as the last $n-k$ bits of $C_{in}$. 
+    \item Let $\mathbf{G}_{out}$ be the generator matrix of the outer code. Alice computes 
+    \[
+    C_{in}^T\big\lvert_{k}\mathbf{G}_{out},
+    \]
+    and divides the string into blocks of size $c_k$. Let the resultant string be referred to as $\bb{m}_1 \bb{m}_2 \ldots \bb{m}_{n/c_n}$, where recall that we have shown earlier that the number of blocks is $n/c_n$.
+    \item For each $i\in [n/c_n]$, Alice picks out the first index $j(i)$, such that:
+    \[
+    \bb{m}_i\oplus x_{j(i)}\in \good,
+    \]
+    where $x_{j(i)}\in \brak{x_0, x_1, \ldots, x_{\ell}}$. Recall that the existence and size of such a set of of $x$'s was proven in Lemma \ref{lem:expurgation}.
+    \item Alice sends Bob $(\sigma, \coset, C_{rand}, x_{j(1)}, x_{j(2)}, \ldots, x_{j(n/c_n)})$.
+     \item Alice samples $W_1, W_2, \ldots, W_{\sqrt{n}}$ independently and uar from the set $\brak{0,1}^n$. For each $i\in [\sqrt{n}]$, let:
+    \[
+    G_i\coloneqq \langle C_{out}, W_i\rangle_2.
+    \]
+    Alice sends $\left(W,G\right)\coloneqq \left(W_1,W_2, \ldots, W_{\sqrt{n}}, G_1, G_2, \ldots,  G_{\sqrt{n}}\right)$ to Bob.
+    \item Alice computes:
+    \[
+    Key_1\gets\ext\left(C_{out}, K_2\right).
+    \]
+    \item Alice checks if Bob has set the \textsf{Abort} flag. If yes, Alice outputs $\bot$, else Alice outputs $Key_1$.
+   \end{enumerate} 
+   \subsubsection*{Classical Post Processing for Bob}
+\begin{enumerate}
+    \item After receiving $\left(\sigma, \coset\right)$ from Alice, Bob computes:
+    \[
+    \begin{aligned}
+            D_{in} &\coloneqq \sigma^{-1}(D_{out}) \\
+            &= \sigma^{-1}(C_{out})\oplus \sigma^{-1}(X),
+    \end{aligned}
+    \]
+    where $X$ is the error pattern introduced by Eve/the transmission. Note the above holds because $D_{out}=C_{out}\oplus X$ and $\sigma$ is a permutation of $[n]$.
+    \item Bob computes:
+    \[
+    \begin{aligned}
+            \aff^T\coloneqq \left(\bb{0}^k~\coset\right)^T \barG 
+    \end{aligned}
+    \]
+    and
+    \[
+    \bb{x}_{shift}^T\coloneqq(x_{j(1)} x_{j(2)}\ldots x_{j(n/c_n)})^T\bb{G}_{in}.
+    \]
+    \item Bob computes: 
+    \begin{align*}
+        &D_{in}\oplus \aff \oplus \bb{x}_{shift}\oplus C_{rand} \\ =~& C_{word}\oplus \aff \oplus \bb{x}_{shift}\oplus \sigma^{-1}(X).
+    \end{align*}
+    Note that:
+    \[
+    C_{word}^T= (\bb{m}_1 \bb{m}_2\ldots \bb{m}_{n/c_n})^T \bb{G}_{in}\oplus (\bb{0}^{k} \coset)^T \barG.
+    \]
+    Therefore it holds that:
+    \[
+    \begin{aligned}
+        &(C_{word}\oplus \aff \oplus \bb{x}_{shift})^T\\
+        =~& (\bb{m}_1\oplus x_{j(1)}, \bb{m}_2\oplus x_{j(2)}, \ldots \bb{m}_{n/c_n}\oplus x_{j(n/c_n)})^T\bb{G}_{in}\\
+        \coloneqq ~& C_{shift}^T.
+    \end{aligned}
+    \]
+    \item Bob computes 
+    \[
+    \widehat{C}_{word}\coloneqq \mathsf{Dec}(C_{shift}\oplus \sigma^{-1}(X)).
+    \]
+    We describe the procedure $\mathsf{Dec}$ in detail below. Suffice it to say, for now, that $
+    \widehat{C}_{word}$ is Bob's guess for $C_{word}$.
+    \item Finally, Bob computes,
+    \[
+    \widehat{C}_{out}\coloneqq \sigma(\widehat{C}_{word}\oplus C_{rand}).
+    \]
+    \item Bob runs the $\mathsf{Test}(\widehat{C}_{out}, W_1^{\sqrt{n}}, G_1^{\sqrt{n}})$ algorithm. If $Test=1$ then Bob raises the \textsf{Abort} flag and outputs $\bot$. Else Bob sets 
+    \[
+    Key_2\gets \ext\left(\widehat{C}_{out}, K_2\right)
+    \]
+and outputs $Key_2$.
+    \end{enumerate}
+
+    \pagebreak
+    \begin{algorithm}[h]
+    \caption{$\mathsf{Test}$}
+    \setstretch{1.17}
+\SetKwInOut{KwIn}{Input}
+\SetKwInOut{KwOut}{Output}
+\KwIn{$\widehat{C}_{out}, W_1^{\sqrt{n}}, G_1^{\sqrt{n}}$}
+\KwOut{$Test\in \brak{0,1}$}
+$i\gets 1, Test\gets 0$\;
+\While{$i\leq \sqrt{n}$}
+{
+\eIf{$G_i\neq\left\langle \widehat{C}_{out}, W_i\right\rangle_2$}
+{
+ $Test\gets 1$\;
+ break\;
+}
+{
+$i++$\;
+}
+}
+
+\KwRet{$Test$}
+\end{algorithm}
+
+\subsection*{Description of Bob's Decoder}
+Bob's decoder works as follows:
+\begin{enumerate}
+    \item Bob runs the maximum likelihood decoder for the inner code on every inner block of size $c_n$. This step outputs $[n/c_n]$ message vectors, each of length $c_k$. We denote these by
+    \[
+    \left(\bb{w}_1\bb{w}_2\ldots \bb{w}_{n/c_n}\right),
+    \]
+    where each $\bb{w}_i$ is a \emph{guess} for $\bb{m}_i\oplus x_{j(i)}$, for $i\in [n/c_n]$.
+    \item Bob shifts each $\bb{w}_i$ by $x_{j(i)}$ to produce the string $\widehat{\bb{m}}_1\widehat{\bb{m}}_2\ldots\widehat{\bb{m}}_{n/c_n}$ where:
+    \[
+    \widehat{\bb{m}}_i\coloneqq \bb{w}_i\oplus x_{j(i)}.
+    \]
+    \item Bob runs the decoder for the outer code on $\widehat{\bb{m}}_1\widehat{\bb{m}}_2\ldots\widehat{\bb{m}}_{n/c_n}$ to get $\widehat{C}_{in}\big\lvert_k$.
+    \item Bob then computes:
+    \[
+    \widehat{C}_{word}^T\coloneqq \left(\widehat{C}_{in}\big\lvert_k\right)^T\bb{G}\oplus \aff^T.
+    \]
+\end{enumerate}
+
+\begin{remark}
+    For the purposes of our analysis, we model Alice picking a random permutation on $[n]$ by saying that Alice has access to the maximally mixed state 
+    \[
+    \sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A},
+    \]
+    where the variable $t$ acts essentially as the address for the random permutation Alice picks.
+\end{remark}
+\begin{remark}
+    Note that during the protocol Alice sends Bob classical information in the form of the contents of the registers (or simply the random variables) $(S_A,\coset, W, G, C_{rand}, \bar{x})$. We always assume that these messages are sent via a classical authenticated public channel, and that Eve receives a copy of this entire transcript. To ease the burden on notation, we generally denote Eve's copy of the transcript by the same notation, i.e. $(S_A,\coset, W, G, C_{rand}, \bar{x})$. However, note that we assume that our Eve is memory bounded and that she has already performed her quantum operations to obtain the systems $E_{\mathit{clas}}E_q$ when she receives the classical transcript $(S_A,\coset, W, G, C_{rand}, \bar{x})$.
+\end{remark}
+
+\section{Security and Correctness}
+
+\subsubsection*{Correctness}
+\begin{lemma}
+    The protocol is $\eps$-correct for $\eps=2^{-\polylog(n)}$.
+\end{lemma}
+\begin{proof}
+    Recall that to show that the protocol is correct, we have to show that:
+    \[
+    \Pr\left[Key_1\neq Key_2\right]\leq \eps.
+    \]
+    Suppose that $\mathcal{E}$ is the event that the parties do not abort. Thus if $\mathcal{E}^c$ holds, both parties output $\bot$. Therefore, it suffices to argue that:
+    \[
+        \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}\right]\leq \eps.
+    \]
+    Also note that for our protocol, $\mathcal{E}$ consists only of those instances when the equality test does passes. Thus, note that:
+    \begin{align*}
+        \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}\right] &= \sum\limits_{c\in \brak{0,1}^n} \Pr\left[C_{out}=c\right]\cdot \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c\right].
+    \end{align*}
+    Recall that the output of the decoder is $\widehat{C}_{out}$. For some fixed $C_{out}=c$, it holds that:
+    \[
+    \begin{aligned}
+    &\Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c\right]\\
+    &\overset{(a)}{=} \Pr\left[Key_1\neq Key_2~|~C_{out}=c, \widehat{C}_{out}=c, \mathcal{E}\right]\\
+    &\overset{(b)}{=}0,
+    \end{aligned}
+    \]
+    where $(a)$ holds due to the fact that in the space conditioned on the event $\brak{C_{out}=c, \widehat{C}_{out}=c}$, the equality test passes with probability $1$. To see that $(b)$ holds, note that if the equality test passes, Alice and Bob  use the \emph{same seed} ($K_2$) to compute the output of the extractor. Thus, if $C_{out}=\widehat{C}_{out}$ and the equality test passes, $\brak{Key_1=Key_2}$ happens with probability $1$. Given this discussion, we can write, for any fixed $c\in \brak{0,1}^n$:
+    \begin{align*}
+       & \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c\right]\\ &= \sum\limits_{c'\neq c} \Pr\left[\widehat{C}_{out}=c'~|~C_{out}=c\right]\cdot \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c'\right]
+    \end{align*}
+    Now, note that for any $c'\neq c$, it holds that:
+    \begin{align*}
+        &\Pr\left[Key_1\neq Key_2\wedge \mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c'\right] \\
+        &\leq \Pr\left[\mathcal{E}~|~C_{out}=c, \widehat{C}_{out}=c'\right] \\
+        &= \Pr\left[Test=0~|~C_{out}=c, \widehat{C}_{out}=c'\right] \\
+        &\overset{(c)}{\leq} 2^{-\sqrt{n}},
+    \end{align*}
+    where $(c)$ holds since, conditioned on $\brak{C_{out}=c, \widehat{C}_{out}=c'}$ where $c\neq c'$, the equality test passes with probability at most $2^{-\sqrt{n}}$. This is because for any fixed pair of distinct strings $(c, c')$, the testing strings $W_1, \ldots W_{\sqrt{n}} $ were sampled independently, and it is well known that in this case, all  the tests of whether $G_i= \widehat{G}_i$, for $i\in [\sqrt{n}]$, pass simultaneously with probability at most $2^{-\sqrt{n}}$. Collating all of these arguments, we see that:
+    \[
+    \Pr\left[Key_1\neq Key_2\wedge \mathcal{E}\right]\leq \eps.
+    \]
+    This concludes the proof.
+\end{proof}
+
+ubsubsection*{Security}
+We will need the following claims:
+\begin{claim}\label{claim:hminone}
+    Given the protocol and $\eps=2^{-\polylog(n)}$, it holds that:
+    \[
+    \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_q)\geq \left(\frac{1}{2}-\delta_{gap}\right)\frac{n}{2}-\log\abs{E_q}-O(1).
+    \]
+\end{claim}
+\begin{proof}
+    First note that we have the chain rule:
+    \[
+    \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_q)\geq \hmin^{\eps}(C_{out}|E_{\mathit{clas}})-\log\abs{E_q}.
+    \]
+    Thus, it suffices to show that:
+    \[
+    \hmin^{\eps}(C_{out}|E_{\mathit{clas}})\geq \left(\frac{1}{2}-\delta_{gap}\right)\frac{n}{2}-O(1).
+    \]
+    Next, suppose that Alice was sending some state $\rho^B$ to Bob, which was intercepted by Eve. As argued before, since Eve must operate with bounded quantum memory, her share of the state on the $E_{\mathit{clas}}$ register has the following form:
+    \[
+    \begin{aligned}
+        &\Tr_{BE_q}\left[\I^{BE_q}\otimes \mathcal{M}^{E_{\mathit{clas}}}\left(\mathcal{U}\left(\rho^B\otimes \ketbra{0}^{EcE_q}\right){\mathcal{U}^{BE_{\mathit{clas}}E_q}}^{\dagger}\right)\right]\\
+        =& \sum\limits_{e_{\mathit{clas}}}\ketbra{e_{\mathit{clas}}}^{E_{\mathit{clas}}}\times \Tr\left[\I^{BE_q}\otimes \ketbra{e_{\mathit{clas}}}^{E_{\mathit{clas}}}\left(\mathcal{U}\left(\rho^B\otimes \ketbra{0}^{EcE_q}\right){\mathcal{U}^{BE_{\mathit{clas}}E_q}}^{\dagger}\right)\right],
+    \end{aligned}
+    \]
+    where $\mathcal{M}^{E_{\mathit{clas}}}$ is the  measurement along the computational basis $\brak{\ket{e_{\mathit{clas}}}^{E_{\mathit{clas}}}}$ on the $E_{\mathit{clas}}$ system. Using the cyclicity of trace we can rewrite:
+    \begin{align*}
+        &\Tr\left[\I^{BE_q}\otimes \ketbra{e_{\mathit{clas}}}^{E_{\mathit{clas}}}\left(\mathcal{U}\left(\rho^B\otimes \ketbra{0}^{EcE_q}\right){\mathcal{U}^{BE_{\mathit{clas}}E_q}}^{\dagger}\right)\right] \\
+        =& \Tr\left[\brak{\left(\I^{B}\otimes \bra{0}^{E_{\mathit{clas}}E_q}\right)\cdot \left(\mathcal{U}\left(\I^{BE_q}\otimes \ketbra{e_{\mathit{clas}}}^{E_{\mathit{clas}}}\right){\mathcal{U}^{BE_{\mathit{clas}}E_q}}^{\dagger}\right)}\rho^B\right] \\
+        \coloneqq & \Tr\left[\Lambda_{e_{\mathit{clas}}}^B\rho^B\right],
+    \end{align*}
+    where it is not hard to see that $\brak{\Lambda_{e_{\mathit{clas}}}^{B}}_{e_{\mathit{clas}}}$ forms a POVM on $B$. This implies that for any cq state $\rho^{C_{out}B}$ where the $B$ system is transmitted by Alice and subsequently intercepted by Eve, to compute $\hmin^{\eps}(C_{out}|E_{\mathit{clas}})$, we can pretend that Eve measured the $B$ system using the POVM $\brak{\Lambda_{e_{\mathit{clas}}}^{B}}_{e_{\mathit{clas}}}$ to create a classical probability distribution $\rho^{C_{out}E_{\mathit{clas}}}$. Further note that for each $e_{\mathit{clas}}$, we can write:
+    \[
+    \Lambda_{e_{\mathit{clas}}}^B= \sum\limits_{\ell}a_{e_{\mathit{clas}},\ell}\ketbra{\varphi_{e_{\mathit{clas}},\ell}}^{B},
+    \]
+    where $\ket{\varphi_{e_{\mathit{clas}},\ell}}^{B}$ has length $1$. Note that, had Eve measured the $B$ system with the finer POVM $\brak{a_{e_{\mathit{clas}},\ell}\ketbra{\varphi_{e_{\mathit{clas}},\ell}}^B}_{e_{\mathit{clas}},\ell}$ to get the dsotribution $\rho^{C_{out}E_{\mathit{clas}}L}$, she would be minimising her uncertainty regarding the system $C_{out}$, i.e.
+    \[
+    \hmin^{\eps}(C_{out}|E_{\mathit{clas}}L)\leq \hmin^{\eps}(C_{out}|E_{\mathit{clas}}).
+    \]
+     The above inequality holds due to the data processing inequality and the fact that one can recover the distribution $\rho^{C_{out}E_{\mathit{clas}}}$ by tracing out the $L$ register from $\rho^{C_{out}E_{\mathit{clas}}L}$. This implies that we can assume for a worst case analysis, without loss of generality, that the POVM $\brak{\Lambda_{e_{\mathit{clas}}}^B}_{e_{\mathit{clas}}}$ is constituted by rank $1$ elements, i.e. it is of the form $\brak{a_{e_{\mathit{clas}}}\ketbra{\varphi_{e_{\mathit{clas}}}}^B}_{e_{\mathit{clas}}}$. Next recall that Alice's actual state is of the form :
+     \[
+     \sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}\otimes \left(V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\right)^{B}.
+     \]
+     Then, post the measurement using the POVM $\brak{a_{e_{\mathit{clas}}}\ketbra{\varphi_{e_{\mathit{clas}}}}^B}_{e_{\mathit{clas}}}$, the distribution has the form:
+     \[
+         \rho^{C_{out}E_{\mathit{clas}}}= \sum\limits_{e_{\mathit{clas}}}\frac{a_{e_{\mathit{clas}}}}{2^n}\ketbra{e_{\mathit{clas}}}^{E_{\mathit{clas}}}\otimes \sum\limits_{c\in \brak{0,1}^n}\ketbra{c}^{C_{out}} \times \Tr\left[\sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\bra{\varphi_{e_{\mathit{clas}}}}V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\ket{\varphi_{e_{\mathit{clas}}}}\right]
+     \]
+     We will now use the following claim, whose proof can be found in the appendix:
+     \begin{claim}\label{claim:smoothrho}
+    There exists a sub-distribution $\widetilde{\rho}^{C_{out}E_{\mathit{clas}}}\overset{\eps}{\approx} \rho^{C_{out}E_{\mathit{clas}}}$, such that, for all $e_{\mathit{clas}}$,
+\[
+\max\limits_{c}\widetilde{\rho}^{C_{out}}_{e_{\mathit{clas}}}(c|e_{\mathit{clas}})\leq O(2^{-(1/2-\delta_{gap})n/2}).
+\]
+\end{claim}
+Let $\widetilde{\rho}_{*}^{C_{out}E_{\mathit{clas}}}$ be the sub-distribution obtained from Claim \ref{claim:smoothrho}. This then implies that:
+\begin{align*}
+    \hmin^{\eps}(C_{out}|E_{\mathit{clas}})_{\rho} &= \max\limits_{\widetilde{\rho}^{C_{out}E_{\mathit{clas}}}\overset{\eps}{\approx}\rho^{C_{out}E_{\mathit{clas}}}} \hmin(C_{out}|E_{\mathit{clas}})_{\widetilde{\rho}} \\
+    &\geq \hmin(C_{out}|E_{\mathit{clas}})_{\widetilde{\rho}_{*}} \\
+    &\overset{(a)}{\geq} (1/2-\delta_{gap})n/2.
+\end{align*}
+$(a)$ holds due to the fact that for any distribution $P_{XY}$, it holds that
+\[
+\hmin(X|Y)= -\log \sum\limits_{y}P_Y(y) \max\limits_{x} P_{X|y}(x),
+\]
+and that for the distribution $\widetilde{\rho}_{*}$, it holds that:
+\[
+\begin{aligned}
+    \hmin(C_{out}|E_{\mathit{clas}})_{\widetilde{\rho}_{*}}&= -\log \sum\limits_{e_{\mathit{clas}}}P_{E_{\mathit{clas}}}(e_{\mathit{clas}})\max\limits_{c} \widetilde{\rho}^{C_{out}}_{*e_{\mathit{clas}}}(c|e_{\mathit{clas}}) \\
+    &\geq (1/2-\delta_{gap})n/2-O(1).
+\end{aligned}
+\]
+\end{proof}
+\red{There may be a fudge of $\eps$ to $\sqrt{\eps}$ here since I've used the $1$-norm for smoothing and not the purified distance. I'm not writing this explicitly because we only deal with negligible $\eps$'s.}
+
+For the purposes of the security proof we will refer to the shifts $x_{j(1)}x_{j(2)}\ldots x_{j(n/c_n)}$ as $\bar{x}$. We will require the following claim:
+\begin{claim}\label{claim:shiftlength}
+    The number of bits Alice needs to send Bob to communicate the setting of the shift $\bar{x}$ is at most
+    \[
+    \left(\log 4c_k\right)\cdot n/c_n < \left(\log 4c_n\right)\cdot n/c_n. 
+    \]
+\end{claim}
+\begin{proof}
+    We set the value of $\ell$ in Lemma \ref{lem:shiftlabel} to be $4c_{k}-1$. This means that the set of shifts has $\ell+1= 4c_k$ elements, which satisfies the requirements of Lemma \ref{lem:shiftlabel}. Furthermore, this implies that Alice only needs $\log 4c_k$ bits to address the elements of this set. Now, when Alice sends some encoding of $\bar{x}$ to Bob, she sends a total of $n/c_n\cdot \log 4c_k$ bits, since there are $n/c_n$ different shifts. This concludes the proof.
+\end{proof}
+\begin{claim}\label{claim:hminsecrand}
+    It holds that
+    \[
+   \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_qS_AW~C_{rand}) = \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_q).
+   \]
+\end{claim}
+\begin{proof}
+   Recall that the joint state between Alice and Eve is as follows:
+   \[
+   \rho^{C_{out}E_qE_{\mathit{clas}}}\coloneqq   \sum\limits_{k_1\in [K_1]}\frac{1}{K_1}\sum\limits_{c\in \brak{0,1}^n}\frac{1}{2^n}\ketbra{c}^{C_{out}}\otimes \mathcal{N}^{B\to E_qE_{\mathit{clas}}}\left(V_{k_1}\ketbra{c}V_{k_1}^{\dagger}\right)^{B},
+   \]
+   where the map $\mathcal{N}^{B\to E_qE_{\mathit{clas}}}(\cdot)$ is an arbitrary map applied by Eve. Now note that, since the choice of permutation (denoted by the contents of the register $S_A$), the string $C_{rand}$ and the strings for the equality test $W$ are chosen independently of $C_{out}$,  this implies that the joint state on $C_{rand}WS_AC_{out}E_qE_{\mathit{clas}}$ is:
+   \[
+   \rho^{C_{rand}WS_AC_{out}E_qE_{\mathit{clas}}}= \left(\pi^{C_{rand}W}\otimes \sum\limits_{t\in [n!]}\frac{1}{n!}\ketbra{t}^{S_A}\right)\otimes \rho^{C_{out}E_qE_{\mathit{clas}}}.
+   \]
+   This implies that:
+   \[
+   \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_qS_AW~C_{rand}) = \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_q)
+   \]
+   and concludes the proof.
+\end{proof}
+ \begin{claim}\label{claim:hminthree}
+     Given the setup of Claims \ref{claim:hminone}, it holds that:
+     \[
+     \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_qS_AWG~Test~\coset ~C_{rand}~\bar{x})\geq \Omega(n).
+     \]
+ \end{claim}
+ \begin{proof}
+     First, note that:
+     \begin{align*}
+         &\hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_qS_AWG~Test~\coset ~C_{rand}~\bar{x}) \\ \geq~ & \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_qS_AW~C_{rand})-\log\abs{\coset}-\log\abs{G}-\log\abs{Test}-\log \abs{\bar{x}} \\
+         \overset{(a)}{\geq}~ & \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_qS_AW~C_{rand})-\log\abs{\coset}-1-\sqrt{n}-\log (4c_n)/c_n \cdot n \\
+         \overset{(b)}{=}~ & \hmin^{\eps}(C_{out}|E_{\mathit{clas}}E_q)-\log\abs{\coset}-1-\sqrt{n}-\log (4c_n)/c_n \cdot n \\
+         \overset{(c)}{\geq}~ & \left(\frac{1}{2}-\delta_{gap}\right)\frac{n}{2}-\log\abs{E_q}-\log\abs{\coset}-\sqrt{n}-\log (4c_n)/c_n \cdot n -O(1).
+     \end{align*}
+     $(a)$ holds because $Test$ is a binary random variable, $G$ consists of $\sqrt{n}$ sized binary strings and Claim \ref{claim:shiftlength}. $(b)$ follows from Claim \ref{claim:hminsecrand}. $(c)$ follows from Claim \ref{claim:hminone}. Now note that we can take $\log(4c_n)/c_n$ to be an arbitrarily small constant by taking $c_n$ to be an appropriately large constant. Therefore, by appropriately choosing $\log \abs{\coset}$ we can always make sure that the RHS is $\Omega(n)$. This concludes the proof.
+ \end{proof}
+
+ \begin{definition}
+     We define the register $\mathrm{Eve}\equiv E_{\mathit{clas}}E_qS_AWG~\coset ~C_{rand}~\bar{x}$.
+ \end{definition}
+ \begin{lemma}
+     The protocol is $\eps$-secure, where $\eps=2^{-\polylog(n)}$.
+ \end{lemma}
+ \begin{proof}
+Recall from Fact \ref{fact:extractor} that there exists a quantum proof strong extractor $\ext$ which requires $\polylog(n)$ seed and has error $O(\eps)$ as long as the length of the output string, which we call $\abs{Key_1}$, satisfies:
+\[
+\abs{Key_1}\leq \hmin^{\eps}(C_{in}|\eve~Test)-\polylog(n).
+\]
+From Claim \ref{claim:hminthree} we know that 
+\[
+\hmin^{\eps}(C_{in}|\eve~Test)\geq \Omega(n).
+\]
+Therefore, we can set $\abs{Key_1}$ appropriately such that the following holds:
+\[
+\norm{\rho^{Key_1\eve~Test}-\pi^{Key_1}\otimes \rho^{\eve~Test}}_1\leq O(\eps).
+\]
+Finally, note that $Test$ is a classical random variable and that the protocol aborts if and only if $Test=1$, i.e.
+\[
+\Pr\left[\mathcal{E}\right]=\Pr\left[Test=0\right].
+\]
+Then, by using the fact that the states inside the $1$-norm are cq, specifically classical on the $Test$ register, we can write via block diagonality that:
+\[
+\Pr\left[\mathcal{E}\right]\norm{\rho^{Key_1\eve}_{\mathcal{E}}-\pi^{Key_1}\otimes \rho^{\eve}_{\mathcal{E}}}_1\leq O(\eps).
+\]
+Note also that since the extractor only requires $\polylog(n)$ keys, $K_2$ need only be $\polylog(n)$. This concludes the proof.
+ \end{proof}
+
+
+
+\end{document}

@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\epsbin}{\eps_{\textup{bin}}}
+\newcommand{\negl}{\mathsf{negl}}
+
+\begin{document}
+
+\section{Doob Martingale}
+
+\begin{definition}
+    Given any random variables $A, Z_1, Z_2, \ldots, Z_n$, the following is a martingale with respect to $Z_1, Z_2, \ldots Z_n$:
+    \[
+    X_t\coloneqq \E\left[A~|~Z_1 Z_2\ldots Z_t\right].
+    \]
+\end{definition}
+
+\begin{fact}[{\bf Azuma-Hoeffding}]
+    Let $(X_t)$ be a martingale with respect to some filtration. Then, if for all $t\in [n]$ it holds that $\abs{X_t-X_{t+1}}\leq c_t$:
+    \[
+    \Pr\left[\abs{X_n-X_0}\geq \lambda\right] \leq \exp\left(-\frac{\lambda^2}{2\sum\limits_{t=1}^n c_t^2}\right).
+    \]
+\end{fact}
+
+Consider the following experiment:
+\begin{enumerate}
+    \item Fix a binary string from $\mathsf{string}\in\brak{0,1}^n$. Let $\mathsf{string}$ have $\delta n$ $1$'s.
+    \item Sample $\sigma\xleftarrow{R} S_n$, where $S_n$ is the set of all permutations on $[n]$.
+    \item Compute $W\coloneqq \sigma(\mathsf{string})$.
+\end{enumerate}
+For our pursposes it will be beneficial to define:
+\[
+n= n_1\cdot \left(c_1 \log c_2 n_1\right).
+\]
+We divide $W$ into blocks of length $c_1 \log c_2 n_1$. Define $W(i,j)$ to be the $j$-th entry in the $i$-th block. Let $I_i\coloneqq \one\brak{\sum\limits_{j}W(i,j)\geq (1+\epsbin)\delta c_1 \log c_2 n_1}$. We define the Doob martingale, for $t\in [n]$ :
+\[
+X_t \coloneqq \E\left[\sum\limits_{i\in \left[n_1\right]} I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t)\right].
+\]
+ Note that for any fixed $i$ the random variable $\sum\limits_{j}W(i,j)$ follows the hypergeometric distribution. It is not hard to see that $\E\left[\sum\limits_{j}W(i,j)\right]=\delta c_1 \log c_2 n_1$. Then, the following claim follows by the fact that the Chernoff bound holds for hypergeometric random variables (\red{see Dubhashi}):
+\begin{claim}\label{claim:hpergeometric}
+    It holds that
+    \[
+    \Pr\left[\sum\limits_{j}W(i,j)\geq (1+\epsbin)\delta c_1 \log c_2 n_1\right] \leq \exp(-\frac{\epsbin^2}{3}\delta c_1 \log c_2 n_1) \leq\frac{1}{n^{\gamma}_1},
+    \]
+    for some $\gamma<1$, for small enough $\epsbin$. This also implies that:
+    \[
+    \Pr\left[I_i=1\right]\leq \frac{1}{n^{\gamma}_1}.
+    \]
+\end{claim}
+\begin{remark}
+    Due to reasons that will become clear, we will choose $\epsbin$ small enough such that $\gamma < \frac{1}{2}$.
+\end{remark}
+\begin{claim}\label{claim:boundeddifference}
+    It holds that
+    \[
+    \abs{X_t-X_{t+1}}\leq 2.
+    \]
+\end{claim}
+\begin{proof}
+    Let us fix $\sigma(1) \sigma(2) \ldots \sigma(t)$. Then by definition:
+    \begin{align*}
+        X_{t} (\sigma(1), \sigma(2), \ldots \sigma(t)) &= \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t)\right] \\
+        &= \sum\limits_{\sigma(t+1)\ldots \sigma(n)} \Pr\left[\sigma(t+1)\ldots \sigma(n)~|~\sigma(1)\ldots \sigma(t)\right]\cdot \sum\limits_{i} I_i (\sigma, \mathsf{string}) \\
+        &= \sum\limits_{\sigma(t+1)} \Pr\left[\sigma(t+1)~|~\sigma(1)\ldots \sigma(t)\right] \\ &~\left(\sum\limits_{\sigma(t+2)\ldots \sigma(n)} \Pr\left[\sigma(t+2)\ldots \sigma(n)~|~\sigma(1)\ldots \sigma(t)\sigma(t+1)\right]\cdot \sum\limits_{i} I_i (\sigma, \mathsf{string})\right)\\
+        &= \sum\limits_{\sigma(t+1)} \Pr\left[\sigma(t+1)~|~\sigma(1)\ldots \sigma(t)\right] \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t),\sigma(t+1)\right] \\
+        &= \sum\limits_{\sigma(t+1)}\frac{1}{n-t} \E\left[\sum\limits_i I_i~|~\sigma(1), \sigma(2), \ldots \sigma(t),\sigma(t+1)\right] \\
+        &= \sum\limits_{\sigma(t+1)}\frac{1}{n-t}X_{t+1}(\sigma(1)\ldots \sigma(t+1)).
+    \end{align*}
+    Suppose after fixing $\sigma(1)\ldots \sigma(t)$, the set of indices which haven't been occupied yet are $S\subseteq [n]$. Suppose $\sigma(t+1)=s$. Then it holds that:
+    \begin{align*}
+        X_t-X_{t+1} &= \sum\limits_{s'\in S}\frac{1}{n-t}\left(X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')-X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s)\right).
+    \end{align*}
+    Define two permutations $\tau$ and $\tau'$ to be brothers if:
+    \begin{enumerate}
+        \item Both $\tau$ and $\tau'$ agree with $\sigma(1)\ldots \sigma(t)$.
+        \item Let $\tau(t+1)=s$ and $\tau(t')=s'$. Then $\tau'(t+1)=s'$ and $\tau'(t')=s$.
+        \item $\tau$ and $\tau'$ agree on $S\setminus \brak{t, t'}$.
+    \end{enumerate}
+    Recall that by definition:
+    \[
+    X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s)= \sum\limits_{\tau} \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)=s\right]\cdot \sum\limits_{i}I_i(\tau, \mathsf{string}).
+    \]
+    For every $\tau$ in the above expression, there exists a \emph{unique} corresponding brother $\tau'$ in the analogous expansion of $X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')$ for a fixed $s'$. It is also not hard to see that (since the permutations are sampled from the uniform distribution on $S_n$):
+    \[
+    \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)\right]=\Pr\left[\tau'~|~\sigma(1)\ldots \sigma(t+1)\right].
+    \]
+    Therefore, for fixed $s$ and $s'$,
+    \[\begin{aligned}
+    &X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s')-X_{t+1}(\sigma(1)\ldots \sigma(t+1)=s) \\
+    =~& \sum\limits_{\tau} \Pr\left[\tau~|~\sigma(1)\ldots \sigma(t+1)=s\right]\cdot \left(\sum\limits_{i}I_i(\tau, \mathsf{string})-\sum\limits_{i}I_i(\tau', \mathsf{string})\right).
+    \end{aligned}
+    \]
+Now, since $\tau$ and $\tau'$ are brothers, the count $\sum\limits_{i}I_i(\tau, \mathsf{string})$ can differ from the corresponding count with $tau'$ by at most $2$. Therefore, this implies that:
+\begin{align*}
+    \abs{X_t-X_{t+1}} &\leq \sum\limits_{s'\in S}\frac{2}{n-t}\\
+    &=2,
+\end{align*}
+where the last equality is due to the fact that $\abs{S}=n-t$. Note that this result is true for any arbitrary fixing $\sigma(1), \sigma(2)\ldots \sigma(t)$. Therefore it holds that \[
+\abs{X_t-X_{t+1}}\leq 2
+\]
+is true always. This concludes the proof.
+\end{proof}
+
+\begin{lemma}
+    For a fixed $\mathsf{string}\in \brak{0,1}^n$, it holds that
+    \[
+    \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq 2 n^{1-\gamma}_1\right]\leq \exp\left(-\frac{n^{1-2\gamma}_1}{8 c_1 \log c_2 n_1}\right).
+    \]
+\end{lemma}
+
+\begin{proof}
+    First note from Claim \ref{claim:hpergeometric} it holds that:
+    \[
+    \E\left[\sum\limits_{i}I_i\right]\leq n_1^{1-\gamma}.
+    \]
+    Also note that, given the Doob martingale $X_t= \E\left[\sum\limits_{i}I_i~|~\sigma(1)\ldots \sigma(t)\right]$:
+    \[
+    \begin{aligned}
+    X_n &= \E\left[\sum\limits_{i}I_i~|~\sigma(1)\ldots \sigma(n)\right] \\
+    &= \sum\limits_{i}I_i.
+    \end{aligned}
+    \]
+    This is due to the fact that $\sum\limits_{i}I_i$ is determined once $\sigma$ is fixed (and $\mathsf{string}$ is given), Then, by the Azuma-Hoeffding inequality we get:
+    \begin{align*}
+        \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq 2 n^{1-\gamma}_1\right] &\leq \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq  n^{1-\gamma}_1+\E\left[\sum\limits_{i}I_i\right]\right] \\
+        &= \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq  n^{1-\gamma}_1+X_0\right] \\
+        &\leq \exp\left(-\frac{n^{2-2\gamma}_1}{8 n}\right),
+    \end{align*}
+    where we set $\lambda= n^{1-\gamma}_1$ and we have used Claim \ref{claim:boundeddifference} to bound the sum of differences:
+    \begin{align*}
+        \sum\limits_{t\in [n]}c_t^2 &= \sum\limits_{t\in [n]} \abs{X_t-X_{t+1}}^2 \\
+        &\leq 4n.
+    \end{align*}
+    Plugging in the relation that $n=n_1\cdot \left( c_1\log c_2 n_1\right)$, we see that:
+    \[
+    \Pr\left[\sum\limits_{i\in \left[n_1\right]}I_i\geq 2 n^{1-\gamma}_1\right] \leq \exp\left(-\frac{n^{1-2\gamma}_1}{8 c_1 \log c_2 n_1}\right).
+    \]
+    This concludes the proof.
+\end{proof}
+It is not hard to see that for large enough $n$, $n_1> \sqrt{n}$. The, since $\gamma< \frac{1}{2}$, the above statement implies that the probability that the fraction of blocks where $I_i=1$ exceeds $\frac{2}{n_1^{\gamma}}=o(1)$  is $\negl(n)$.
+\end{document}

@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\usepackage{arydshln}
+\newcommand{\epsx}{\eps_{\times}}
+\newcommand{\epsr}{\eps_{r}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\sx}{{\bf s}_{\times}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\rank}{\textup{rank}}
+\newcommand{\poly}{\mathsf{poly}}
+\newcommand{\polylog}{\mathsf{polylog}}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\wdd}[1]{\widehat{#1}}
+\newcommand{\negl}{\textup{negl}}
+\newcommand{\blue}{\textcolor{blue}}
+
+\begin{document}
+\section{Codes}
+As usual we will use the notation $r=\frac{k}{n}$ and $\delta=\frac{d}{n}$.
+\begin{lemma}\label{lem:existenceinnercode}
+There exists a linear error correcting code with rate $r$ which can simultaneously correct stochastic erasure errors at the rate $s+\epsx$ and adversarial errors at the rate $\frac{\delta}{2}$, such that:
+\[
+s+H(\delta)\leq 1-r-\epsr-\epsx.
+\]
+ \end{lemma}
+ \begin{proof}
+     First, note that by Chernoff bound, the probability that any string of length $n$ has more than $(s+\epsx)\cdot n$ erasure errors is at most $2^{-\epsx^2sn}$. We will refer to an erasure pattern as the binary vector $\sx$, where the positions in $\sx$ corresponding to $1$ are understood to have been erased. For a $k\times n$ matrix $A$, we use the notation $A \big|_{\overline{\sx}}$ to denote the submatrix of $A$ with the columns corresponding to the $1$'s of $\sx$ deleted. Then consider the following:
+     \begin{align*}
+         &\Pr\limits_{\substack{A\xleftarrow{R}\brak{0,1}^{k\times n}\\ \sx\xleftarrow{s} \brak{0,1}^n}}\left[\exists \bm\in \brak{0,1}^k\textup{ s.t. }\wt\left(\bm A \big|_{\overline{\sx}}\right)\leq \delta n\right] \\
+         \leq ~&\sum\limits_{\sx:\wt(\sx)\leq (s+\epsx)n}\Pr\left[\sx\right]\cdot\Pr \left[\exists \bm\in \brak{0,1}^k\textup{ s.t. }\wt\left(\bm A \big|_{\overline{\sx}}\right)\leq \delta n~|~\sx\right]+2^{-\epsx^2sn}\\
+         \leq ~&\sum\limits_{\sx:\wt(\sx)\leq (s+\epsx)n}\Pr\left[\sx\right]\cdot 2^k\frac{2^{(1-\frac{\wt(\sx)}{n})nH(\delta)}}{2^{(1-\frac{\wt(\sx)}{n})n}}+2^{-\epsx^2sn} \\
+         \leq ~&\sum\limits_{\sx:\wt(\sx)\leq (s+\epsx)n}\Pr\left[\sx\right]\cdot 2^k\frac{2^{nH(\delta)}}{2^{(1-s-\epsx)n}}+2^{-\epsx^2sn} \\
+         \intertext{Setting $k=(1-s-H(\delta)-\epsx-\eps_r)\cdot n$, we can bound the RHS as}
+         \leq ~& 2^{-\epsr n}+2^{-\epsx^2sn}.
+     \end{align*}
+     We can now rewrite the LHS as follows:
+     \begin{align*}
+         &\Pr\limits_{\substack{A\xleftarrow{R}\brak{0,1}^{k\times n}\\ \sx\xleftarrow{s} \brak{0,1}^n}}\left[\exists \bm\in \brak{0,1}^k\textup{ s.t. }\wt\left(\bm A \big|_{\overline{\sx}}\right)\leq \delta n\right] \\
+         =~& \sum\limits_{A\in \brak{0,1}^{k\times n}}\Pr\left[A\right]\cdot \Pr\limits_{\sx\xleftarrow{s} \brak{0,1}^n}\left[\exists \bm\in \brak{0,1}^k\textup{ s.t. }\wt\left(\bm A \big|_{\overline{\sx}}\right)\leq \delta n~|~ A\right]\\
+         \leq ~& 2^{-\epsr n}+2^{-\epsx^2sn}.
+     \end{align*}
+     This implies that there exists a matrix $A_{\good}$ such that, for an $s$-biased choice of $\sx$, $A \big|_{\overline{\sx}}$ is the generator matrix of a linear code with rate $1-s-H(\delta)-\epsx-\epsr$ with high probability. The distance of this code is actually somewhat larger than $\delta$, and can computed by plugging the rate into the Gilbert-Varshamov bound. This computation roughly gives a value $H^{-1}(s+H(\delta))$. 
+     
+     The intuitive reason for this is that we obtained the code corresponding to the generator $A_{\good} \big|_{\overline{\sx}}$ by deleting some (roughly $sn$) columns of $A_{\good}$. Therefore, we expect the distance of the code corresponding to $A_{\good}$ to be larger. A simple union bound can ensure that $A_{\good}$ also satisfies the Gilbert-Varshamov bound, and thus the claim follows.
+     
+     Setting $\frac{k}{n}=r$, this gives us:
+     \[
+     s+H(\delta)\leq 1-r-\epsr-\epsx.
+     \]
+     We claim that $A_{\good}$ is the generator matrix of a linear code which can correct , averaged over an $s$-biased choice of $\sx$:
+     \begin{enumerate}
+         \item $s+\epsx$ fraction erasures.
+         \item $\frac{\delta}{2}$ fraction adversarial errors (bit flips) in the unerased bits.
+     \end{enumerate}
+     To see this, suppose that for some $\sx$, $A_{\good} \big|_{\overline{\sx}}$ corresponds to a code with distance at least $\delta$ and let $\by$ be the received word. This implies that this code can correct $\delta/2$ fraction errors in the unerased  bits of the received word. Denote the word after correcting the unerased bits by $\by'$. Now, note that our assumption on $A_{\good} \big|_{\overline{\sx}}$ implies that this matrix is full rank. Further, filling in the deleted columns of $A_{\good} \big|_{\overline{\sx}}$ to get $A_{\good}$ does not change the rank of the matrix. Therefore, $\by'$ corresponds to a unique codeword for the code generated by $A_{\good}$.
+
+     Next, recall that we chose $A_{\good}$ such that $\Pr\limits_{\sx\xleftarrow{s} \brak{0,1}^n}\left[\exists \bm\in \brak{0,1}^k\textup{ s.t. }\wt\left(\bm A \big|_{\overline{\sx}}\right)\leq \delta n~|~ A\right]$ is small. This term is also the average over choices of $\sx$ of the indicators that the rank of $A \big|_{\overline{\sx}}$ is less than $k$. Therefore, the claim holds. This concludes the proof.
+ \end{proof}
+ For the remainder of this section we will consider codes with dimension (k) to be $\log(n)$ and block length $c\log (n)$ for some constant $c$. For codes like these, we can apply Lemma \ref{lem:existenceinnercode} to see that there exists a code of the type described in the statement of the lemma with probability
+ \begin{align*}
+     &2^{-\epsr c\log n}+2^{-\epsx^2s c\log n}\\
+     \leq ~& 2^{-\gamma \log n} ~~~~\textup{ for some small enough $\gamma<1$}\\
+     =~&\frac{1}{n^{\gamma}}.
+ \end{align*}
+ Suppose there are $\frac{n}{c\log n}$ blocks, each of size $c\log n$. We wish to investigate the performance of the code $A_{\good}$ given by Lemma \ref{lem:existenceinnercode} in each block, for an $s$-biased choice of the erasure vector $\mathbf{s}_{\times}$.
+ \begin{lemma}
+     Given a $[c\log n, \log n]_2$ code with generator matrix $A_{\good}$ which satisfies the requirements of Lemma \ref{lem:existenceinnercode}, consider the $\left[n, \frac{n}{c}\right]$ code:
+     \[
+     G\coloneqq \begin{bmatrix}
+A_1 & 0 & 0 & \ldots & 0 \\
+0 & A_2 & 0 & \ldots & 0 \\
+\vdots & & \ddots &  \\
+0 & 0 & \ldots & & A_{\frac{n}{c\log n}}
+     \end{bmatrix}
+     \]
+where for all $i\in \left[\frac{n}{c\log n}\right]$, $A_i\coloneqq A_{\good}$. Now given an $s$-biased erasure pattern $\sx$, we denote the $i$-th block of $\sx$ by $\sx(i)$, where each block is of size $c\log n$. Define:
+\[
+     G\big\vert_{\overline{\sx}}\coloneqq \begin{bmatrix}
+A_1\big\vert_{\overline{\sx}(1)} & 0 & 0 & \ldots & 0 \\
+0 & A_2\big\vert_{\overline{\sx}(2)} & 0 & \ldots & 0 \\
+\vdots & & \ddots &  \\
+0 & 0 & \ldots & & A_{\frac{n}{c\log n}\big\vert_{\overline{\sx}(\frac{n}{c\log n}})}
+     \end{bmatrix}
+     \]
+     We say that $G\big\vert_{\overline{\sx}}$ has a bad block at $i$ if the distance of the code with generator $A_i\big\vert_{\overline{\sx}(i)}$ is less than $\delta$. Then it holds that:
+     \begin{align*}
+         \Pr\limits_{\sx\xleftarrow{s}\brak{0,1}^n}\left[\#~\textup{ bad blocks in }G\big\vert_{\overline{\sx}}\geq \frac{2n^{1-\gamma}}{c\log n}\right] \leq \exp\left(-O\left(\frac{2n^{1-\gamma}}{c\log n}\right)\right)
+     \end{align*}
+ \end{lemma}
+ \begin{proof}
+     Note that the erasure pattern $\sx$ can be thought of as divided into blocks of size $\frac{n}{c\log n}$, where the erasure pattern corresponding to each block is sampled independently of the other blocks. We know from the previous discussion that the probability that for a certain block $i$, that $A_i\big\vert_{\overline{\sx}(i)}$ is bad is at most $\frac{1}{n^{\gamma}}$, for some $\gamma<1$. Then a direct application of the Chernoff bound gives us the desired result. This concludes the proof. 
+ \end{proof}
+ \section{The Protocol}
+    We will use the following notation:
+\begin{enumerate}
+    \item $C$ for an $[n,k,d]_2$ error correcting code. Specifically, we will always use $C$ to denote an $n\times n$ invertible matrix which is obtained by filling in the $n-k$ rows of the generator matrix of the code in such a way that the full matrix remains invertible. $U_C$ will again denote the corresponding unitary on $n$ qubits.
+    \item \blue{$\gamma$- MUB is undefined.} $V_k$ for a member of the family $\brak{V_0, \ldots, V_{r-1}}$ (for $r=2^{\polylog (n)}$) which is a $\gamma$-MUB. $k$ is a $\polylog(n)$ bit string and $V_k$ is designed by the procedure given in \red{cite Sen}. Typically we will set $\gamma\gets \left(\frac{1}{2}-\delta\right)$.
+\end{enumerate}
+\begin{remark}
+    For the protocols we consider we will always only allow the receiver to abort, and not the sender. In the case the receiver aborts, they will set their output key $Key_2$ to the symbol $\bot$.
+\end{remark}
+\begin{definition}[{\bf Security}]
+We say that the protocol is secure if the following holds: If $\Pr\left[Key_2\neq \bot\right]>\negl(n)$ then it holds that:
+\[
+\norm{P_{Key_1Key_2E|Key_2\neq \bot}-Q_{Key_1 Key_2}\otimes P_{E|Key_2\neq \bot}}_1\leq \negl(n) 
+\]
+where $Q_{XY}$ is such that $X=Y$ with probability $1$ and $Q_X\equiv \mathbf{Unif}\left[\brak{0,1}^{\poly(n)}\right]$.
+\end{definition}
+\subsection*{Protocol}
+
+\begin{enumerate}
+    \item Alice and Bob share $\polylog(n)$ sized uniformly distributed secret keys $k_1k_2k_3$.
+    \item Alice samples $M\xleftarrow{R}\brak{0,1}^{n_1}$ and $T\xleftarrow{R} \brak{0,1}^{n_2}$. Define $n\coloneqq n_1+n_2$.
+    \item Alice computes $C_{in}\coloneqq P_{k_1}^{-1}\left(M,T\right)$.  Define $A$ to be the last $n_3$ bits of $C_{in}$.  \textcolor{blue}  {${P_{k_1}^{-1}\left(M,T\right)}$ undefined}
+    \item  Alice computes $C_{out}\coloneqq \blue{\mathsf{Enc}_A}\left(C_{in}\right)$.
+    \item Alice prepares the state $\ket{C_{out}}$ and applies the unitary ${V_{k_2}}$ to this state.
+    \item Alice sends ${V_{k_2}}\ket{C_{out}}$ to Bob.
+    \item Bob receives some quantum state and performs $V_{k_2}^{\dagger}$.
+    \item Bob then measures all the qubits in the computational basis. Let the outcome of this measurement be the string $D_{in}$. Note that $D_{in}\in \brak{0,1,\times}^n$, due to the fact that some bits were erased.
+    \item $\mathbf{DELAY}$.
+    \item Alice sends $\blue{A}$ to Bob.
+    \item Bob computes $D_{out}\coloneqq \blue{\mathsf{Dec}_{A}}\left(D_{in}\right)$.
+    \item Bob then computes $\blue{P_{k_1}}(D_{out})$. Let the first $n_1$ bits of this string be called $\wdd{M}$.
+    \item Alice samples $\sqrt{n}$ random strings $S_1S_2\ldots S_{\sqrt{n}}$ from $\brak{0,1}^n$ uniformly at random. Alice computes $G_i\coloneqq  \langle C_{in}, S_i \rangle \textup{mod }2$.
+    \item Alice sends $S_1\ldots, S_{\sqrt{n}}, G_1, \ldots, G_{\sqrt{n}}$ to Bob.
+    \item Bob checks if for all $i\in \left[\sqrt{n}\right]$, $G_i= \langle D_{out}, S_i \rangle\textup{ mod }2$. If no, then Bob sets $Key_2\gets \bot$. 
+    \item Alice computes $Key_1= \mathsf{Ext}\left(M, k_3\right)$. 
+    \item Bob computes $Key_2= \mathsf{Ext}\left(\wdd{M}, k_3\right)$.
+\end{enumerate}
+We will denote the distribution produced by Eve's measurements as $E$. We will also use the notation $X$ to denote the pattern of bit flip errors created after Bob measures his received qubits. We will denote by $S_{\times}$ the pattern of erasure errors. Note that $S_{\times}$ is independent of all other sources of randomness in the protocol, by assumption. The following observation will be useful in our analysis:
+\begin{observation}
+    The joint distribution $P_{D_{in}EXS_{\times}}$ can be thought of as being generated as follows:
+    \begin{enumerate}
+        \item Sample from the correct distribution $P_{D_{in}EX}$. Note that this implies $C_{out}=D_{in}\oplus X$.
+        \item Sample $S_{\times}\xleftarrow{s}\brak{0,1}^n$.
+        \item Erase the bits at the positions in $D_{in}$ corresponding to the coordinates where $S_{\times}$ is $1$.
+    \end{enumerate}
+\end{observation}
+
+\begin{definition}
+    Define the random variable $Test$ with respect to the protocol such that $Test=0$ if and only if the equality test passes. 
+\end{definition}
+\begin{observation}
+    Note that for our protocol 
+    \[
+Key_2=\bot \iff Test=1.
+\]
+\end{observation}
+
+\begin{fact}\label{fact:minentropyfact} 
+    Take a $\frac{2}{\eps^2}$ sized family of a $\left(\frac{1}{2}-\delta\right)$-MUB on $n$ qubits, where $\eps=2^{-\polylog(n)}$ (\blue{confirm that the family is V}).  Then for all $\ket{\psi}\in \left(\mathbb{C}^2\right)^{\otimes n}$, there exists a set $S\subseteq \left[\frac{2}{\eps^2}\right]$ such that $\abs{S}\geq (1-\eps)\frac{2}{\eps^2}$ and for all $k\in S$ it holds that:
+    \[
+    H_{\min}^{\eps}\left(\mathcal{M}\left(V_k^{\dagger}\ketbra{\psi}V_{k}\right)\right)\geq \left(\frac{1}{2}-\delta\right)\frac{n}{2}-2,
+    \]
+    where the CPTP map $\mathcal{M}: \left(\mathbb{C}^2\right)^{\otimes n}\to \brak{0,1}^n$ is a measurement in the computational basis.
+\end{fact}
+Consider a set of unitary matrices $\brak{U_k~|~k\in [\polylog(n)], k= k_1k_2}$, where for each $k$ we define:
+\[
+U_{k_1k_2}^{\dagger}\coloneqq V_{k_2}\circ U_{C}\circ \blue{U_{P_{k_1}}^{\dagger}}.
+\]
+
+\begin{claim}
+  $\brak{U_k~|~k\in \brak{0,1}^{\polylog(n)}}$  is a \blue{$3\eps$ metric uncertainty relation with $\eps=2^{-\polylog(n)}$}. 
+\end{claim}
+\begin{proof}
+    Fix a vector state $\ket{\psi}\in \left(\mathbb{C}^2\right)^{\otimes n}$ and let $S\subseteq \left[\frac{2}{\eps^2}\right]$ be the set obtained from Fact \ref{fact:minentropyfact} for this specific state $\ket{\psi}$. Then for all $k_2\in S$ the following distribution has min entropy at least $\left(\frac{1}{2}-\delta\right)\frac{n}{2}-2$ (\blue{smooth Hmin}):
+    \[
+    P^1_X\coloneqq \sum\limits_{x}\ketbra{x}\otimes \left(\braket{x|V_{k_2}^{\dagger}\psi V_{k_2}|x}\right),
+    \]  \blue{wtf! wasted my 20 minutes. Who writes tensor here}
+    
+    where we used the shorthand $\psi=\ketbra{\psi}$. We will  now modify this distribution while keeping its min entropy invariant. 
+    \begin{align*}
+        P^2_X\coloneqq &\sum\limits_{x'} U_{C}^{\dagger}\ketbra{x} U_{C}\otimes \left(\braket{x|V_{k_2}^{\dagger}\psi V_{k_2}|x}\right) \\
+        =~& \sum\limits_{x'} \ketbra{x'} \otimes \left(\braket{x'|U_{C}^{\dagger}~V_{k_2}^{\dagger}\psi V_{k_2}~U_C|x'}\right),
+    \end{align*}
+    where we have used the shorthand 
+    \[
+    U_C^{\dagger}\ket{x}= \ket{x'}.
+    \]
+    Note that since the distribution $P^i_X$ was obtained from $P^{i-1}_X$ via only unitary transformations, the min entropy of each of these distributions is the same as that of $P^1_X$ (\blue{I see only one distribution}). Finally, using the shorthand
+    \[
+    U_{P_{k_1}}\ket{x'}=\ket{\wtt{x}},
+    \]
+    we define:
+    \[
+    \begin{aligned}
+    P^4_X\coloneqq & \sum\limits_{x'} U_{P_k}\ketbra{x'}U_{P_k}^{\dagger} \otimes \left(\braket{x'|U_{C}^{\dagger}~V_{k_2}^{\dagger}\psi V_{k_2}~U_C|x'}\right) \\
+    = ~&\sum\limits_{\wtt{x}} \ketbra{\wtt{x}} \otimes \left(\braket{\wtt{x}|U_{P_{k_1}}~U_{C}^{\dagger}~V_{k_2}^{\dagger}\psi V_{k_2}~~U_C~U_{P_{k_1}}^{\dagger}|\wtt{x}}\right)\\
+    = ~& \sum\limits_{\wtt{x}}\ketbra{\wtt{x}}\otimes \left(\braket{\wtt{x}|U_k\psi U_k^{\dagger}|\wtt{x}}\right)
+    \end{aligned}
+    \]  \blue{this is ulta} 
+    
+    Now note that since $U_{P_{k_1}}$ corresponds to the permutation extractor with seed $k_1$, the first $n_1$ bits of the string $\wtt{x}$ form the output of the extractor. It is not hard to see that tracing out the last $n_2=n-n_1$ bits in $P^4_X$ results in the following distribution:
+    \[
+    Q(k_1k_2)\coloneqq \sum\limits_{m\i \brak{0,1}^{n_1}}\ketbra{m}\otimes \left(\braket{m|\Tr\limits_{\left(\mathbb{C}^2\right)^{\otimes n_2}}\left[U_{k_1k_2}\psi U_{k_1k_2}^{\dagger}\right]|m}\right).
+    \]
+    From the definition of the permutation extractor, and the fact that the smooth min entropy of the distribution $P^3_X$ (\blue{who is $P_3$ now?}) is at least $\left(\frac{1}{2}-\delta\right)\frac{n}{2}-2$, we see that for all $k_2\in S$ and setting $n_1\gets (1-\gamma)\left(\frac{1}{2}-\delta\right)\frac{n}{2}-O(1)$, it holds that:
+    \[
+    \frac{1}{2^{k_1}}\sum\limits_{k_1}\norm{Q(k_1k_2)-\mathbf{Unif}[\brak{0,1}^{n_1}]}_1\leq 2\eps.
+    \]
+    Further, note that taking a uniform average of the above quantity over all settings of $k_2$, we see that:
+    \begin{align*}
+        &\frac{1}{2^{k_2}} \sum\limits_{k_2} \frac{1}{2^{k_1}}\sum\limits_{k_1}\norm{Q(k_1k_2)-\mathbf{Unif}[\brak{0,1}^{n_1}]}_1\\
+        \leq ~& \frac{1}{2^{k_2}} \sum\limits_{k_2\in S} \frac{1}{2^{k_1}}\sum\limits_{k_1}\norm{Q(k_1k_2)-\mathbf{Unif}[\brak{0,1}^{n_1}]}_1+\frac{\left\lvert\left[2^{k_2}\right]\setminus S\right\rvert}{2^{k_2}} \\
+        \leq ~& 3\eps.
+    \end{align*}
+    This concludes the proof.
+\end{proof}
+\begin{lemma}\label{lem:me}
+    It holds that
+    \[
+    \norm{P_{ME}-\mathbf{Unif}[\brak{0,1}^{n_1}]\otimes P_E}_1\leq \negl(n).
+    \]
+\end{lemma}
+\begin{proof}
+    Let us assume that Eve's measurement consists of the following rank $1$ POVM with elements: $\brak{a_e, \ketbra{\varphi_e}^{\left(\mathbb{C}^2\right)^{\otimes n}}}$ such that:
+    \[
+    \sum\limits_{e}a_e \ketbra{\varphi_e}^{\left(\mathbb{C}^2\right)^{\otimes n}}= \I^{\left(\mathbb{C}^2\right)^{\otimes n}}.
+    \]
+    Note that in this representation we have taken the $\ket{\varphi_e}$'s to be vectors with $2$-norm $1$. Then it holds that:
+    \[
+    \sum\limits_{e}\frac{a_e}{2^{n_1+n_2}}=1.
+    \]
+    We can make this assumption about Eve's measurement strategy since Eve can obtain any coarser distribution corresponding to any general POVM via classical post-processing on $E$. Note that the system $E$ stores the classical outcomes of Eve's measurements and we do not place any bounds on the size of this system.  We will actually prove the following stronger result, from which the claim follows by tracing out the $K_1K_2$ system:
+    \[
+    \norm{P_{KME}-\mathbf{Unif}[k]\otimes \mathbf{Unif}[\brak{0,1}^{n_1}]\otimes P_E}_1\leq \negl(n),
+    \]
+    where we have used the shorthand $k=k_1k_2$. Firstly, note that for a fixed $k$ the joint classical state on $ME$ looks as follows:
+    \[
+    \begin{aligned}
+    &\frac{1}{2^{n_1}}\sum\limits_{m\in \brak{0,1}^{n_1}}\ketbra{m}^M\frac{1}{2^{n_2}}\sum\limits_{t\in \brak{0,1}^{n_2}} \sum\limits_{e}a_e \ketbra{e}^E\otimes \Tr\left[\ketbra{\varphi_e}^{\left(\mathbb{C}^2\right)^{\otimes n}}U_{k}^{\dagger}\ketbra{m}\otimes \ketbra{t}U_{k}\right]\\
+    =~&\frac{1}{2^{n_1+n_2}}\sum\limits_{m\in \brak{0,1}^{n_1}}\ketbra{m}^M \sum\limits_{e}a_e \ketbra{e}^E\otimes \Tr\left[\ketbra{\varphi_e}^{\left(\mathbb{C}^2\right)^{\otimes n}}U_{k}^{\dagger}\ketbra{m}\otimes \one^{\left(\mathbb{C}^2\right)^{\otimes n_2}}U_{k}\right]\\
+    =~&\frac{1}{2^{n_1+n_2}}\sum\limits_{m\in \brak{0,1}^{n_1}} \ketbra{m}^M\sum\limits_{e}a_e \ketbra{e}^E\otimes \Tr\left[\Tr\limits_{\left(\mathbb{C}^2\right)^{\otimes n_2}}\left[U_{k}\ketbra{\varphi_e}^{\left(\mathbb{C}^2\right)^{\otimes n}}U_{k}^{\dagger}\right]\ketbra{m}\right]\\
+    \coloneqq ~& \sum\limits_{m,e} P(m,e ~|~k) \ketbra{m}^M\otimes \ketbra{e}^E.
+    \end{aligned}
+    \].
+Recall that since $\brak{U_k}$ is a metric uncertainty relation, it holds for all $e$ that:
+    \begin{align*}
+        \frac{1}{2^{k}}\sum\limits_{k} \sum\limits_{m\in \brak{0,1}^{n_1}}\left\lvert \Tr\left[\Tr\limits_{\left(\mathbb{C}^2\right)^{\otimes n_2}}\left[U_{k}\ketbra{e}^{\left(\mathbb{C}^2\right)^{\otimes n}}U_{k}^{\dagger}\right]\ketbra{m}\right]-\frac{1}{2^{n_1}}\right\rvert\leq \negl(n).
+    \end{align*}
+    Therefore it holds that:
+    \begin{align*}
+        &\frac{1}{2^{k}}\sum\limits_{k}\sum\limits_{m,e}\left\lvert P(m,e~|~k)-\frac{a_e}{2^{n_1+n_2}}\cdot \frac{1}{2^{n_1}}\right\rvert \\
+        =~& \frac{1}{2^{k}}\sum\limits_{k}\sum\limits_{m,e}\left\lvert \frac{a_e}{2^{n_1+n_2}}\cdot \Tr\left[\Tr\limits_{\left(\mathbb{C}^2\right)^{\otimes n_2}}\left[U_{k}\ketbra{e}^{\left(\mathbb{C}^2\right)^{\otimes n}}U_{k}^{\dagger}\right]\ketbra{m}\right] -\frac{a_e}{2^{n_1+n_2}}\cdot \frac{1}{2^{n_1}}\right\rvert \\
+        \leq~& \left(\sum\limits_{e}\frac{a_e}{2^{n_1+n_2}}\right)\cdot \negl(n) \\
+        = ~&\negl(n).
+    \end{align*}
+    This immediately implies that 
+    \[
+    \norm{P_{KME}-\mathbf{Unif}[k]\otimes \mathbf{Unif}[\brak{0,1}^{n_1}]\otimes P_E}_1\leq \negl(n),
+    \]
+    which in turn implies our claim. This concludes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:key1e}
+    It holds that
+    \[
+    \norm{P_{Key_1EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}}-\mathbf{Unif}[\brak{0,1}^{cn}]\otimes P_{EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}}}_1\leq \negl(n),
+    \]
+    where $c<1$.
+\end{lemma}
+
+\begin{proof}
+    From Lemma \ref{lem:me} we know that, for $\eps=\negl(n)$:
+    \[
+    H_{\min}^{\eps}(M~|~E)\geq n_1.
+    \]
+    Now note that Alice reveals some information about $M$ when she sends $AS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}$ to Bob. We will thus bound the following:
+    \begin{align*}
+        &H_{\min}^{\eps}(M~|~EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}) \\
+        \overset{(a)}{\geq}~& H_{\min}^{\eps}(M~|~ES_1\ldots S_{\sqrt{n}})-\abs{A}-\sqrt{n}\\
+        \overset{(b)}{=}~& H_{\min}^{\eps}(M~|~E)-\abs{A}-\sqrt{n}\\
+        \geq ~& n_1-\abs{A}-\sqrt{n}.
+    \end{align*}
+    Step $(a)$ holds by the chain rules for smooth min entropy and the fact that $G_1\ldots G_{\sqrt{n}}$ are exactly $\sqrt{n}$ bits. Step $(b)$ holds since the strings $S_1\ldots S_{\sqrt{n}}$ were sampled independently of $ME$. Finally, we choose our code such that $\abs{A}=(1-\delta_{\mathsf{ext}})n_1$, for some small $\delta_{\mathsf{ext}}$. Coupled with the fact that $n_1=\Omega(n)$, this implies that:
+    \[
+    H_{\min}^{\eps}(M~|~EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}})\geq \Omega(n).
+    \]
+    Thus, Trevisan's extractor can now extract some $\Omega(n)$ amount of randomness from $M$ given $\polylog(n)$ see with negligible error. Therefore it holds that:
+    \[
+    \norm{P_{Key_1EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}}-\mathbf{Unif}[\brak{0,1}^{cn}]\otimes P_{EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}}}_1\leq \negl(n).
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:key1test}
+    Assuming $\Pr\left[Test=0\right]>\negl(n)$, it holds that:
+    \[
+    \norm{P_{Key_1EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}~|~Test=0}-\mathbf{Unif}[\brak{0,1}^{cn}]\otimes P_{EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}~|~Test=0}}_1 \leq \negl(n),
+    \]
+    where $c<1$.
+\end{corollary}
+
+\begin{proof}
+    The first part of the proof is very similar to the proof of Lemma \ref{lem:key1e}. Note that $Test$ is a binary random variable and as such has only $1$-bit of information. Therefore it holds that (for $\eps=\negl(n)$):
+    \begin{align*}
+        &H_{\min}^{\eps}(M~|~EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}Test) \\
+        \geq~&  H_{\min}^{\eps}(M~|~EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}})-\abs{Test} \\
+        =~& H_{\min}^{\eps}(M~|~EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}})-1 \\
+        \geq ~& \Omega(n).
+    \end{align*}
+    The extractor based argument in the proof of Lemma \ref{lem:key1e} then immediately implies that:
+    \[
+    \norm{P_{Key_1EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}Test}-\mathbf{Unif}[\brak{0,1}^{cn}]\otimes P_{EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}Test}}_1 \leq \negl(n).
+    \]
+    Now we use the fact that $\Pr\left[Test=0\right]>\negl(n)$ and the definition of the $1$-norm to see that:
+    \[
+    \begin{aligned}
+    &\norm{P_{Key_1EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}~|~Test=0}-\mathbf{Unif}[\brak{0,1}^{cn}]\otimes P_{EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}~|~Test=0}}_1 \\
+    \leq~& \frac{\negl(n)}{\Pr\left[Test=0\right]} =\negl(n).
+    \end{aligned}
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:keyandtest}
+    Assuming $\Pr\left[Test=0\right]> \negl(n)$, it holds that:
+    \[
+    \Pr\left[Key_2\neq Key_1~|~ Test=0\right] \leq \negl(n).
+    \]
+\end{lemma}
+\begin{proof}
+    We will first argue that:
+    \[
+    \Pr\left[Key_2\neq Key_1, Test=0\right] \leq \negl(n).
+    \]
+    which, coupled with the fact that $\Pr\left[Test=0\right]>\negl(n)$ will imply the claim. Then note that:
+    \begin{align*}
+        &\Pr\left[Key_2\neq Key_1, Test=0\right]\\
+        =~& \Pr\left[Key_2\neq Key_1, \brak{\textup{ decoding succeeded }}, Test=0\right]\\
+        +~& \Pr\left[Key_2\neq Key_1, \brak{\textup{ decoding failed }}, Test=0\right] \\
+        \leq ~&\Pr\left[Key_2\neq Key_1~|~ \brak{\textup{ decoding succeeded }}, Test=0\right]\\
+        +~& \Pr\left[Test=0~|~\brak{\textup{ decoding failed }}\right] \\
+        \overset{(a)}{=} ~& \negl(n),
+    \end{align*}
+    where $(a)$ holds since in the space where decoding succeeds and the equality test also does not abort, $\brak{Key_2=Key_1}$ happens with probability $1$, and in the space where decoding fails, the equality test passes with only negligible probability. Then, since by assumption $\Pr\left[Test=0\right]>\negl(n)$, it holds that 
+    \[
+        \Pr\left[Key_2\neq Key_1~|~ Test=0\right] \leq \negl(n).
+    \]
+    This concludes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:closemarginals}
+In the setting of Lemma \ref{lem:keyandtest} and Corollary \ref{cor:key1test}, consider the joint distribution $P_{EASG|Test=0}\coloneqq P_{EAS_1\ldots S_{\sqrt{n}}G_1\ldots G_{\sqrt{n}}|Test=0}$. Then there exists an event $\good\subseteq \textup{supp}\left(P_{EASG|Test=0}\right)$ such that:
+\[
+\Pr\left[(e,a,s,g)\in \good~|~Test=0\right]\geq 1-\negl(n),
+\]
+such that for all $(e,a,s,g)\in \good$ it holds that:
+\[
+\Pr\left[Key_2\neq Key_1~|~Test=0, e,a,s,g\right]\leq \negl(n)
+\]
+and 
+\[
+\norm{P_{Key_1~|~Test=0, e,a,s,g}-\mathbf{Unif}[\brak{0,1}^{cn}]}_1\leq \sqrt{g(n)}=\negl(n)..
+\]
+\end{corollary}
+\begin{proof}
+    From Lemma \ref{lem:keyandtest} we can write:
+    \begin{align*}
+        \sum\limits_{e,a,s,g}\Pr\left[e,a,s,g~|~Test=0\right]\cdot \Pr\left[Key_2\neq Key_1~|~Test=0, e,a,s,g\right]\leq \negl(n). 
+    \end{align*}
+    Suppose $f(n)$ is the negligible function in the bound above. Then, applying Markov's inequality for the distribution on the space $\brak{EASG~|~Test=0}$ over the numbers $\Pr\left[Key_2\neq Key_1~|~Test=0, e,a,s,g\right]$ we see that there exists a subset $\good_1\subseteq \textup{supp}(P_{EASG|Test=0})$, such that:
+    \[
+    \Pr\limits_{\brak{EASG~|~Test=0}}\left[\good\right] \geq 1-\sqrt{f(n)},
+    \]
+    and for all $(e,a,s,g)\in \good_1$ it holds that:
+    \[
+    \Pr\left[Key_2\neq Key_1~|~Test=0, e,a,s,g\right]\leq \sqrt{f(n)}.
+    \]
+    Since the square root of a negligible function is itself negligible, the claim follows. We can then do a similar argument for the expression in the statement of Corollary \ref{cor:key1test} and infer that there exists a set $\good_2\subseteq \textup{supp}(P_{EASG|Test=0})$  such that :
+    \[
+    \Pr\limits_{\brak{EASG~|~Test=0}}\left[\good_2\right]\geq 1-\sqrt{g(n)},
+    \]
+    for some negligible function $g(n)$, and for all $(e,a,s,g)\in\good_2$ it holds that:
+    \[
+\norm{P_{Key_1~|~Test=0, e,a,s,g}-\mathbf{Unif}[\brak{0,1}^{cn}]}_1\leq \sqrt{g(n)}=\negl(n).
+    \]
+    Now, we define $\good\coloneqq \good_1 \bigcap \good_2$ and observe that  by the union bound:
+    \[
+    \Pr\limits_{\brak{EASG~|~Test=0}}\left[\good\right]\geq 1-\negl(n).
+    \]
+    This concludes the proof.
+\end{proof}
+\begin{theorem}
+The protocol is secure.
+\end{theorem}
+\begin{proof}
+    Corollary \ref{cor:closemarginals} immediately implies that for any $(e,a,s,g)\in \good$, it holds that:
+    \[
+    \norm{P_{Key_1Key_2|Test=0, e,a,s,g}-Q_{Key_1Key_2}}_1\leq \negl(n),
+    \]
+    where $Q_{Key_1Key_2}$ is such that $Key_1=Key_2$ with probability $1$ and $Q_{Key_1}=\mathbf{Unif}[\brak{0,1}^{cn}]$. To see this consider the sub-distribution $\wtt{P}_{Key_1Key_2|Test=0, e,a,s,g}$ which only supported on those $(key_1, key_2)$ such that $key_1=key_2$. Note that from Corollary \ref{cor:closemarginals} it holds that:
+    \begin{align*}
+        &\norm{P_{Key_1Key_2|Test=0, e,a,s,g}-\wtt{P}_{Key_1Key_2|Test=0, e,a,s,g}}_1 \\
+        =~& \Pr\left[Key_1\neq Key_2| Test=0, e,a,s,g\right] \\
+        =~&\negl(n).
+    \end{align*}
+    By definition of $\wtt{P}$ and $Q$ this also implies that:
+    \begin{align*}
+        &\norm{\wtt{P}_{Key_1Key_2|Test=0, e,a,s,g}-Q_{Key_1 Key_2}}_1 \\
+        =~& \norm{\wtt{P}_{Key_1|Test=0, e,a,s,g}-Q_{Key_1}}_1\\
+        \overset{(a)}{=}~&\negl(n),
+    \end{align*}
+    where $(a)$ again follows from Corollary \ref{cor:closemarginals}. Then, note that:
+    \begin{align*}
+        &\norm{P_{Key_1Key_2EASG|Test=0}-Q_{Key_1 Key_2}\otimes P_{EASG|Test=0}}_1 \\
+        =~& \sum\limits_{e,a,s,g} \Pr\left[e,a,s,g~|Test=0\right]\norm{P_{Key_1Key_2|Test=0, e,a,s,g}-Q_{Key_1 Key_2}}_1 \\
+        \leq ~& \sum\limits_{(e,a,s,g)\in \good} \Pr\left[e,a,s,g~|Test=0\right]\norm{P_{Key_1Key_2|Test=0, e,a,s,g}-Q_{Key_1 Key_2}}_1+\negl(n)\\
+        =~&\negl(n).
+    \end{align*}
+    This concludes the proof.
+\end{proof}
+
+\end{document}
+This concudes the proof.

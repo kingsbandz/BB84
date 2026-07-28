@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\xor}{\mathsf{xor}}
+\newcommand{\wt}{\mathbf{wt}}
+\newcommand{\good}{\textsc{good}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\plog}{\mathsf{poly log}}
+\newcommand{\talpha}{\widetilde{\alpha}}
+\newcommand{\nice}{\textsc{nice}}
+\newcommand{\coin}{\mathsf{Coin}}
+\newcommand{\bb}[1]{\mathbf{#1}}
+\newcommand{\bX}{\bb{X}}
+\newcommand{\bZ}{\bb{Z}}
+\newcommand{\bXZ}{\bb{XZ}}
+\newcommand{\bI}{\bb{I}}
+ \newcommand{\bE}{\bb{E}}
+ \newcommand{\wtt}[1]{\widetilde{#1}}
+ \newcommand{\sdd}{\oplus_{\bot}}
+ \newcommand{\bbra}[1]{\langle\bra{#1}}
+ \newcommand{\kket}[1]{\ket{#1}\rangle}
+ \newcommand{\pth}{p_{th}}
+ \newcommand{\bad}{\textsc{bad}}
+ \newcommand{\sth}{s_{th}}
+ \newcommand{\wth}[1]{\widehat{#1}}
+
+
+\begin{document}
+\section{Global State}
+Recall that, the global state we have been studying is of the form:
+\[
+\rho^{S_{test}\textsf{Coin}XFE}= \sum\limits_{\substack{s\in \brak{0,1}^n \\ c\in \brak{0,1}^s}}\Pr\left[s, c\right]\ketbra{s}^{S_{test}}\otimes \ketbra{c}^{\coin}\otimes \rho_h^{XFE},
+\] 
+where $h$ is a deterministic function of $(s,c)$ and for all $h$,
+\[
+\rho_h^{XFE}= \sum\limits_{x}\frac{1}{2^n}\ketbra{x}^X\otimes \sum\limits_{f\in \brak{0,1,2}^n}\left(\bbra{x \sdd f}^{\wtt{B}}\otimes I^E\right)\wtt{H}^h\cdot \left(\mathcal{U}H^h\ketbra{x}H^h\otimes \ketbra{0}\mathcal{U}^{\dagger}\right) \otimes \ketbra{f}.
+\]
+In the actual protocol, Alice will sample $x$ as follows:
+\begin{enumerate}
+    \item Sample $C_{word}\xleftarrow{R} \brak{0,1}^n$.
+    \item Sample $C_{rand}\xleftarrow{R} \brak{0,1}^n$.
+    \item Sample $\sigma\xleftarrow{R} S_n$.
+    \item Set $x\gets \sigma\left(C_{word}\oplus C_{rand}\right)$.
+\end{enumerate}
+It is easy to see that the distribution of $x$ is uniform under this sampling process. We will need the following fact:
+
+\begin{fact}\label{fact:MaintainingIndependence}
+Given any distribution $P^{XY}$ such that $P^{XY}=P^X\otimes P^Y$, and an event $E$ which depends only on $Y$ (i.e. it belongs to the sigma algebra of $Y$), it holds that
+\[
+P^{XY}_{|E}= P^X\otimes P^Y_{|E}.
+\]
+\end{fact}
+\begin{proof}
+    To see this, we write $P^{XY}$ as follows:
+    \[
+    P^{XY}=\left(\sum\limits_{x}P_X(x)\ketbra{x}^X\right)\otimes \left(\sum\limits_{y}P_Y(y)\ketbra{y}^Y\right).
+    \]
+    Since $E$ depends only on $Y$, it can be expressed as the following projector:
+    \[
+    \Pi_E=\sum\limits_{y\in E}\ketbra{y}^Y.
+    \] 
+    Then,
+    \[
+    P^Y_{|E}= \frac{\Pi_E P^Y \Pi_E}{\Tr\left[\Pi_EP^Y\right]},
+    \]
+    and 
+    \[
+    P^{XY}_{|E}= \frac{\Pi_E P^{XY} \Pi_E}{\Tr\left[\Pi_EP^{XY}\right]},
+    \]
+    where in the second expression we have neglected to write the identity operators on the register $X$. The statement of the fact then follows from the structure of $P^{XY}$. This concludes the proof. 
+\end{proof}
+
+\begin{claim}\label{claim:FCwordind}
+    It holds that
+\[
+P^{C_{word}\sigma S_{test}\coin F}= P^{C_{word}\sigma}\otimes P^{S_{test}\coin F}.
+\]
+\end{claim}
+
+\begin{proof}
+    Let us fix a $\sigma$ and a $c_{word}$. Note that in this case the probability of $(f, s, c)$ is given by:
+    \[
+    \begin{aligned}
+    &\Pr\left[s, c, f | c_{word}, \sigma\right] \\ 
+    &\begin{aligned}
+     =\Pr\left[s,c\right]\sum\limits_{c_{rand}\in \brak{0,1}^n}\frac{1}{2^n} \Tr&\left[\left(\bbra{\sigma(c_{word}\oplus c_{rand}) \sdd f}^{\wtt{B}}\otimes I^E\right)\wtt{H}^h\cdot \right.\\ &\left.\left(\mathcal{U}H^h\ketbra{\sigma(c_{word}\oplus c_{rand})}H^h\otimes \ketbra{0}\mathcal{U}^{\dagger}\right) \right]
+    \end{aligned}\\
+    &\begin{aligned}
+     =\Pr\left[s,c\right]\sum\limits_{w\in \brak{0,1}^n}\frac{1}{2^n} \Tr&\left[\left(\bbra{w\sdd f}^{\wtt{B}}\otimes I^E\right)\wtt{H}^h\cdot \right.\\ &\left.\left(\mathcal{U}H^h\ketbra{w}H^h\otimes \ketbra{0}\mathcal{U}^{\dagger}\right) \right].
+    \end{aligned}
+    \end{aligned}
+    \]
+    This expression is independent of the setting of $c_{word}$ and $\sigma$. This concludes the proof.
+\end{proof}
+Define the indicator random variable $TEST$ such that:
+\[
+\brak{TEST=1}= \good_F.
+\]
+Then by definition, the event $\brak{TEST=1}$ depends only on $S_{test}\coin F$. Therefore, by Fact \ref{fact:MaintainingIndependence}, we have the following corollary:
+
+\begin{corollary}\label{corol:FCwordInd}
+    \[
+P^{C_{word}\sigma S_{test}\coin F}_{TEST=1}= P^{C_{word}\sigma}\otimes P^{S_{test}\coin F}_{TEST=1}.
+\]
+\end{corollary}
+
+\begin{claim}\label{claim:impclaim2}
+   Given a small $\delta$ such that $\pth >>\delta>0$, it holds that:
+    \[
+\sum\limits_{\substack{(s,c,f)\in \good_F\\ \wt_1(f)> (\pth+\delta) n}} \Pr\left[s,c\right] \sum\limits_{i\in \bad^c}\alpha_{f,h}(i) \leq \negl(n).
+\]
+\end{claim}
+
+\begin{proof}
+    Fix $i\in \bad^c$. Thus implies that $(p_{\bb{X}}(i)+p_{\bb{XZ}}(i))n< \pth n$. As in the proof of \red{ref\{claim:impclaim\}}, we define the event 
+    \[
+    \mathcal{E} \coloneqq \brak{\abs{S_{test}}\in (1\pm\eps)q(n)},
+    \]
+and we know that:
+\[
+\Pr\left[\mathcal{E}\right] \geq 1-2\exp(-\frac{\eps^2}{3}q(n)).
+\]
+ Let is fix an $(s,c, f)$ as follows:
+\begin{enumerate}
+    \item $(s,c)$ is such that the event $\mathcal{E}$ is satisfied.
+    \item There exists at least one $f$ such that $(s,c,f)\in \good_F$ and $\wt_1(f)> (\pth+\delta) n$.
+\end{enumerate}
+Therefore, for our choice of $(s,c,f)$ there exists at least $(\pth +\delta)n-(1+\eps)q(n)$ coordinates outside $S_{test}$ at which $f$ is $1$. Note that for large enough $n$, $(\pth +\delta)n-(1+\eps)q(n)> \pth n$. Then, at these coordinates, $W_i$ must have either $\bb{X}$ or $\bb{XZ}$ if $\alpha_{f,h}(i)\neq 0$. To see this, suppose there exists an index $\ell^*\notin S_{test}$ where $f(\ell^*)=1$ but $W_i(\ell^*)\notin \brak{\bb{X}, \bb{XZ}}$. Then, the (multiplicative) contribution of that index to $\alpha_{f,h}$ is given by:
+\[
+\begin{aligned}
+&\frac{1}{2}\sum\limits_{x(\ell^*)\in \brak{0,1}}\left(\bbra{x(\ell^*)\sdd f(\ell^*)}\right)\cdot \left(W_i(\ell^*)\ketbra{x(\ell^*)}W_i(\ell^*)^{\dagger}\right) \\
+=& \frac{1}{2}\sum\limits_{x(\ell^*)\in \brak{0,1}}\bra{\overline{x(\ell)}}\bb{A} \ket{x(\ell)},
+\end{aligned}
+\]
+where $\bb{A}\notin \brak{X, XZ}$. Clearly then, this term and subsequently $\alpha_{f,h}(i)$ is $0$. However, by assumption, the number of coordinates where $W_i$ has the operators $\bb{X}$ or $\bb{XZ}$ is strictly less than $\pth n$. Therefore, for this choice of $(s,c,f)$, it holds that $\alpha_{f,h}(i)=0$. Then, consider the following:
+\begin{align*}
+    &\sum\limits_{\substack{(s,c,f)\in \good_F\\ \wt_1(f)> (\pth+\delta) n}} \Pr\left[s,c\right] \sum\limits_{i\in \bad^c}\alpha_{f,h}(i) \\
+    \leq & \sum\limits_{(s,c)}\Pr\left[s,c\right]\sum\limits_{\wt_1(f)>(\pth+\delta)n}\sum\limits_{i\in \bad^c}\alpha_{f,h}(i) \\
+    = & \sum\limits_{(s,c)\in \mathcal{E}}\Pr\left[s,c\right]\sum\limits_{\wt_1(f)>(\pth+\delta)n}\sum\limits_{i\in \bad^c}\alpha_{f,h}(i) \\
+    + & \sum\limits_{(s,c)\notin \mathcal{E}}\Pr\left[s,c\right]\sum\limits_{\wt_1(f)>(\pth+\delta)n}\sum\limits_{i\in \bad^c}\alpha_{f,h}(i) \\
+    \overset{(a)}{\leq} &\sum\limits_{(s,c)\notin \mathcal{E}}\Pr\left[s,c\right]\sum\limits_{f}\sum\limits_{i}\alpha_{f,h}(i) \\
+    \overset{(b)}{\leq} & 2\exp(\frac{\eps^2}{3}q(n)),
+\end{align*}
+where in Step $(a)$ we have used the observation that the first term in the summation on the RHS is $0$ due to the choice of $(s,c,f)$, and in Step $(b)$ we have bound $\sum\limits_{f}\sum\limits_{i}\alpha_{f,h}(i)$ by $1$ using similar arguments as in the proof of \red{ref impclaim}. This concludes the proof.
+\end{proof}
+
+\section{State Construction}
+Define the following unnormalised state, for a fixed permutation $\sigma$:
+\[
+\ket{\varphi}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}\coloneqq \sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\ket{\varphi}_{\sigma, s, c}^{C_{word}C_{rand}EF},
+\]
+where
+\[
+\begin{aligned}
+&\ket{\varphi}_{\sigma, s, c}^{C_{word}C_{rand}EF}\\ \coloneqq &\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}} \ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\\ &\otimes \sum\limits_{\substack{f\\ (s,c,f)\in \good_F}}\left(\sum\limits_{i}\lambda_i \Big(\bbra{\sigma(c_{rand}\oplus c_{word})\sdd f}\wtt{H}^hW_i H^h \ket{\sigma(c_{rand}\oplus c_{word})}\Big)M_i \ket{0}^{A_0}\right) \ket{f}^F
+\end{aligned}
+\]
+We will now define some important sub-states which will be useful in the proof.
+Define:
+\[
+\begin{aligned}
+&\ket{\wth{\varphi}}_{\sigma, s, c}^{C_{word}C_{rand}EF}\\ \coloneqq &\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}} \ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\\ &\otimes \sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)\leq (\pth+\delta)n}}\left(\sum\limits_{i\in \bad^c}\lambda_i \Big(\bbra{\sigma(c_{rand}\oplus c_{word})\sdd f}\wtt{H}^hW_i H^h \ket{\sigma(c_{rand}\oplus c_{word})}\Big)M_i \ket{0}^{A_0}\right) \ket{f}^F
+\end{aligned}
+\]
+\[
+\begin{aligned}
+    &\ket{\varphi'}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}\coloneqq \sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\ket{\wth{\varphi}}_{\sigma, s, c}^{C_{word}C_{rand}EF} \\
+    & \ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}\coloneqq \sum\limits_{\substack{(s,c)\\ s\in \mathcal{E}}} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\ket{\wth{\varphi}}_{\sigma, s, c}^{C_{word}C_{rand}EF}
+\end{aligned}
+\]
+\begin{claim}\label{claim:propertywttvarphi}
+    It holds that, for all $(s,c)$:
+    \[
+    \norm{\ket{\wth{\varphi}}^{C_{word}C_{rand}EF}_{\sigma, s ,c }}_2^2 = \sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)\leq (\pth+\delta)n}} \sum\limits_{i\in \bad^c}\beta_{f,h}(i)\Tr\left[M_i \ketbra{0} M_i^{\dagger}\right]
+    \]
+\end{claim}
+
+\begin{proof}
+First, note that:
+\begin{align*}
+    \norm{\ket{\wth{\varphi}}^{C_{word}C_{rand}EF}_{\sigma, s, c}}_2^2 &= \Tr\left[\ketbra{\wth{\varphi}}^{C_{word}C_{rand}EF}_{\sigma, s, c}\right] \\
+    &= \Tr\left[\wth{\varphi}^E_{\sigma, s, c}\right].
+\end{align*}
+\begin{alignat*}{3}
+    &\wth{\varphi}^{E}_{\sigma, s,c}
+    &&= \sum\limits_{c_{word}, c_{rand}}\frac{1}{2^n 2^n} \sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)\leq (\pth+\delta)n}}\sum\limits_{i, j\in \bad^c}\lambda_i\overline{\lambda_j} &&\Big(\bbra{\sigma(c_{rand}\oplus c_{word})\sdd f}\wtt{H}^hW_i H^h \ket{\sigma(c_{rand}\oplus c_{word})}\Big) \\
+    & && &&\Big(\bra{\sigma(c_{rand}\oplus c_{word})}H^hW_j^{\dagger} \wtt{H}^h \kket{\sigma(c_{rand}\oplus c_{word})\sdd f}\Big)\\ & && &&M_i \ketbra{0} M_j^{\dagger} \\
+    & &&= \sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)\leq (\pth+\delta)n}}\sum\limits_{w\in \brak{0,1}^n}\frac{1}{2^n}\sum\limits_{i, j\in \bad^c}\lambda_i\overline{\lambda_j} &&\Big(\bbra{w\sdd f}\wtt{H}^hW_i H^h \ket{w}\Big) \\
+    & && &&\Big(\bra{w}H^hW_j^{\dagger} \wtt{H}^h \kket{w\sdd f}\Big)M_i \ketbra{0} M_j^{\dagger},
+\end{alignat*}
+where we have simply replaced the sum over all $\sigma(c_{rand}\oplus c_{word})$ by a string $w$, by taking the summation over $c_{rand}$ and keeping $\sigma$ and $c_{word}$ fixed. Recall from the proof of Claim \red{ref cqFE } that for any fixed $f$ and any $i\neq j$, the term 
+\[
+\sum\limits_{w\in \brak{0,1}^n}\frac{1}{2^n}\lambda_i\overline{\lambda_j} \Big(\bbra{w\sdd f}\wtt{H}^hW_i H^h \ket{w}\bra{w}H^hW_j^{\dagger} \wtt{H}^h \kket{w\sdd f}\Big)=0.
+\]
+Therefore, we can write:
+\[
+\wth{\varphi}^{E}_{\sigma, s,c }= \sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)\leq (\pth+\delta)n}} \sum\limits_{i\in \bad^c}\beta_{f,h}(i)M_i \ketbra{0} M_i^{\dagger} .
+\]
+Taking the trace on both sides gives the claim. This concludes the proof.
+\end{proof}
+\begin{claim}\label{claim:close1}
+    \[
+\norm{\ket{\varphi'}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}-\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}}_2 \leq \negl(n).
+\]
+\end{claim}
+\begin{proof}
+    To see this, consider:
+    \begin{align*}
+        &\norm{\ket{\varphi'}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}-\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}}_2^2 \\
+        = & \norm{\sum\limits_{(s,c)\in \mathcal{E}^c} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\ket{\wth{\varphi}}_{\sigma, s, c}^{C_{word}C_{rand}EF}}_2^2 \\
+        = & \sum\limits_{(s,c)\in \mathcal{E}^c}\Pr\left[s,c\right] \norm{\ketbra{\wth{\varphi}}_{\sigma, s,c }^{C_{word}C_{rand}EF}}_1 \\
+        = & \sum\limits_{(s,c)\in \mathcal{E}^c}\Pr\left[s,c\right] \Tr\left[ \wth{\varphi}_{\sigma, s,c }^E\right]\\
+        = & \sum\limits_{(s,c)\in \mathcal{E}^c}\Pr\left[s,c\right]\sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)\leq (\pth+\delta)n}} \sum\limits_{i\in \bad^c}\beta_{f,h}(i)\Tr\left[M_i \ketbra{0} M_i^{\dagger}\right] \\
+        \leq & \sum\limits_{(s,c)\in \mathcal{E}^c}\Pr\left[s,c\right]\sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{f} \sum\limits_{i}\beta_{f,h}(i)\Tr\left[M_i \ketbra{0} M_i^{\dagger}\right] \\
+        \leq & \Pr\left[\mathcal{E}\right] \\
+        \leq & 2\exp(-\frac{\eps^2}{3}q(n)).
+    \end{align*}
+    Taking square roots appropriately, the claim follows. This concludes the proof.
+\end{proof}
+
+\begin{claim}\label{claim:close2}
+    \[
+\norm{\ket{\varphi}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}-\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}}_2 \leq \negl(n).
+\]
+\end{claim}
+
+\begin{proof}
+   We first define the following  vectors, for fixed $(s,c, c_{word}, c_{rand})$:
+   \begin{align*}
+    &\ket{\varphi(bad)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}\coloneqq \sum\limits_{\substack{f\\ (s,c,f)\in \good_F}}\left(\sum\limits_{i\in \bad}\lambda_i \Big(\bbra{\sigma(c_{rand}\oplus c_{word})\sdd f}\wtt{H}^hW_i H^h \ket{\sigma(c_{rand}\oplus c_{word})}\Big)M_i \ket{0}^{A_0}\right) \ket{f}^F \\
+    &\ket{\varphi(badf)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}\coloneqq \sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)>(\pth+\delta)n}}\left(\sum\limits_{i\in \bad^c}\lambda_i \Big(\bbra{\sigma(c_{rand}\oplus c_{word})\sdd f}\wtt{H}^hW_i H^h \ket{\sigma(c_{rand}\oplus c_{word})}\Big)M_i \ket{0}^{A_0}\right) \ket{f}^F
+   \end{align*}
+Then by definition,
+\[
+\begin{aligned}
+\ket{\varphi}^{C_{word}C_{rand}EF}_{\sigma, s, c} = \ket{\wth{\varphi}}^{C_{word}C_{rand}EF}_{\sigma, s, c}+&\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}}\ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\\
+&\otimes \left(\ket{\varphi(bad)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}+\ket{\varphi(badf)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}\right)
+\end{aligned}
+\]
+Therefore,
+\begin{align*}
+    &\norm{\ket{\varphi}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}-\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}}_2 \\
+    = & \left\lVert\sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}}\ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\right. \\ &\otimes \left.\left(\ket{\varphi(bad)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}+\ket{\varphi(badf)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}\right)\right\rVert_2 \\
+    \leq & \norm{\sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}}\ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\ket{\varphi(bad)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}}_2 \\
+    & + \norm{\sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}}\ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\ket{\varphi(badf)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}}_2.
+\end{align*}
+To bound the first term on the RHS, consider the following:
+\begin{align*}
+    &\norm{\sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}}\ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\ket{\varphi(bad)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}}_2^2 \\
+    = & \sum\limits_{s,c}\Pr\left[s,c\right] \sum\limits_{c_{word}, c_{rand}}\frac{1}{2^n2^n} \Tr\left[\ketbra{\varphi(bad)}^{EF}_{\sigma, s, c, c_{word}, c_{rand}}\right] \\
+    = & \sum\limits_{s,c}\Pr\left[s,c\right] \sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F}} \sum\limits_{i\in \bad}\beta_{f,h}(i)M_i \ketbra{0} M_i^{\dagger}. 
+\end{align*}
+We know from Claim \red{ref impclaim } that
+\[
+\begin{aligned}
+    &\sum\limits_{s,c}\Pr\left[s,c\right] \sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F}} \sum\limits_{i\in \bad}\beta_{f,h}(i)M_i \ketbra{0} M_i^{\dagger} \\
+    = & \sum\limits_{c_{word}}\frac{1}{2^n} \sum\limits_{(s,c ,f)\in \good_F}\Pr\left[s,c\right]  \sum\limits_{i\in \bad}\beta_{f,h}(i)M_i \ketbra{0} M_i^{\dagger} \\
+    \leq & 10 \exp(-\frac{\eps^2}{12}\pth q(n)).
+\end{aligned}
+\]
+Similarly, to bound the second term, we use similar arguments and Claim \red{ref impclaim2 } to see that:
+\begin{align*}
+    &\norm{\sum\limits_{(s,c)} \sqrt{\Pr\left[s,c\right]}\ket{s,c}^{S_{test}\coin}\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}\sqrt{2^n}}\ket{c_{word}}^{C_{word}}\ket{c_{rand}}^{C_{rand}}\ket{\varphi(badf)}^{EF}_{\sigma, s,c, c_{word}, c_{rand}}}_2^2\\
+    = & \sum\limits_{s,c}\Pr\left[s,c\right] \sum\limits_{c_{word}}\frac{1}{2^n}\sum\limits_{\substack{f\\ (s,c,f)\in \good_F\\ \wt_1(f)>(\pth + \delta)n}} \sum\limits_{i\in \bad^c}\beta_{f,h}(i)M_i \ketbra{0} M_i^{\dagger} \\
+    \leq & 2\exp(-\frac{\eps^2}{3}q(n)).
+\end{align*}
+Collating these bounds after taking appropriate square roots, the claim follows. This concludes the proof.
+\end{proof}
+The following Corollary follows by applying the triangle inequality to Claim \ref{claim:close1} and \ref{claim:close2}:
+\begin{corollary}\label{corol:close3}
+    \[
+    \norm{\ket{\varphi}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}-\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}_{\sigma}}_2 \leq \negl(n).
+    \]
+\end{corollary} 
+We will need the following fact:
+\begin{fact}\label{fact:L_2_to_L_1}
+    Let $\ket{u}$ and $\ket{v}$ be such that
+    \begin{enumerate}
+    \item $\Vert \ket{u} \Vert_2 \leq 1$ and $\Vert \ket{v} \Vert_2 \leq 1$.
+        \item $\Vert \ket{u}-\ket{v} \Vert_2 \leq \eps$ for some small $\eps>0$. 
+        \item $\Vert \ket{u} \Vert_2 \geq c$ for some $c>0$ ($\eps<c/10$).
+    \end{enumerate}
+    Then, \[\norm{\frac{\ketbra{u}}{\norm{\ket{u}}_2^2}-\frac{\ketbra{v}}{\norm{\ket{v}}_2^2}}_1 \leq O\left(\frac{\eps}{c}\right).\]
+\end{fact}
+
+\begin{claim}\label{claim:close4}
+Suppose that
+\[
+\Pr\left[\good_F\right]\geq 2^{-\log^2 n}.
+\]
+Then, for states $\ket{\varphi}_{\sigma}$ and $\ket{\wth{\varphi}}_{\sigma}$ on the registers $S_{test}\coin C_{word}C_{rand}EF$, it holds that:
+\[
+\norm{\frac{\varphi_{\sigma}}{\Tr\left[\varphi_{\sigma}\right]}-\frac{\wth{\varphi}_{\sigma}}{\Tr\left[\wth{\varphi}_{\sigma}\right]}}_1 \leq \negl(n),
+\]
+where we have used the shorthand $\varphi_{\sigma}\equiv \ketbra{\varphi}_{\sigma}$ and $\wth{\varphi}_{\sigma}\equiv \ketbra{\wth{\varphi}}_{\sigma}$.
+\end{claim}
+
+\begin{proof}
+    First, it is easy to see that:
+    \[
+    \Tr\left[\varphi_{\sigma}\right]= \Pr\left[\good_F\right].
+    \]
+    This also implies that $\norm{\ket{\varphi}_{\sigma}}_2\leq 1$.  Also note by the arguments in the proof of Claim \ref{claim:propertywttvarphi}, it is easy to show that $\norm{\ket{\wth{\varphi}}_{\sigma}}_2\leq 1$. Next. note that Corollary \ref{corol:close3} gives us that:
+    \[
+    \norm{\ket{\varphi}_{\sigma}-\ket{\wth{\varphi}}_{\sigma}}_2\leq \negl(n),
+    \]
+    where this negligible function is of the form $\exp(-O(q(n)))$, where $q(n)\in \plog(n)$. Since $\norm{\ket{\varphi}_{\sigma}}_2\geq \left(2^{-\log^2 n}\right)^{1/2}$, by choosing $q(n)$ to have appropriately high degree, we see that the conditions required to apply Fact \ref{fact:L_2_to_L_1} are satisfied. Therefore, it holds that:
+    \[
+    \begin{aligned}
+        \norm{\frac{\varphi_{\sigma}}{\Tr\left[\varphi_{\sigma}\right]}-\frac{\wth{\varphi}_{\sigma}}{\Tr\left[\wth{\varphi}_{\sigma}
+        \right]}}_1 &\leq O\left(\frac{\exp(-O(q(n)))}{2^{-O\left(\log^2 n\right)}}\right)  \\
+        &\leq \negl(n).
+    \end{aligned}
+    \]
+    This concludes the proof.
+\end{proof}
+
+\subsection*{Rank Bound}
+Consider the normalised state $\frac{1}{\sqrt{\Tr\left[\wth{\varphi}\right]}}\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}$. We use the notation:
+\[
+\ket{\wtt{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}\coloneqq \frac{1}{\sqrt{\Tr\left[\wth{\varphi}\right]}}\ket{\wth{\varphi}}^{S_{test}\coin C_{word}C_{rand}EF}.
+\]
+Fix $(s,c,c_{word}, f)$. Let 
+\[
+p\coloneqq \Pr\left[s,c,c_{word}, f\right]_{\wtt{\varphi}}.
+\]
+ Then, consider the following state:
+\[
+\begin{aligned}
+&\ket{\wtt{\varphi}}^{C_{rand}E}_{\sigma,s,c,c_{word}, f} \\
+= & \frac{1}{\sqrt{\Tr\left[\wth{\varphi}\right]}}\frac{1}{\sqrt{p}}\frac{\sqrt{\Pr\left[s,c\right]}}{2^{n/2}}\ket{c_{word}}^{C_{word}}\sum\limits_{c_{word}, c_{rand}}\frac{1}{\sqrt{2^n}} \ket{c_{rand}}^{C_{rand}}\\ &\otimes \left(\sum\limits_{i\in \bad^c}\lambda_i \Big(\bbra{\sigma(c_{rand}\oplus c_{word})\sdd f}\wtt{H}^hW_i H^h \ket{\sigma(c_{rand}\oplus c_{word})}\Big)M_i \ket{0}\right) \ket{f}^F 
+\end{aligned}
+\]
+Fix an $i\in \bad^c$ and $\ell\in [n]$. We will focus on the $\ell$th term in the product inside the parenthesis for our chosen $i$. This expression is given by
+\[
+\bbra{\sigma(c_{rand}\oplus c_{word})(\ell)\sdd f(\ell)}\wtt{H}^{h(\ell)}W_i(\ell) H^{h(\ell)} \ket{\sigma(c_{rand}\oplus c_{word})(\ell)}.
+\]
+
+\end{document}
