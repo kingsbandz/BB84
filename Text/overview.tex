@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage{mymacros}
+\newcommand{\wtt}[1]{\widetilde{#1}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\plog}{\mathsf{polylog}}
+\newcommand{\hmin}{H_{\min}}
+\newcommand{\rank}{\textup{ rank }}
+\newcommand{\coin}{\mathsf{Coin}}
+\newcommand{\good}{\textsc{Good}}
+
+\begin{document}
+\section{Overview}
+\subsection{A First Attempt: Lo-Chau Based Analysis}
+Suppose Alice has $n$ EPR pairs $\bigotimes\limits_{i\in [n]}\frac{1}{\sqrt{2}}\left(\ket{00}+\ket{11}\right)^{A_iB_i}$, and she sends the registers $B_1\ldots B_n$ to Bob via a public channel, which can be manipulated by  Eve. Eve can perform any unitary on the systems $B_1^n\mathsf{Ancilla}\to \wtt{B}E$, where Bob receives the system $\wtt{B}$ and Eve retains the system $E$. For this part of the exposition we assume that $B_1^n\cong \wtt{B}$ and that $\wtt{B}$ is comprised of qubits. We will lift this restriction later when we deal with the more general case of erasures. Eve's unitary in general can be decomposed as follows:
+\[\label{eq:EveUnitary}
+\mathcal{U}^{B_1^n\mathsf{Ancilla}\to \wtt{B}E}= \sum\limits_{j\in d_{total}} \gamma_j W_{j}^{B_1^n\to \wtt{B}}\otimes N_j^{\mathsf{Ancilla \to E}}, \tag{1}
+\]
+where each operator $W_j, N_j$ is a product of Pauli matrices, and $d_{total}$ is the total dimension of the $\wtt{B}E$ system. Now, note that there can only be $4^n$ different types of $W_j$, since the $W_j$'s are products of $n$ Pauli matrices. For a fixed $W_{\ell}$, for any $\ell\in [4^n]$, let $\mathcal{S}(W_{\ell})$ be the set of all those $N_j$ which have $W_{\ell}$ as the `prefix' in Expression \ref{eq:EveUnitary}. We can then rewrite:
+\[
+\begin{aligned}
+\mathcal{U}^{B_1^n\mathsf{Ancilla}\to \wtt{B}E}&= \sum\limits_{\ell\in [4^n]} W_{\ell}^{B_1^n\to \wtt{B}}\otimes \left(\sum\limits_{j\in \mathcal{S}(W_{\ell})}\gamma_j N_j^{\mathsf{Ancilla\to E}}\right)\\
+&\coloneqq \sum\limits_{\ell\in [4^n]} W_{\ell}^{B_1^n\to \wtt{B}}\otimes M_{\ell}^{\mathsf{Ancilla\to E}}.
+\end{aligned}
+\]
+Note that the operators $M_{\ell}$ need not be unitary and their action on the state $\ket{0}^{\mathsf{Ancilla}}$ may lead to unnormalized states. We define, for all $\ell\in [4^n]$:
+\[
+\ket{\varphi_{\ell}}^E\coloneqq M_{\ell}\ket{0}.
+\]
+Note that these $\ket{\varphi_{\ell}}$ may be unnormalized. Also note, that the action of the unitary $(I^{A_1^n}\otimes W_{\ell}^{B_1^n})$ on the state $\bigotimes\limits_{i\in [n]} \ket{\Phi^+}^{A_iB_i}$, creates a tensor product of $n$ pure states, each of which is a member of the Bell basis $\brak{\ket{\Phi^+}, \ket{\Phi^-}, \ket{\Psi^+}, \ket{\Psi^-}}$. For brevity, we denote this product state as $\ket{\phi(\ell)}^{A_1^n\wtt{B}}$. This discussion implies that the state shared among Alice, Eve and Bob is as follows:
+\[\label{eq:SharedGlobal}
+\sum\limits_{\ell\in [4^n]} \ket{\phi(\ell)}^{A_1^n\wtt{B}}\otimes \ket{\varphi(\ell)}^{E}. \tag{2}
+\]
+\begin{remark}
+    We could ofcourse have arrived at the state in Expression \ref{eq:SharedGlobal} much more directly. However, the exposition will help in explaining the actual proof strategy in the main text.
+\end{remark}
+\subsubsection*{The Test}
+Alice and Bob's first goal is to perform a test which allows them to conclude that, conditioned on the test passing, the surviving $\ket{\phi_{\ell}}$ in the global state have very few states which are not $\ket{\Phi^+}$, i.e., they want to bound the number of $X, Z $ and $XZ$ errors. {\bf To explain how this works, let us first consider a  toy case with the following assumptions:}
+\begin{enumerate}
+    \item The test passes with some probability at least $\eps$. We typically assume, as in standard cryptography, that $\eps$ is at least $2^{-\plog(n)}$.
+    \item Alice and Bob can come together and perform joint operations on the $A_1^n\wtt{B}$ registers.
+    \item Whatever measurement they perform on the $A_1^n\wtt{B}$ registers to perform the test commutes with the Bell basis measurements on these registers.
+\end{enumerate}
+Suppose Alice and Bob use a binary measurement $\brak{M_{succ}, M_{fail}}$ on the systems $A_1^n\wtt{B}$ to perform the test. By the third assumption, this measurement commutes with the Bell basis. Then, the action of $M_{succ}$ is to constrain the indeces $\ell$ to some subset $\textsc{TestPass}\subseteq [4^n]$. That is, the post measurement state, conditioning on the test passing, can be written as:
+\[\label{eq:testpass}
+\frac{1}{\left(\Pr\left[\textup{ test passed }\right]\right)^{1/2}}\sum\limits_{\ell\in \textsc{TestPassed}} \sqrt{\lambda_{succ}(\ell)}\ket{\phi(\ell)}^{A_1^n\wtt{B}}\ket{\varphi(\ell)}^{E},\tag{3}
+\]
+where $\lambda_{succ}(\ell)$ is an eigenvalue of $M_{succ}.$ However, often what we need is for the states $\ket{\phi(\ell)}$ to satisfy some good properties, i.e., come from some set of indices $\ell\in \textsc{Good}\subseteq \textsc{TestPass}$. It then suffices to show that the length of the vector:
+\[
+\frac{1}{\left(\Pr\left[\textup{ test passed }\right]\right)^{1/2}}\sum\limits_{\ell\in \textsc{Testpass}\setminus\textsc{Good}} \sqrt{\lambda_{succ}(\ell)}\ket{\phi(\ell)}^{A_1^n\wtt{B}}\ket{\varphi(\ell)}^{E}
+\]
+is small. If this happens, we can simply throw away the indeces $\ell\in \textsc{TestPass}\setminus \textsc{Good}$ from the state in Expression \ref{eq:testpass} and work with this `good' state (after appropriate normalization). Observe that the $2$-norm (square) of this `bad' sub-state is given by:
+\[\label{eq:tracestate}
+\Tr\left[\frac{1}{\Pr\left[\textup{ test passed }\right]}\sum\limits_{\ell\in \textsc{Testpass}\setminus\textsc{Good}} \lambda_{succ}(\ell)\ketbra{\phi(\ell)}^{A_1^n\wtt{B}}\otimes \ketbra{\varphi(\ell)}^{E}\right]. \tag{4}
+\]
+In general, it is much easier to argue that the trace in Expression \ref{eq:tracestate} is small. We stress that this entire argument works because of the assumption that $M_{succ}$ and $M_{fail}$ commute with the Bell basis.  {\bf Let us take a concrete toy example:} Suppose that Alice and Bob's test takes the following form:
+\begin{enumerate}
+    \item They select a random subset $S_{test}\subsetneq [n]$ of size $\plog(n)$.
+    \item For every index $i\in S_{test}$, Alice and Bob check whether an $X$ error has happened by performing the measurement $\brak{\ketbra{\Psi^+}, I-\ketbra{\Psi^+}}$.
+    \item The test passes if the number of $X$ errors within $S_{test}$ is at most $p\abs{S_{test}}$, where $p$ is some parameter in $[0,1]$.
+\end{enumerate}
+The objective of this test is for Alice and Bob to conclude that in the in post-measurement state where we condition on the test passing, the $\ket{\phi_{\ell}}$ are such that the number of $X$ error are bounded by roughly $pn$. Infact, what one can show is that even though there maybe some $\ket{\phi_{\ell}}$ which survived the test for which this condition is not satisfied, the total contribution of these `bad' terms in the overall post-measurement state is very small. To see this, first note that the operator $M_{succ}$ can be written as:
+\[
+M_{succ}\equiv \sum\limits_{\substack{s\in \brak{0,1}^n\\ {\bf wt}(s)=\plog(n)}} \Pr\left[S_{test}=s\right] \left(\sum\limits_{\substack{t\leq s \\ {\bf wt}(t)\leq p{\bf wt}(s) }} \bigotimes\limits_{i\in [n]}\ketbra{\Psi^+}^{t(i)}\right).
+\]
+The above operator corresponds to the operator where Alice and Bob pick a random $S_{test}$ of size $\plog(n)$, and then check whether the number of $X$ errors in the selected subset is at most $p{\bf wt}(s)$. This subset is denoted by the characteristic vector $s$, which is represented in an $n$-bit string of weight $\plog(n)$. For each fixed $s$, the operator inside the parenthesis checks whether the total number of $X$-errors is at most $p{\bf wt}(s)$. To do this, we simply sum over all strings $t$ of weight \emph{at most} $p{\bf wt}(s)$ which are dominated by $s$ in the partial order. For a fixed $t$, we simply put the $\ketbra{\Psi^+}$ in those positions where $t$ is $1$, and the identity operator elsewhere (implicit in the expression).
+
+The set $\textsc{TestPass}$ here are those $\ell\in [4^n]$ which $M_{succ}$ accepts. However, the set $\textsc{Good}$ are those $\ell$ for which the number of $X$ errors are at most $(p+\eps) n$ in $\ket{\phi(\ell)}^{A_1^n\wtt{B}}$, for a small $\eps>0$. We allow a slack of $\eps$ for ease of analysis. We will then try to obtain an upper bound on Expression \ref{eq:tracestate}. To do this, let us first fix the following notation:
+\[
+\Tr\left[\varphi(\ell)\right]\coloneqq p(\ell).
+\]
+Let us then fix an $\ell$ for which the corresponding $\ket{\phi(\ell)}$ has at least $(p+2\eps)$ fraction $X$ errors, for some constant $\eps>0$. The second observation is that picking a random subset $S_{test}$ corresponds to picking a random permutation and selecting the first $\plog(n)$ positions. This distribution has very nice concentration properties \red{ cite  Skala }, and we can then conclude that for an overwhelming proportion of choice of sets $s$ (with probability $1-\negl(n)$) capture at least $p+\eps$ fraction of positions with $X$ errors. For all these choices of $s$, the inner projector in the parenthesis projects onto the $0$ subspace. This analyis implies the eigenvalue $\lambda_{succ}(\ell)$ for our choice of $\ket{\phi(\ell)}$ is at most $\negl(n)$. Therefore, this immediately implies that Expression \ref{eq:tracestate} has the following upperbound:
+\begin{align*}
+    \frac{1}{\Pr\left[\textup{ test passed }\right]}\sum\limits_{\ell\in \textsc{Testpass}\setminus \textsc{good}}p(\ell) \lambda_{succ}(\ell) \leq \frac{\negl(n)}{\Pr\left[\textup{ test passed }\right]}.
+\end{align*}
+As long as the probability of the test passing is chosen judiciously (i.e. it has to be a larger than the negligible function in the numerator), this bound is still negligible. 
+
+In the actual analysis, the structure of $M_{succ}$ would be more complicated, with them selecting $3$ disjoint random subsets (each of size $\plog(n)$), and the operator within the parenthesis for each choice tests whether there are at most $p{\bf wt}(s)$ $X, Z$ and $XZ$ errors. One can then define $\textsc{Good}$ as those $\ell$'s for which $\ket{\phi(\ell)}$ has at most $p+\eps$ fraction of $X, Y$ and $XZ$ errors. Using similar arguments as before, we can conclude then that the states corresponding to the `bad' $\ell$'s contribute only a negligible amount, and then Alice and Bob can simply pretend that the post measurement state is the following state, after appropriate normalization:
+\[\label{eq:postmeasurementstate}
+\frac{1}{\left(\Pr\left[\textup{ test passed }\right]\right)^{1/2}}\sum\limits_{\ell\in \textsc{Good}} \sqrt{\lambda_{succ}(\ell)}\ket{\phi(\ell)}^{A_1^n\wtt{B}}\ket{\varphi(\ell)}^{E}. \tag{5}
+\]
+\subsubsection*{Key Extraction}
+For the final step, Alice and Bob need to extract keys from the state in Expression \ref{eq:postmeasurementstate}. One way  to do it would be to use a quantum error correcting code, where Alice and Bob measure the same observables corresponding to some appropriate stabilizer code, and then correct for the syndrome. For more details about this, the reader is referred to \red{Problem 12.34 in Nielsen Chuang}. However, this approach requires the use of a Quantum Error Correcting Code and is not very attractive. However, since we are {\bf in the toy case}, we can make a somewhat cleaner argument. Instead of working with the coherent state in Expression \ref{eq:postmeasurementstate}, one can ask that Alice and Bob work with a cq state. To do this, we make Alice and Bob first measure all the registers $A_1^n\wtt{B}$ along the Bell basis states. Note that they can do this in our toy case, because of our simplifying assumption that they are allowed to perform joint quantum operations. In that case, the state becomes (with appropriate normalization):
+\[\label{eq:cqpostmeasurementstate}
+\frac{1}{\Pr\left[\textup{ test passed }\right]}\sum\limits_{\ell\in \textsc{Good}} \lambda_{succ}(\ell)\ketbra{\phi(\ell)}^{A_1^n\wtt{B}}\otimes \ketbra{\varphi(\ell)}^{E} .\tag{6}
+\]
+An important observation is that since the test measurement $\brak{M_{succ}, M_{fail}}$ commutes with the Bell basis, Alice and Bob could have performed the Bell basis measurement of the state in Expression \ref{eq:SharedGlobal} first, and then performed the test, to get the same post measurement state. Alice and Bob can then measure their registers $A_1^n$ and $\wtt{B}$ along their respective computational basis states, to obtain classical $n$ bit registers $X$ and $Y$. These represent the raw keys produced by the protocol. The global state at this point is of the form:
+\[\label{eq:lochaurawkey}
+\sum\limits_{\ell\in \textsc{Good}}\Pr\left[\ell\right] \sum\limits_{x, y}\Pr\left[x, y~|~\ell\right] \ketbra{x, y}^{XY}\otimes \ketbra{\varphi(\ell)}^{E}. \tag{7}
+\]
+Our first goal is to show that, given the state on Eve's register $E$, there is enough uncertainty in Alice's raw key $X$ so that she is able to extract a secret key from it. To do this, the standard technique is lower bound the min entropy of the state in Expression \ref{eq:lochaurawkey}, and then use a quantum safe seeded strong extractor on it \red{ cite Trevisan, De Vidick}. We use the standard idenity:
+\[
+\hmin(X~|~E)\geq \hmin(X)-\log \rank(E),
+\]
+where we use the shorthand $\rank(E)$ to denote the rank of the marginal state on the system $E$. Note that, the rank of the marginal state on $E$ in Expression \ref{eq:cqpostmeasurementstate} is at most $\abs{\textsc{Good}}$. This size is easy to bound, since it only contains those strings comprised of ${I, X, Z, XZ}$ such that there are at most $pn$ $X$'s, $Z$'s and $XZ$'s. It is roughly of size $2^{nH(3p)}$. To bound $\hmin(X)$, we observe that for any $\ell$, the marginal of $\ketbra{\phi(\ell)}^{A_1^n\wtt{B}}$ on $A_1^n$ is the maximally mixed state on that register. Therefore, even after Alice measures $A_1^n$ along the computational basis to obtain $X$, each distribution $\brak{\Pr\left[x~|~\ell\right]}_{x}$ is uniform. Therefore, this implies that the distribution of $X$ is also uniform, which in turn implies that $\hmin(X)=n$. Therefore, we can conclude that:
+\[
+\hmin(X~|~E)\gtrsim n-nH(3p). 
+\]
+This is precisely the lower bound we required to show that the protocol is secure. For correctness, we observe that the distribution of $XY$ is generated from those $\phi(\ell)$ which have \emph{at most} $p$ $X$ errors and $p$ $XZ$ errors. The $Z$ errors do not contribute to bit flips and can be ignored. We can then make Alice use an appropriate classical linear error correcting code, and have her send the syndrome to Bob so that they can distill the same raw key. Ofcourse, this classical communication has to be accounted for in the security proof. We deal with this step later, since currently our goal is to build our security proof.
+
+\subsection{Major Issues with the Lo-Chau Based Analysis}
+The analysis so far has the following major issues:
+\begin{enumerate}
+    \item Alice and Bob actually cannot actually get together to perform joint measurements. Therefore, the test measurement (as described previously) cannot be performed.
+    \item Since they cannot get together, it is not clear how they would perform the Bell  basis measurements in the Key Extraction step, assumed earlier.
+    \item The protocol described so far assumes  that Bob can store qubits indefinitely. In practice, this would require good quantum memory devices which can perform quantum error correction. This assumption is very limiting, since the original BB84 protocol did not need any of the honest parties to possess a quantum computer, or have the ability to store and corr ect qubits. This is also the main argument against the use of QECCs in the error correction and key extraction step.
+\end{enumerate}
+Let us address the issue in Point $1$ first, that Alice and Bob cannot actually perform joint measurements. Recall that to perform the test, Alice and Bob need to perform a measurement, whose elements commute with the Bell basis, on a small subset of the indices. This measurement need not be comprised of Bell basis elements itself, as long as it \emph{commutes} with the Bell basis. The idea is to use a somewhat \emph{coarse grained measurement}. For example, if previously Alice and Bob were checking only for $X$ errors, now they check for both $X$ and $XZ$ errors. We will demonstrate that it is possible to simulate this measurement, by only local measurements and classical communication.
+
+As an example, a case when Alice, Bob and Eve share a state on the systems $ABE$, where $AB$ is defined on two qubits. Consider the measurement $\brak{\ketbra{\Phi^+}+\ketbra{\Phi^-}, \ketbra{\Psi^+}+\ketbra{\Psi^-}}$. For the purpose of this example, suppose that Alice and Bob store the measurement result in a classical register $F$. This  measurement detects either an $X$ error or an $XZ$ error. Standard algebraic manipulations show that the measurement can be written as $\brak{\frac{1}{2}\left(I\otimes I +Z\otimes Z\right), \frac{1}{2}\left(I\otimes I-Z\otimes Z\right)}$. This implies that this measurement is actually the case when Alice and Bob can come together and measure the observable $Z\otimes Z$. We claim that this measurement can be implemented by two separate measurements on Alice and Bob's systems and classical communication. To see this, consider the case when Alice measures the $Z$ observable on $A$ and Bob does the same on $B$. Alice then sends her measurement result to Bob and he computes the $\mathsf{XOR}$ of the two measurement results. Suppose that the result of the $\mathsf{XOR}$ is stored in the register $F$. We claim that the joint state on the systems $ABEF$ is the same after both experiments. To see this, let us consider the case when the contents of the $F$ register is $1$ for both experiments. In the first case, this corresponds to the operator $\frac{1}{2}\left(I\otimes I-Z\otimes Z\right)$. In the second case, this happens when the parity of Alice and Bob's outcomes is odd. These two cases correspond to the measurement operator $\frac{1}{4}\left[(I-Z)\otimes (I+Z)+(I+Z)\otimes(I-Z)\right]$. It is then easy to see that this is equal to $\frac{1}{2}\left(I\otimes I-Z\otimes Z\right)$. The same argument holds in the case when the contents of the $F$ register are $0$. The same argument holds for the case when they want to detect a $Z$ or an $XZ$ error. The main observation here is that \emph{we now have a way to simulate the action of a measurement which commutes with the Bell basis by doing local measurements and communication.}
+
+We will now show how to use this idea to design a {\bf Test}. Suppose Alice and Bob share the name of a random subset $S_{test}\subsetneq [n]$ of size $\plog(n)$. This requires them to share only $\plog(n)$ bits. Suppose they also share a classical register $\coin$ of size $\abs{S_{test}}$, which stores the outcome of a random coin toss for each coordinate inside $S_{test}$. The test consists of:
+\begin{enumerate}
+    \item Checking if the number of $X$ and $XZ$ errors at the positions where the $\coin$ register is $0$ exceeds $p\frac{\abs{S_{test}}}{2}$. That is, at each position where the $\coin$ register has a $0$, Alice and Bob \emph{simulate} the measurement \[\brak{\frac{1}{2}\left(I\otimes I +Z\otimes Z\right), \frac{1}{2}\left(I\otimes I-Z\otimes Z\right)}.\]
+    \item Checking if the number of $Z$ and $XZ$ errors at the positions where the $\coin$ register is $1$ exceeds $p\frac{\abs{S_{test}}}{2}$. That is, at the positions where the $\coin$ register is $1$ Alice and Bob simulate the measurement \[\brak{\frac{1}{2}\left(I\otimes I +X\otimes X\right), \frac{1}{2}\left(I\otimes I-X\otimes X\right)}.\]
+\end{enumerate}
+Since the measurement operators commute with the Bell basis, we can argue as before, and conclude that, assuming the Test passes with probability at least some $2^{-\plog(n)}$, the pose measurement state is $\negl(n)$ close to:
+\[\label{eq:postmeasurementpurereal}
+\frac{1}{\left(\Pr\left[\textup{ test passed }\right]\right)^{1/2}}\sum\limits_{\ell\in \textsc{Good}} \sqrt{\lambda_{succ}(\ell)}\ket{\phi(\ell)}^{A_1^n\wtt{B}}\ket{\varphi(\ell)}^{E}. \tag{7}
+\]
+The set $\good$ in the Expression \ref{eq:postmeasurementpurereal} is defined as those $\ell \in [4^n]$ for which the corresponding $\ket{\phi(\ell)}$ have at most $(p+\eps)n$ $X$ and $XZ$ errors, and at most $(p+\eps)n$ $Z$ and $XZ$ errors. Counting the number of such good $\ell$ is easy:
+\begin{enumerate}
+    \item First, pick $k\in [(p+\eps)n]$ positions from among $n$ positions, and place a $Z$ operator at those positions.
+    \item Then, pick $k'\in [(p+\eps)n]$ positions from among $n$ positions, and place an $X$ operator at these positions.
+    \item Wherever there is an overlap with a previously placed $Z$ operator, write $XZ$.
+\end{enumerate}
+It is easy to see that the total number of ways to do the above is an upper bound for the number of good $\ell$. It is also easy to see via standard combinatorics that an upper bound for the number of ways this can be done is $2^{n2H(p+\eps)}$. This immediately provides a bound for the rank of the post measurement state on the $E$ register, which is ultimately what we care about. However, this test can be carried out solely using local operations, and only $\plog(n)$ amount of communication from Alice to Bob. Alice can simply send her measurement outcome for the positions in $S_{test}$ to Bob, and he can then perform an $\mathsf{XOR}$ to simulate the desired coarse grained measurement. This communication has to be substracted from the min entropy lower bound, but does not affect the bound since it is almost exponentially smaller than $n$.
+
+This analysis provides an ultimately more useful way to view the protocol:
+\\ \vspace{1mm} \\$\mathsf{FictitiousProtocol}$
+\begin{enumerate}
+    \item Suppose Alice and Bob share the state given in Expression \ref{eq:SharedGlobal} at the very beginning of the protocol.
+    \item  Alice can then measure the positions in $A_1^n$ corresponding to $S_{test}$ along the Hadamard basis and all other positions along the computational basis. Bob measures the positions corresponding to $S_{test}$ in his $\wtt{B}$ register along the Hadamard basis and all other positions along the computational basis.
+    \item  One can then \emph{pretend} that Alice sends all her measurement outcomes to Bob. 
+    \item Bob can then perform the unitary operation $\ket{x}\ket{y}\to \ket{x}\ket{y}\ket{x\oplus y}$, and store the $\mathsf{XOR}$ in a classical register $F$ of size $n$.
+\end{enumerate}
+ Since the last operation is a unitary it does not change the global state on the $XYE$ systems. However, the test can now be viewed as checking the bits in the $F$ register corresponding to the set $S_{test}$. It is now easy to see that the marginal on the system $E$ after conditioning on the test passing is the same marginal produced if we had traced out the $A_1^n\wtt{B}$ systems from the state in Expression \ref{eq:cqpostmeasurementstate}.
+
+We will now use the insights gained so far to address Problem $2$. Note that we had assumed in the toy protocol that Alice and Bob can come together and perform a Bell basis measurement on the $A_1^n\wtt{B}$ systems. This allowed us to conclude very easily that $\hmin(X)$ is $n$. However, this is ofcourse not possible in a real protocol. To fix this issue, we now design a new protocol which does not require Alice to send halves of EPR pairs:
+\\ \vspace{1mm} \\ $\mathsf{RealProtocol}$
+\begin{enumerate}
+    \item Alice samples a random $n$ bit string $X$ and stores it in the $X$ register. She also stores a copy of this string in another $n$ bit register $B$.
+    \item She has a pre-shared $\plog(n)$ bit string with Bob which specifies $S_{test}$ and $\coin$.
+    \item According to the prescription of $S_{test}$ and $\coin$, she applies a Hadamard gate $H$ to those positios in the $B$ register where $\coin$ is $1$.
+    \item She then sends the $B$ register to Bob.
+    \item Bob receives $\wtt{B}$ (after Eve's tampering) and again applies the Hadamard gate $H$ wherever $\coin$ is $1$. He then measures his entire $\wtt{B}$ register along the computational basis to produce a classical register $Y$.
+    \item Alice sends the contents of the positions of the $X$ register which correspond to $S_{test}$ to Bob.
+    \item Bob performs the $\mathsf{XOR}$, and if the Test passes he answers Alice with the bit $0$, else he answers with the bit $1$.
+\end{enumerate}
+It is worth noting that this protocol produces the same state on the $XYE$ registers as in the case when Alice and Bob first share the global pure state in Expression \ref{eq:SharedGlobal}, and then do the measurements as described in $\mathsf{FictitiousProtocol}$. Then, in the analysis of $\mathsf{RealProtocol}$, we can again pretend that Alice had sent her entire $X$ register to Bob, and Bob had subsequently performed the $\mathsf{XOR}$ to produce the $F$ register. We emphasize that this fictitious operation does not change the marginals on the $XYE$ systems. We can then do the same analysis discussed before to bound the rank of the marginal state on $E$, assuming that the Test passed. Finally, to bound the quantity $\hmin(X)$ for the conditioned state, we need only consider the joint probability distribution on the systems $XF$. The test basically restricts the support of the joint distribution on $XF$, accepting only those classical strings $f$ for which \emph{most} $\plog(n)$ sized subsets have a certain weight restriction. Since we assumed that the probability of the Test passing is at least $2^{-\plog(n)}$, this implies that the probability of this accepting set is lower bounded by $2^{-\plog(n)}$. Since in the unconditioned case, the probability of each $X$ string was $2^{-n}$ by construction, conditioning on the Test pass event can raise each of these probabilities to at most $\frac{2^{\plog(n)}}{2^n}$. This immediately implies the bound $\hmin(X)\geq n-\plog(n)$. The final bound then is:
+\[
+\hmin(X|E)\gtrsim n-n2H(p+\eps)-\plog(n),
+\]
+where the $\plog(n)$ contains both the classical communication from Alice to Bob as well as the $\mathsf{polylog}$ factor in the exponent in the expression of the probability of the Test passing.
+
+Note that $\mathsf{RealProtocol}$ also solves Problem $3$, since now Alice is no longer sending halves of EPR pairs, and Bob measures his received qubits immediately upon arrival.
+
+\subsection{Issue with $\mathsf{RealProtocol}$}
+The main problem with our anaysis of $\mathsf{RealProtocol}$ is that it is very suboptimal. This is because to complete the protocol itself, Alice and Bob must distil a shared secret key from their raw keys $X$ and $Y$. This will include an error correction step which necessarily requires Alice to send some error correction information to Bob. Since the test restricts the number of bit flips ($X$ and $XZ$ errors) that the raw keys $X$ and $Y$ can have ($pn$ bits), the information theoretic lower bound on the amount of information that Alice needs to send is $nH(p)$ bits. This will add a further penalty to the min entropy lower bound, bringing the bound to $\approx n-3nH(p)-o(n)$. However, the key rate for BB84 is roughly $n-n2H(p)$.
+\end{document} 
