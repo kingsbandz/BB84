@@ -7,6 +7,7 @@
 \newcommand{\rank}{\textup{ rank }}
 \newcommand{\coin}{\mathsf{Coin}}
 \newcommand{\good}{\textsc{Good}}
+\newcommand{\wt}{\mathbf{wt}}
 
 \begin{document}
 \section{Overview}
@@ -124,8 +125,8 @@ The set $\good$ in the Expression \ref{eq:postmeasurementpurereal} is defined as
     \item Wherever there is an overlap with a previously placed $Z$ operator, write $XZ$.
 \end{enumerate}
 It is easy to see that the total number of ways to do the above is an upper bound for the number of good $\ell$. It is also easy to see via standard combinatorics that an upper bound for the number of ways this can be done is $2^{n2H(p+\eps)}$. This immediately provides a bound for the rank of the post measurement state on the $E$ register, which is ultimately what we care about. However, this test can be carried out solely using local operations, and only $\plog(n)$ amount of communication from Alice to Bob. Alice can simply send her measurement outcome for the positions in $S_{test}$ to Bob, and he can then perform an $\mathsf{XOR}$ to simulate the desired coarse grained measurement. This communication has to be substracted from the min entropy lower bound, but does not affect the bound since it is almost exponentially smaller than $n$.
-
-This analysis provides an ultimately more useful way to view the protocol:
+\subsection{A Cleaner View of the Protocol}
+The analysis so far provides an ultimately more useful way to view the protocol:
 \\ \vspace{1mm} \\$\mathsf{FictitiousProtocol}$
 \begin{enumerate}
     \item Suppose Alice and Bob share the state given in Expression \ref{eq:SharedGlobal} at the very beginning of the protocol.
@@ -133,9 +134,24 @@ This analysis provides an ultimately more useful way to view the protocol:
     \item  One can then \emph{pretend} that Alice sends all her measurement outcomes to Bob. 
     \item Bob can then perform the unitary operation $\ket{x}\ket{y}\to \ket{x}\ket{y}\ket{x\oplus y}$, and store the $\mathsf{XOR}$ in a classical register $F$ of size $n$.
 \end{enumerate}
- Since the last operation is a unitary it does not change the global state on the $XYE$ systems. However, the test can now be viewed as checking the bits in the $F$ register corresponding to the set $S_{test}$. It is now easy to see that the marginal on the system $E$ after conditioning on the test passing is the same marginal produced if we had traced out the $A_1^n\wtt{B}$ systems from the state in Expression \ref{eq:cqpostmeasurementstate}.
-
-We will now use the insights gained so far to address Problem $2$. Note that we had assumed in the toy protocol that Alice and Bob can come together and perform a Bell basis measurement on the $A_1^n\wtt{B}$ systems. This allowed us to conclude very easily that $\hmin(X)$ is $n$. However, this is ofcourse not possible in a real protocol. To fix this issue, we now design a new protocol which does not require Alice to send halves of EPR pairs:
+ Since the last operation is a unitary it does not change the global state on the $XYE$ systems. However, the test can now be viewed as checking the bits in the $F$ register corresponding to the set $S_{test}$. We claim that the marginal on the system $E$ after conditioning on the test passing is the same marginal produced if we had traced out the $A_1^n\wtt{B}$ systems from the state in Expression \ref{eq:cqpostmeasurementstate}. This is because the \emph{effective measurement} which generated $F$ commutes with the Bell basis: 
+ \begin{enumerate}
+ \item $\brak{\frac{1}{2}\left(I\otimes I +X\otimes X\right), \frac{1}{2}\left(I\otimes I-X\otimes X\right)}$ wherever the $\coin$ register is $1$. 
+ \item $\brak{\frac{1}{2}\left(I\otimes I +Z\otimes Z\right), \frac{1}{2}\left(I\otimes I-Z\otimes Z\right)}$ everywhere else. 
+ \end{enumerate}
+ To be precise, one can generate the (post measurement) state on $FE$ as follows:
+ \begin{enumerate}
+    \item Begin with the state:
+    \[
+    \sum\limits_{\ell\in [4^n]} \ketbra{\phi(\ell)}^{A_1^n\wtt{B}}\otimes \ketbra{\varphi(\ell)}^E.
+    \]
+    \item Fix some $S_{test}\gets s$ and $\coin\gets c$, measure the $A_1^n\wtt{B}$ registers using the prescribed measurements, and trace out $A_1^n\wtt{B}$.
+    \item  {\bf Test}: Check the coordinates of $F$ inside $s$. Check is the number of positions inside $s$ where $f=1\wedge c=1$ is at most $p\frac{\abs{s}}{2}$, and if the number of places inside $s$ where $f=1\wedge c=0$ is at most $p\frac{s}{2}$. If $\mathsf{YES}$, then the {\bf Test} passes.
+ \end{enumerate}
+\begin{observation}\label{obs:imp}
+The above arguments imply that the probability of each $f$ is of the form $\sum\limits_{\ell} \Tr\left[\varphi(\ell)\right]\cdot \Tr\left[M_f \phi(\ell)\right]$, where $M_f$ is the projector corresponding to $f$. Note that $M_f$ is of the form \[\bigotimes\limits_{\ell\in [n]} \frac{1}{2} \left(I\otimes I + (-1)^{f(\ell)}X^{c(\ell)}Z^{\overline{c(\ell)}}\otimes X^{c(\ell)}Z^{\overline{c(\ell)}}\right).\]
+\end{observation}
+We will now use the insights gained so far to address Problem $2$. Note that we had assumed in the toy protocol that Alice and Bob can come together and perform a Bell basis measurement on the $A_1^n\wtt{B}$ systems. This allowed us to conclude very easily that $\hmin(X)$ is $n$. However, this is ofcourse not possible in a real protocol. To fix this issue, we now design a new protocol which does not require Alice to send halves of EPR pairs.
 \\ \vspace{1mm} \\ $\mathsf{RealProtocol}$
 \begin{enumerate}
     \item Alice samples a random $n$ bit string $X$ and stores it in the $X$ register. She also stores a copy of this string in another $n$ bit register $B$.
@@ -154,6 +170,45 @@ where the $\plog(n)$ contains both the classical communication from Alice to Bob
 
 Note that $\mathsf{RealProtocol}$ also solves Problem $3$, since now Alice is no longer sending halves of EPR pairs, and Bob measures his received qubits immediately upon arrival.
 
-\subsection{Issue with $\mathsf{RealProtocol}$}
+\subsection{Issues with $\mathsf{RealProtocol}$ and a Sharper Analysis}
 The main problem with our anaysis of $\mathsf{RealProtocol}$ is that it is very suboptimal. This is because to complete the protocol itself, Alice and Bob must distil a shared secret key from their raw keys $X$ and $Y$. This will include an error correction step which necessarily requires Alice to send some error correction information to Bob. Since the test restricts the number of bit flips ($X$ and $XZ$ errors) that the raw keys $X$ and $Y$ can have ($pn$ bits), the information theoretic lower bound on the amount of information that Alice needs to send is $nH(p)$ bits. This will add a further penalty to the min entropy lower bound, bringing the bound to $\approx n-3nH(p)-o(n)$. However, the key rate for BB84 is roughly $n-n2H(p)$.
+
+To address this issue, we first introduce some notation. Let $\rho_{global}^{XFES_{test}\coin}$ be the global state on Alice's systems $XS_{test}\coin$, the system $F$ as defined in $\mathsf{FictitiousProtocol}$, and Eve's system $E$, produced by $\mathsf{FictitiousProtocol}$ conditioned on the {\bf Test} having passed. We use the notation $(s,c,f)$ to denote specific settings of $S_{test},\coin $ and $F$, and use the notation $\good_F$ to denote the set of $(s,c,f)$ for which the test passes. We can then write:
+\[
+\rho^{XE}_{global}= \sum_{(s,c,f)\in \good_F} \Pr\left[(s,c,f)~|~\textup{ Test passed}\right] \rho_{(s,c,f)}^{XE}.
+\]
+Note that the above equation gives us a different way to lower bound $\hmin(X~|~E)$. To see this, first suppose that we can show, for each $(s,c,f)\in \good_F$, that:
+\[
+\rho^{XE}_{s,c,f}\leq 2^{-\gamma}I^X\otimes \tau_{s,c,f}^E.
+\]
+Then, this will immediately imply that $\hmin(X~|~E)\geq \gamma$, because:
+\[
+\rho^{XE}_{global}\leq 2^{-\gamma}I^X\otimes \left(\sum\limits_{(s,c,f)\in \good_F}\Pr\left[(s,c,f)~|~\textup{ Test passed }\right]\tau_{s,c,f,}^E\right).
+\]
+To obatin this lower bound, we can use the following chain rule:
+\[
+\hmin(X|E)_{\rho_{s,c,f}} \geq \hmin(X)_{\rho_{s,c,f}}-\log \textup{rank}(\rho^E_{s,c,f}).
+\]
+Therefore, if we can show that for all $(s,c,f\in \good_F)$, $\hmin(X)_{\rho_{s,c,f}}= n$ and $\log \textup{rank } (\rho_{s,c,f}^E)\leq nH(p)$, we are done. 
+
+From our arguments so far, one can argue that most of the mass of $\rho_{(s,c,f)}^E$ is contained in the span of those $\ket{\varphi(\ell)}$ for which the corresponding $\ket{\phi(\ell)}$ have at most $(p+\eps)n$ $X$ and $XZ$ errors, and $(p+\eps)n$ $Z$ and $XZ$ errors. However, we can now prune the set of admissible $\ell$'s further. To see this, first note that $\wt(f)\leq (p+\eps)n$, by the argument that the relevant $\ket{\phi(\ell)}$ have at most $(p+\eps)n$ $X$ or $XZ$ errors. Then, Observation \ref{obs:imp} implies that the only $\ket{\phi(\ell)}$ which could have generated this $f$, have either an $X$ or an $XZ$ error at all positions outside $s$ where $f$ is $1$, and at positions inside $f$ where the coin $c=0$.  Therefore, to count the number of admissible $\ell$, we can do the following procedure:
+\begin{enumerate}
+    \item Pick $k\in [(p+\eps)n]$ positions from among $n$ positions, and place a $Z$ operator at those positions.
+    \item At those positions where $f$ is $1$ outside $s$, and $f$ is one when $c=0$, place an $X$.
+    \item Wherever there is an overlap with a previously placed $Z$ operator, write $XZ$.
+\end{enumerate}
+This argument implies that the only degree of freedom left in the counting procedure is the placement of the $Z$ operators, unlike our previous counting procedure where we counted both the placement of the $X$'s and the $Z$'s. Therefore, this immediately implies that the number of such $\ell$'s, and hence the number of the corresponding $\ket{\varphi(\ell)}$ is at most $2^{nH(p)}$.
+
+An issue arises however when we want to lower bound $\hmin(X)_{\rho_{s,c,f}}$, since we have very little idea about the distribution of $X$ conditioned on a specific $(s,c,f)$. Note that this was not an issue before, since we had only conditioned on the Test passing, and assumed that this happens with at least $2^{-\plog(n)}$ probability. However, we can make so such assumption here.
+\subsection{Towards Our Protocol}
+The argument in the last section can be made to work, but with a slight change to $\mathsf{RealProtocol}$. The inspiration for this trick can be traced back to the works of \red{Mayers and Renner (cite)}. We highlight this augmentation in $\mathsf{AugmentedProtocol}$ below:\\
+\vspace{1mm}\\
+$\mathsf{AugmentedProtocol}$
+\begin{enumerate}
+    \item Alice samples random $n$ bit strings $C_{word}, C_{rand}$ independently and uniformly at random from $\brak{0,1}^n$.
+    \item She sets $X\gets C_{word}\oplus C_{rand}$. She copies the contents of this register to a register $B$.
+    \item Repeat Steps $2-7$ of $\mathsf{RealProtocol}$.
+\end{enumerate}
+\red{It can be shown that the sharper analysis in the last section works for $\mathsf{AugmentedProtocol}$ as well, and additionally, the distribution of $C_{word}$ is independent of $(S_{test},\coin,F)$, and hence even after conditioning on the event of the Test passing. However this requires more exposition, which we postpone to later sections.}
 \end{document} 
+
